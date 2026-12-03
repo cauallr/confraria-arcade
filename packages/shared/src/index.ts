@@ -1,0 +1,34 @@
+import { z } from 'zod';
+import type { Room, RoomCommand, RoomResponse, SessionReady } from './rooms.js';
+export * from './rooms.js';
+export * from './avatar.js';
+export * from './catalog.js';
+export * from './blackjack.js';
+export * from './match.js';
+export * from './discard.js';
+import type { GameView } from './blackjack.js';
+
+export const pingRequestSchema = z.object({ requestId: z.uuid() }).strict();
+export const pingResponseSchema = z.discriminatedUnion('ok', [
+  z.object({ ok: z.literal(true), requestId: z.uuid(), serverTime: z.iso.datetime() }).strict(),
+  z.object({ ok: z.literal(false), code: z.enum(['INVALID_PAYLOAD','RATE_LIMITED']) }).strict(),
+]);
+export const serverInfoSchema = z.object({ name: z.literal('CONFRARIA ARCADE'), protocolVersion: z.literal(1) }).strict();
+export const networkInfoSchema = z.object({ urls: z.array(z.url()) }).strict();
+export type PingRequest = z.infer<typeof pingRequestSchema>;
+export type PingResponse = z.infer<typeof pingResponseSchema>;
+export type ServerInfo = z.infer<typeof serverInfoSchema>;
+export interface ClientToServerEvents {
+  'room:command': (payload: RoomCommand, acknowledge: (response: RoomResponse) => void) => void;
+  'foundation:ping': (payload: PingRequest, acknowledge: (response: PingResponse) => void) => void;
+}
+export interface ServerToClientEvents {
+  'game:state': (view: GameView) => void;
+  'session:ready': (info: SessionReady) => void;
+  'session:replaced': () => void;
+  'room:state': (room: Room) => void;
+  'room:removed': (info: {code:string})=>void;
+  'room:closed': (info: { code: string }) => void;
+  'foundation:ready': (info: ServerInfo) => void;
+}
+export * from './accounts.js';

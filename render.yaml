@@ -1,0 +1,41 @@
+# Blueprint: execute only on Render, from the root of this repository.
+services:
+  - type: web
+    name: confraria-arcade
+    runtime: node
+    plan: free
+    region: virginia
+    numInstances: 1
+    autoDeployTrigger: 'off'
+    buildCommand: npm ci --include=dev && npm run build && npm prune --omit=dev --ignore-scripts
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: '24'
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: ACCOUNT_STORAGE
+        value: memory
+      - key: ACCOUNT_COOKIE_SECURE
+        value: 'true'
+      - key: ALLOWED_ORIGINS
+        value: ''
+      - key: MAX_CONNECTIONS
+        value: '100'
+      - key: MAX_SESSIONS
+        value: '1000'
+      - key: MAX_ROOMS
+        value: '25'
+      - key: CONNECTIONS_PER_MINUTE
+        value: '120'
+      - key: CREATES_PER_MINUTE
+        value: '10'
+      - key: EVENTS_PER_SOCKET
+        value: '120'
+      - key: EVENTS_PER_IP
+        value: '6000'
+# PORT, RENDER and RENDER_EXTERNAL_URL are provided by Render.
+# No persistent disk, tunnel, agent on a personal computer or deploy hook.

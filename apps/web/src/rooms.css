@@ -1,0 +1,57 @@
+.room-section { margin: 8px 0 28px; }
+.room-entry, .lobby { border: 1px solid #c5a16455; border-radius: 8px; background: #242019; padding: 30px; }
+.entry-heading h2, .lobby-heading h2 { margin: 12px 0; font-size: 1.9rem; }
+.entry-heading>p:last-child, .entry-forms p, .invite-panel>p, .lobby-footer p { font: 1rem/1.6 Arial,sans-serif; color: #beb5a6; }
+.room-section label { display: grid; gap: 9px; font: .875rem/1.5 Arial,sans-serif; color: #d5c8b2; }
+.room-section input, .room-section select { min-width: 0; width: 100%; min-height: 46px; border: 1px solid #a78a5755; border-radius: 4px; background: #141310; color: #f3eee3; font: 1rem/1.4 Arial,sans-serif; padding: 12px; }
+.room-section select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%23c5a164' stroke-width='2'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 36px; }
+.room-section input:focus-visible, .room-section select:focus-visible { outline: 2px solid #d1ad70; outline-offset: 3px; }
+.nickname-field { max-width: 440px; margin: 25px 0; }
+.entry-forms { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; border-top: 1px solid #c5a16433; padding-top: 8px; }
+.entry-forms form { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.entry-forms h3 { margin: 18px 0 0; font-size: 1.4rem; }
+.entry-forms p { margin: 0 0 auto; }
+.entry-forms label { width: 100%; }
+.room-section .secondary { background: transparent; color: #e1bf85; border-color: #a78a5777; }
+.room-section .secondary:hover:not(:disabled) { background: #d1ad7014; }
+.room-section button:disabled { cursor: not-allowed; }
+.room-alert { padding: 15px 18px; border: 1px solid #c5a16455; border-radius: 5px; background: #372c1d; font: 1rem/1.6 Arial,sans-serif; overflow-wrap: anywhere; }
+.room-alert.error { color: #ffbfb0; background: #3b231e; border-color: #d6876755; }
+.lobby-heading { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding-bottom: 24px; }
+.lobby-heading .eyebrow { margin: 0; }
+.room-code { display: grid; gap: 8px; }
+.room-code span { font: .875rem Arial,sans-serif; color: #b9ac94; }
+.room-code strong { font: 1.6rem monospace; color: #e9c78e; letter-spacing: .1em; }
+.lobby-columns { display: grid; grid-template-columns: 1.6fr 1fr; gap: 26px; border-top: 1px solid #c5a16433; padding-top: 22px; }
+.members-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+.members-heading h3 { margin: 0; font-size: 1.4rem; }
+.members-heading>span { font: .875rem Arial,sans-serif; color: #b9ac94; }
+.members-list { list-style: none; margin: 18px 0; padding: 0; display: grid; gap: 10px; }
+.members-list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px; border-radius: 4px; background: #171510aa; border: 1px solid #c5a16422; font: 1rem Arial,sans-serif; }
+.members-list strong { overflow-wrap: anywhere; }
+.members-list p { font: .875rem/1.6 Arial,sans-serif; color: #bdb4a5; margin: 6px 0 0; }
+.you { color: #c5a164; font-weight: 400; }
+.request-status { display: inline-block; margin-top: 6px; font-size: .875rem; color: #e1bf85; }
+.decision-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.decision-actions button { padding: 10px 12px; }
+.invite-panel { padding-left: 24px; border-left: 1px solid #c5a16433; min-width: 0; }
+.invite-panel h3 { margin-top: 0; font-size: 1.4rem; }
+.invite-panel label { margin: 16px 0; }
+.invite-panel input { font-family: monospace; font-size: .875rem; }
+.room-section .lobby-note, .copy-message { font: .875rem/1.6 Arial,sans-serif; color: #c8bca6; }
+.lobby-footer { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; border-top: 1px solid #c5a16433; margin-top: 25px; padding-top: 18px; }
+.lobby-footer p { font-size: .875rem; margin: 0; }
+.room-section .danger { color: #ecad9b; }
+.close-confirmation { border: 1px solid #b67c5b88; border-radius: 4px; padding: 18px; margin-top: 20px; display: flex; flex-wrap: wrap; gap: 12px; background: #36261d; }
+.close-confirmation p { flex: 1 1 100%; font: 1rem/1.6 Arial,sans-serif; margin: 0 0 5px; }
+.compact-intro { padding: 26px 0; }
+.compact-intro h1 { font-size: 2.5rem; }
+.compact-intro .crest, .compact-intro .lead, .compact-intro .ornament { display: none; }
+@media(max-width: 700px) {
+  .room-entry, .lobby { padding: 22px; }
+  .lobby-columns { grid-template-columns: 1fr; }
+  .invite-panel { border-left: 0; border-top: 1px solid #c5a16433; padding: 20px 0 0; }
+  .entry-forms { gap: 20px; }
+  .lobby-heading { flex-wrap: wrap; }
+}
+@media(max-width: 480px) { .entry-forms { grid-template-columns: 1fr; } .entry-forms form+form { border-top: 1px solid #c5a16433; } .entry-heading h2, .lobby-heading h2 { font-size: 1.6rem; } }

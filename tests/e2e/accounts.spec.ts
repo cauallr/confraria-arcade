@@ -1,0 +1,21 @@
+import {test,expect} from '@playwright/test';
+import {randomUUID} from 'node:crypto';
+
+test('cadastro temporário avisa sobre reinício e preserva entrada por apelido',async({page})=>{
+  await page.goto('/');await page.getByRole('button',{name:'Perfil opcional',exact:true}).click();await expect(page.getByRole('note')).toContainText('cadastros temporários');await expect(page.getByRole('note')).toContainText('apagados quando ele reinicia');await page.getByRole('button',{name:'Fechar Perfil opcional',exact:true}).click();await page.getByRole('button',{name:'Jogar 21',exact:true}).click();await expect(page.getByRole('textbox',{name:'Seu apelido',exact:true})).toBeVisible();
+});
+
+test('cadastro opcional transfere nome e foto a outro navegador e permite exclusão',async({page,browser,baseURL})=>{
+  const handle='rpg_'+randomUUID().slice(0,8);const password='minha confraria secreta';
+  await page.goto('/');await page.getByRole('button',{name:'Perfil opcional',exact:true}).click();await page.getByRole('textbox',{name:'Nome de jogador',exact:true}).fill('Maga do Vale');
+  const image=await page.evaluate(()=>{const c=document.createElement('canvas');c.width=c.height=96;const ctx=c.getContext('2d')!;ctx.fillStyle='#694f8f';ctx.fillRect(0,0,96,96);return c.toDataURL('image/png').split(',')[1]!;});await page.getByLabel('Foto do jogador').setInputFiles({name:'maga.png',mimeType:'image/png',buffer:Buffer.from(image,'base64')});await expect(page.locator('.profile-preview img')).toBeVisible();
+  await page.getByRole('textbox',{name:'Identificador da conta',exact:true}).fill(handle);await page.getByLabel('Senha',{exact:true}).fill(password);await page.getByRole('button',{name:'Cadastrar e usar perfil',exact:true}).click();await expect(page.getByRole('dialog',{name:'Perfil opcional',exact:true})).toHaveCount(0);
+  const context=await browser.newContext();try{
+    const other=await context.newPage();await other.goto(baseURL!);await other.getByRole('button',{name:'Perfil opcional',exact:true}).click();await other.getByRole('button',{name:'Já tenho conta',exact:true}).click();await other.getByRole('textbox',{name:'Identificador da conta',exact:true}).fill(handle);await other.getByLabel('Senha',{exact:true}).fill('uma senha incorreta');await other.getByRole('button',{name:'Entrar na conta',exact:true}).click();await expect(other.getByRole('alert')).toContainText('incorretos');await other.getByLabel('Senha',{exact:true}).fill(password);await other.getByRole('button',{name:'Entrar na conta',exact:true}).click();await expect(other.getByRole('dialog',{name:'Perfil opcional',exact:true})).toHaveCount(0);await expect(other.getByRole('button',{name:'Perfil opcional',exact:true}).locator('img')).toBeVisible();
+    await other.getByRole('button',{name:'Jogar 21',exact:true}).click();await expect(other.getByRole('textbox',{name:'Seu apelido'})).toHaveValue('Maga do Vale');await other.getByRole('button',{name:'Fechar Criar sala de 21',exact:true}).click();
+    await other.getByRole('button',{name:'Perfil opcional',exact:true}).click();await expect(other.getByRole('heading',{name:'Conta: '+handle,exact:true})).toBeVisible();await other.getByRole('textbox',{name:'Nome de jogador',exact:true}).fill('Maga da Ponte');await other.getByRole('button',{name:'Salvar perfil na conta',exact:true}).click();
+    await page.getByRole('button',{name:'Perfil opcional',exact:true}).click();await expect(page.getByRole('textbox',{name:'Nome de jogador',exact:true})).toHaveValue('Maga da Ponte');await page.getByText('Excluir minha conta',{exact:true}).click();await page.getByLabel('Confirme sua senha',{exact:true}).fill(password);await page.getByRole('button',{name:'Excluir conta definitivamente',exact:true}).click();await expect(page.getByRole('dialog',{name:'Perfil opcional',exact:true})).toHaveCount(0);
+    await other.getByRole('button',{name:'Perfil opcional',exact:true}).click();await expect(other.getByRole('heading',{name:'Conta opcional',exact:true})).toBeVisible();await expect(other.getByRole('button',{name:'Cadastrar e usar perfil',exact:true})).toBeVisible();
+  }finally{await context.close();}
+  await page.reload();await expect(page.getByRole('button',{name:'Jogar 21',exact:true})).toBeVisible();expect(await page.evaluate(()=>document.cookie.includes('confraria_account'))).toBe(false);
+});

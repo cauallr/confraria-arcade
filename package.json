@@ -1,0 +1,55 @@
+{
+  "name": "confrade-arcade",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.0.0",
+    "npm": ">=10"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run build:games && concurrently --kill-others --names shared,core,21,runa,server,web \"npm run dev -w @confrade/shared\" \"npm run dev -w @confrade/game-core\" \"npm run dev -w @confrade/game-21\" \"npm run dev -w @confrade/game-uno\" \"npm run dev -w @confrade/server\" \"npm run dev -w @confrade/web\"",
+    "build": "npm run build:games && npm run build -w @confrade/server && npm run build -w @confrade/web",
+    "start": "node --env-file-if-exists=.env scripts/start.mjs",
+    "typecheck": "npm run build:games && tsc -p apps/server/tsconfig.json --noEmit && tsc -p apps/web/tsconfig.json && tsc -p tsconfig.tools.json",
+    "lint": "eslint . --max-warnings 0",
+    "test": "npm run build:games && vitest run",
+    "test:watch": "npm run build:games && vitest",
+    "pretest:e2e": "npm run build:games",
+    "test:e2e": "node scripts/playwright.mjs test",
+    "test:e2e:production": "node scripts/playwright.mjs test --config playwright.production.config.ts",
+    "test:browsers": "node scripts/playwright.mjs install chromium",
+    "check": "npm run lint && npm run typecheck && npm test && npm run build && npm run test:e2e && npm run test:e2e:production",
+    "build:games": "npm run build -w @confrade/shared && npm run build -w @confrade/game-core && npm run build -w @confrade/game-21 && npm run build -w @confrade/game-uno",
+    "test:load": "node scripts/load-test.mjs",
+    "test:browsers:ci": "node scripts/playwright.mjs install --with-deps chromium",
+    "audit:runtime": "npm audit --omit=dev --audit-level=high",
+    "smoke:production": "node scripts/smoke-production.mjs",
+    "prepare:render": "node scripts/prepare-render.ts",
+    "smoke:render": "node scripts/smoke-render.mjs"
+  },
+  "overrides": {
+    "ws": "$ws"
+  },
+  "dependencies": {
+    "socket.io-client": "4.8.4",
+    "ws": "8.23.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.0",
+    "@playwright/test": "^1.56.1",
+    "@types/node": "^24.10.0",
+    "concurrently": "^9.2.1",
+    "eslint": "^10.15.0",
+    "eslint-plugin-react-hooks": "^7.0.1",
+    "globals": "^16.5.0",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.46.4",
+    "vite": "^8.3.8",
+    "vitest": "^4.0.8"
+  }
+}

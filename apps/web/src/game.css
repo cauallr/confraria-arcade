@@ -1,0 +1,60 @@
+.site-tools { display: flex; align-items: center; gap: 12px; }
+.site-tools .sound-toggle { min-height: 40px; padding: 10px 12px; }
+.connection-details { margin: 22px 0; border: 1px solid #b9995e44; border-radius: 6px; padding: 14px; color: #c7bda7; font: .875rem/1.6 Arial,sans-serif; }
+summary { cursor: pointer; min-height: 30px; }
+.connection-details .foundation { margin-top: 16px; }
+.play-guidance { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 16px; margin-bottom: 22px; padding: 18px; border: 1px solid #ba985d88; border-radius: 6px; background: #294333; font: 1rem/1.6 Arial,sans-serif; }
+.play-guidance h3 { margin: 0 0 6px; font: 1.5rem Georgia,serif; }
+.play-guidance p { margin: 0; color: #d2c9b5; }
+.start-round { background: #253e2e; border: 1px solid #d3b27588; padding: 20px; border-radius: 6px; margin-bottom: 22px; }
+.start-round h3 { font: 1.6rem Georgia,serif; margin: 0 0 10px; color: #f4d9a4; }
+.start-round p { font: .875rem/1.6 Arial,sans-serif; color: #d5ccba; }
+.start-round fieldset { border: 0; padding: 0; margin: 16px 0; min-width: 0; }
+.start-round legend { font: .875rem Arial,sans-serif; color: #e3c991; margin-bottom: 12px; }
+.roster-options { display: flex; flex-wrap: wrap; gap: 10px 18px; }
+.start-round .roster-options label { display: flex; align-items: center; gap: 8px; font: 1rem Arial,sans-serif; color: #e8e0ce; cursor: pointer; }
+.start-round .roster-options input { width: 20px; min-height: 20px; height: 20px; margin: 0; accent-color: #d6b578; }
+.start-button { font-weight: bold; min-width: 180px; justify-content: center; }
+.start-round .round-rules { margin: 14px 0 0; }
+.blackjack-screen { position: fixed; inset: 0; width: 100%; max-width: none; height: 100dvh; margin: 0; z-index: 100; overflow: hidden; display: grid; grid-template-rows: 60px minmax(0,1fr) 88px; background: #102c21; color: #f3eedf; }
+.game-topbar { display: flex; align-items: center; justify-content: space-between; gap: 15px; padding: 8px 20px; background: #0d1b14; border-bottom: 1px solid #a3864f77; z-index: 2; }
+.game-brand { display: grid; gap: 5px; white-space: nowrap; }
+.game-brand strong { font: .875rem Arial,sans-serif; letter-spacing: .12em; }.game-brand strong span { color: #e2bb76; }
+.game-brand>span { font: .75rem Arial,sans-serif; color: #b6ad96; }
+.game-toolbar { display: flex; align-items: center; gap: 9px; }.game-toolbar button { padding: 10px 12px; min-height: 40px; font-size: .875rem; }
+.game-toolbar .online { color: #a5d4b4; font: .875rem Arial,sans-serif; }.game-toolbar .offline { color: #efab98; font: .875rem Arial,sans-serif; }
+.game-body { display: grid; grid-template-columns: minmax(0,1fr); min-height: 0; position: relative; }
+.details-open .game-body { grid-template-columns: minmax(0,1fr) 320px; }
+.game-playfield { position: relative; isolation: isolate; min-width: 0; min-height: 0; display: grid; grid-template-rows: auto minmax(50px,1fr) auto auto; align-items: center; justify-items: center; padding: 18px 24px 12px; background: radial-gradient(ellipse at center, #32694f, #16402e 68%, #0e271c); }
+.game-playfield::before { content: ''; position: absolute; inset: 9% 7%; border: 2px solid #bda26766; border-radius: 45%; box-shadow: 0 0 0 10px #553f2566, 0 0 0 13px #c3a56d33; z-index: -1; pointer-events: none; }
+.dealer-area { display: grid; justify-items: center; gap: 8px; }
+.game-eyebrow { font: .75rem Arial,sans-serif; letter-spacing: .16em; color: #d9c69a; }
+.dealer-cards, .own-cards { display: flex; justify-content: center; gap: 8px; }
+.dealer-total { font: .875rem Arial,sans-serif; color: #d1c5ab; }
+.playing-card { display: inline-flex; position: relative; width: 64px; height: 90px; flex-shrink: 0; border: 1px solid #d3c7a2; border-radius: 6px; background: #f4edda; color: #1d2825; box-shadow: 0 4px 8px #0004; padding: 6px; font: 1.3rem Georgia,serif; }
+.playing-card>span { display: grid; justify-items: center; align-content: start; gap: 1px; line-height: 1; }
+.playing-card small { font-size: 1rem; }.playing-card>b { position: absolute; right: 9px; bottom: 14px; font-size: 2rem; font-weight: 400; }
+.playing-card.hearts, .playing-card.diamonds { color: #9d3334; }
+.playing-card.hidden-card { display: grid; place-items: center; padding: 4px; border: 4px solid #d8c9a0; background: repeating-linear-gradient(45deg,#684534,#684534 5px,#8d694c 6px,#8d694c 8px); color: #e5cc98; }
+.hidden-card>span { display: block; font-size: 1.6rem; }
+.opponent-row { display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 12px; width: 100%; padding: 12px 0; min-height: 0; overflow: auto; }
+.opponent-seat { display: grid; justify-items: center; align-content: center; gap: 6px; min-width: 110px; max-width: 160px; border: 1px solid #c0a16c66; border-radius: 7px; padding: 9px 14px; background: #0f2a21bf; font: .875rem Arial,sans-serif; }
+.opponent-seat>strong { max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 400; }.opponent-seat>span { color: #c5baa1; }
+.opponent-seat.active-turn { border-color: #f1d294; box-shadow: 0 0 0 2px #e6c78a33; }
+.opponent-backs { display: flex; justify-content: center; height: 32px; padding-right: 5px; }
+.opponent-backs i { display: block; height: 30px; width: 21px; border: 2px solid #cfbc93; background: #73503f; border-radius: 3px; margin-right: -5px; }
+.turn-announcement { font: clamp(1.5rem, 2.4vw, 2.5rem) Georgia,serif; text-align: center; color: #f6dc9e; text-shadow: 0 2px 8px #001e14; margin-bottom: 10px; }
+.own-hand { min-height: 120px; max-width: 100%; text-align: center; }.own-hand p { font: 1rem/1.6 Arial,sans-serif; color: #e6ddc7; margin: 10px 0 0; }.own-hand strong { color: #f7dba1; }.own-cards { max-width: 100%; padding: 0 12px; }.own-cards>.playing-card { margin-left: -8px; }
+.game-sidebar { min-height: 0; overflow: auto; padding: 16px; background: #17251c; border-left: 1px solid #b59a5b77; font: .875rem/1.6 Arial,sans-serif; }
+.game-sidebar .sidebar-close { width: 100%; justify-content: center; margin-bottom: 14px; }.game-sidebar .members-panel { margin-top: 20px; }.game-sidebar h3 { font: 1.2rem Georgia,serif; }.game-sidebar .members-list li { padding: 10px; }.game-sidebar .members-list { max-height: 260px; overflow: auto; }.game-sidebar .members-heading { flex-direction: column; align-items: start; }.game-rules-summary { color: #c2b89e; }.sidebar-room-actions { margin-top: 20px; padding-top: 15px; border-top: 1px solid #a68b5555; }
+.game-actionbar { min-height: 0; display: flex; align-items: center; justify-content: space-between; gap: 15px; padding: 12px 24px; background: #101e16; border-top: 1px solid #aa8d5466; font: .875rem/1.5 Arial,sans-serif; letter-spacing: normal; color: #e0d4ba; z-index: 2; }
+.action-message { min-width: 0; }.action-message p { margin: 0; }.action-message [role=alert] { color: #f6bba6; }.main-game-actions { display: flex; flex-shrink: 0; gap: 12px; }.main-game-actions button { min-width: 125px; justify-content: center; }
+.game-rotation { display: none; }
+@media(max-width:1000px) { .game-topbar { padding: 7px 12px; }.game-toolbar .online,.game-toolbar .offline { display: none; }.details-open .game-body { grid-template-columns: minmax(0,1fr); }.game-sidebar { position: absolute; top: 0; bottom: 0; right: 0; width: min(320px,85vw); z-index: 5; box-shadow: -20px 0 40px #0006; }.game-playfield { padding: 12px 16px 8px; }.opponent-seat { min-width: 90px; padding: 8px; }.game-actionbar { padding: 10px 14px; }.main-game-actions button { min-width: 105px; }.own-cards>.playing-card { margin-left: -15px; } }
+@media(max-height:600px) { .blackjack-screen { grid-template-rows: 46px minmax(0,1fr) 62px; }.game-brand>span { font-size: .6875rem; }.game-topbar { padding: 4px 12px; }.game-toolbar button { min-height: 34px; padding: 7px 10px; }.game-playfield { padding: 8px 18px 5px; grid-template-rows: auto minmax(36px,1fr) auto auto; }.dealer-area { gap: 4px; }.playing-card { width: 40px; height: 55px; font-size: 1rem; padding: 4px; border-radius: 4px; }.playing-card small { font-size: .75rem; }.playing-card>b { font-size: 1.2rem; right: 5px; bottom: 8px; }.dealer-area .playing-card { width: 34px; height: 46px; }.game-eyebrow { font-size: .625rem; }.dealer-total { font-size: .75rem; }.opponent-row { gap: 7px; padding: 5px 0; }.opponent-seat { gap: 3px; padding: 5px 9px; min-width: 85px; font-size: .75rem; }.opponent-backs { height: 20px; }.opponent-backs i { width: 15px; height: 20px; }.turn-announcement { font-size: 1.4rem; margin-bottom: 6px; }.own-hand { min-height: 75px; }.own-hand p { font-size: .875rem; margin: 6px 0 0; }.own-cards { gap: 6px; }.own-cards>.playing-card { margin-left: -7px; }.game-actionbar { font-size: .8125rem; }.game-actionbar button { min-height: 40px; padding: 10px 14px; } }
+@media(max-width:600px) { .site-tools { gap: 6px; }.site-tools .sound-toggle { font-size: .75rem; padding: 9px; }.site-tools .badge { font-size: .75rem; }.game-brand strong { font-size: .75rem; }.game-brand>span { display: none; }.game-toolbar { gap: 5px; }.game-toolbar button { font-size: .75rem; padding: 8px; }.game-actionbar { flex-wrap: wrap; }.action-message { font-size: .75rem; }.main-game-actions { margin-left: auto; }.main-game-actions button { min-width: 90px; }.play-guidance { align-items: start; }.roster-options { gap: 12px; } }
+@media(orientation:portrait) and (max-width:600px) { .game-rotation { display: grid; place-content: center; text-align: center; position: absolute; inset: 60px 0 88px; z-index: 4; background: #132e22f5; font: 1.4rem/1.7 Georgia,serif; padding: 30px; color: #edce90; }.game-topbar { flex-wrap: wrap; }.game-playfield { visibility: hidden; } }
+/* Touch targets stay usable even in compact landscape mode. */
+.site-tools .sound-toggle, .game-toolbar button, .game-actionbar button { min-height: 44px; }
+.start-round .roster-options label { min-height: 44px; padding: 5px 0; }
+@media(max-height:600px) { .blackjack-screen { grid-template-rows: 54px minmax(0,1fr) 64px; }.game-toolbar button { min-height: 44px; } }

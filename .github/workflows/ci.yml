@@ -1,0 +1,45 @@
+name: Confraria Arcade
+on: [push, pull_request]
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run test:browsers:ci
+        if: runner.os == 'Linux'
+      - run: npm run test:browsers
+        if: runner.os == 'Windows'
+      - run: npm run check
+      - run: npm run smoke:production
+      - run: npm run smoke:render
+      - run: npm run audit:runtime
+        if: runner.os == 'Linux'
+      - run: npm run test:load -- --stages=10,50 --iterations=2
+        if: runner.os == 'Linux'
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with:
+          name: validation-${{ runner.os }}
+          retention-days: 7
+          include-hidden-files: true
+          path: |
+            playwright-report/
+            test-results/
+            .cache/qa/e8-load-report.json
