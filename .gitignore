@@ -1,0 +1,25 @@
+node_modules/
+dist/
+.cache/
+.data/
+.env
+.env.*
+!.env.example
+playwright-report/
+test-results/
+coverage/
+*.log
+
+# Runtime data, private keys and local credentials never belong in a deploy.
+*.sqlite
+*.sqlite-*
+*.db
+*.db-*
+*.pem
+*.key
+*.p12
+*.pfx
+.ssh/
+.aws/
+.azure/
+.gcloud/
