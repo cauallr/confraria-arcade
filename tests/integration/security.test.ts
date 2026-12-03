@@ -1,5 +1,7 @@
 import {afterEach,describe,expect,it} from 'vitest';
 import {randomUUID} from 'node:crypto';
+import {mkdirSync,writeFileSync} from 'node:fs';
+import {resolve} from 'node:path';
 import type {AddressInfo} from 'node:net';
 import {io} from 'socket.io-client';
 import type {Socket} from 'socket.io-client';
@@ -32,7 +34,9 @@ describe('limites e origem em sockets reais',()=>{
     const limitedUrl=await server({limits:{createsPerMinute:1}});const c=await connect(limitedUrl);await send(c,{action:'create',nickname:'Mestre'});await send(c,{action:'close'});expect(await send(c,{action:'create',nickname:'Mestre'})).toMatchObject({ok:false,code:'RATE_LIMITED'});
   });
   it('recusa Origin externo e oferece cabeçalhos de produção sem permitir inline script',async()=>{
-    const url=await server({allowedOrigins:['https://mesa.exemplo'],webDirectory:'apps/web/dist'});
+    const webDirectory=resolve('.cache/qa/security-web');mkdirSync(webDirectory,{recursive:true});writeFileSync(resolve(webDirectory,'index.html'),'<!doctype html><title>Security fixture</title>');
+    const url=await server({allowedOrigins:['https://mesa.exemplo'],webDirectory});
+    const page=await fetch(url);expect(page.status).toBe(200);expect(await page.text()).toContain('Security fixture');
     const denied=await fetch(url+'/socket.io/?EIO=4&transport=polling',{headers:{Origin:'https://mesa.exemplo.evil'}});expect(denied.status).toBe(403);
     const health=await fetch(url+'/api/health');expect(health.headers.get('x-frame-options')).toBe('DENY');expect(health.headers.get('referrer-policy')).toBe('no-referrer');expect(health.headers.get('content-security-policy')).toContain("script-src 'self';");expect(health.headers.get('content-security-policy')).toContain("frame-ancestors 'none'");expect(health.headers.get('content-security-policy')).not.toContain("script-src 'self' 'unsafe-inline'");
   });

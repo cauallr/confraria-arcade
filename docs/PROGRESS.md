@@ -10,7 +10,9 @@ Hospedagem externa autorizada pelo usuário, com prioridade à segurança do PC.
 - Verificação local final: **400 casos aprovados** (228 unitários/integração + 86 E2E em desenvolvimento + 86 E2E em produção), lint, tipos, build e smoke:production/smoke:render aprovados. Cópia de publicação instalada por npm ci, compilada, podada para dependências de produção e validada por smoke:render, sem usar dados do PC. Auditoria de execução: zero vulnerabilidades.
 - Documentação em RENDER.md, README, PRD, ROADMAP, SECURITY e ACCOUNTS.
 
-Próximos passos desta preparação: terminar verificações, enviar a cópia revisada ao repositório, observar CI Linux/Windows e fazer o primeiro deploy no Render. F-01/P-14 continuam abertos até envio/CI reais; P-16 requer dois aparelhos físicos usando o endereço público. O histórico abaixo descreve a situação anterior e não substitui esta atualização.
+Publicação inicial: 196 arquivos enviados ao repositório privado, commit b3ecd1d. A primeira CI remota revelou que um teste de cabeçalhos dependia de apps/web/dist preexistente; corrigido para servir uma fixture própria de QA, independente de build anterior. Regressão remota Linux/Windows deve ser repetida. O Render foi instalado pelo usuário, mas seus comandos ainda não estão disponíveis nesta sessão; o painel aberto no navegador pede autenticação. Nenhum serviço Render foi criado ainda.
+
+Próximos passos desta preparação: observar CI Linux/Windows corrigida e fazer o primeiro deploy no Render. F-01: repositório privado e código enviados; P-14 permanece aberto até a CI real passar; P-16 requer dois aparelhos físicos usando o endereço público. O histórico abaixo descreve a situação anterior e não substitui esta atualização.
 
 Atualizado em 29/11/2026 (America/Sao_Paulo).
 
