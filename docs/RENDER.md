@@ -1,5 +1,15 @@
 # Hospedar no Render gratuito
 
+## Serviço publicado em 03/12/2026
+
+- Jogo: **https://confraria-arcade.onrender.com/**.
+- [Painel do serviço](https://dashboard.render.com/web/srv-dc90850jo6nc73db5i7g) e [primeiro deploy bem-sucedido](https://dashboard.render.com/web/srv-dc90850jo6nc73db5i7g/deploys/dep-dc9085gjo6nc73db5jlg).
+- Web Service Node, Free, Virginia; commit de aplicação `dfd017e31b406fcccf9db8bb68257c987cf75d97`, Node 24.23.0 no servidor. Build, health check e publicação aprovados. Auto-Deploy confirmado **Off** no painel.
+- GitHub privado `cauallr/confraria-arcade`; aplicativo Render autorizado somente a esse repositório. Não foi enviado banco pessoal ou `.env` real.
+- Verificação externa: HTML/HTTPS, CSP/HSTS, origem exata, ausência de endereços LAN/arquivos privados e cadastro temporário; três clientes Socket.IO independentes completaram rodada de 21 e ação de Runa com NPC, sem expor mãos privadas ao rival/espectador. A sala de QA foi encerrada. Isso não substitui P-16 em dois aparelhos físicos.
+
+Para atualizar, use Manual Deploy no painel **entre sessões de RPG**. Enviar um commit não atualiza automaticamente o código em execução. O endereço público funciona sem seu PC ligado; cotas, hibernação e perda de dados ao reiniciar continuam aplicáveis.
+
 Preparação autorizada em 03/12/2026. O objetivo é executar o jogo na infraestrutura do Render, sem túnel, encaminhamento de portas no roteador, agente de deploy, chave SSH ou conexão de entrada no computador pessoal. O PC pode ficar desligado após a publicação. O site público e as dependências continuam exigindo manutenção; este documento não promete ausência de ataques.
 
 ## Contas e acesso

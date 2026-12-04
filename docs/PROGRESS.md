@@ -10,9 +10,13 @@ Hospedagem externa autorizada pelo usuário, com prioridade à segurança do PC.
 - Verificação local final: **400 casos aprovados** (228 unitários/integração + 86 E2E em desenvolvimento + 86 E2E em produção), lint, tipos, build e smoke:production/smoke:render aprovados. Cópia de publicação instalada por npm ci, compilada, podada para dependências de produção e validada por smoke:render, sem usar dados do PC. Auditoria de execução: zero vulnerabilidades.
 - Documentação em RENDER.md, README, PRD, ROADMAP, SECURITY e ACCOUNTS.
 
-Publicação inicial: 196 arquivos enviados ao repositório privado, commit b3ecd1d. A primeira CI remota revelou que um teste de cabeçalhos dependia de apps/web/dist preexistente; corrigido para servir uma fixture própria de QA, independente de build anterior. Regressão remota Linux/Windows deve ser repetida. O Render foi instalado pelo usuário, mas seus comandos ainda não estão disponíveis nesta sessão; o painel aberto no navegador pede autenticação. Nenhum serviço Render foi criado ainda.
+**Publicado em https://confraria-arcade.onrender.com/**. Primeiro deploy Render concluído com sucesso em 03/12/2026, serviço srv-dc90850jo6nc73db5i7g, commit de aplicação dfd017e. Free/Node/Virginia, Node 24.23.0 no servidor e Auto-Deploy confirmado Off. GitHub/Render autorizados pelo usuário somente para esse repositório. Nenhum túnel ou alteração no PC/rede pessoal.
 
-Próximos passos desta preparação: observar CI Linux/Windows corrigida e fazer o primeiro deploy no Render. F-01: repositório privado e código enviados; P-14 permanece aberto até a CI real passar; P-16 requer dois aparelhos físicos usando o endereço público. O histórico abaixo descreve a situação anterior e não substitui esta atualização.
+Verificação externa aprovada: três clientes reais Socket.IO, rodada completa de 21, ação de Última Runa, NPC controlado pelo mestre, mãos humanas privadas e espectador sem cartas. HTTPS, CSP/HSTS, origem externa recusada, arquivos privados ausentes, nenhum endereço LAN divulgado e cadastro em memória confirmados. Sala de teste encerrada. Evidência local ignorada: .cache/qa/render-live-verification.log; não contém senhas/tokens/cartas.
+
+Publicação inicial de 196 fontes/configurações/documentos em b3ecd1d. CI encontrou dependência indevida de build anterior em teste de cabeçalhos; corrigida em dfd017e com fixture própria. CI Linux remota passou, incluindo os dois modos E2E, smoke de produção/Render, auditoria e carga de 10/50 clientes. No runner Windows, suítes paralelas ficaram lentas e atingiram o prazo; ajustar para um worker nesse runner, preservando todos os cenários e asserções. Aceite Windows continua aberto até observar a nova execução passar.
+
+Próximos passos: observar a nova CI e validar em dois aparelhos físicos pela URL pública. F-01 concluído: repositório privado e código enviados; P-14 parcial (Linux aprovado, Windows pendente); P-16 pendente. E8 não é declarada encerrada. O histórico abaixo descreve a situação anterior e não substitui esta atualização.
 
 Atualizado em 29/11/2026 (America/Sao_Paulo).
 

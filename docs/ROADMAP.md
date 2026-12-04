@@ -5,8 +5,9 @@
 - [x] Blueprint Render Free, origem HTTPS exata, cookies seguros e contas em memória com aviso.
 - [x] Exportação de fontes sem dados privados e testes de configuração/isolamento.
 - [x] Guia de implantação e atualização manual entre sessões de RPG.
-- [ ] Enviar ao repositório privado autorizado e observar a CI remota (F-01/P-14).
-- [ ] Primeiro deploy no Render e partida em dois aparelhos (P-16).
+- [x] Enviar ao repositório privado autorizado (F-01), primeiro deploy Render Free e verificação externa com três clientes.
+- [ ] Completar CI Windows (Linux aprovado; P-14 parcial).
+- [ ] Partida em dois aparelhos físicos usando a URL pública (P-16).
 
 Esta preparação não cria outra entrega nem encerra os aceites externos da E8.
 
