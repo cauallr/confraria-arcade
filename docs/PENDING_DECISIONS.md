@@ -2,7 +2,7 @@
 
 ## Atualização de hospedagem - 03/12/2026
 
-Usuário escolheu Render Free, sem armazenamento durável, e autorizou o repositório `cauallr/confraria-arcade`. Configuração implementada em RENDER.md. Acesso do conector, envio do código, CI remota e primeiro deploy precisam ser confirmados; não são substituídos por testes locais. O aviso de cadastro temporário é obrigatório. A pergunta histórica sobre onde hospedar está respondida para esta fase; armazenamento durável/backup continuam sendo evolução futura. P-16 deve ser repetido com o endereço público real em dois aparelhos.
+Usuário escolheu Render Free, sem armazenamento durável, e autorizou o repositório privado `cauallr/confraria-arcade`. Publicado em **https://confraria-arcade.onrender.com/**, com testes externos de 21/Runa e privacidade aprovados; detalhes em RENDER.md/PROGRESS.md. Acesso do GitHub/Render e primeiro deploy confirmados. CI Linux aprovada; CI Windows com execução serial ainda precisa de resultado completo. O aviso de cadastro temporário permanece obrigatório. A pergunta histórica sobre onde hospedar está respondida para esta fase; armazenamento durável/backup continuam sendo evolução futura. P-16 deve ser repetido com a URL pública em dois aparelhos físicos.
 
 Atualizado em 21/11/2026. O usuário está ausente e pediu para guardar perguntas. Nenhuma resposta é presumida pelo tempo decorrido.
 
