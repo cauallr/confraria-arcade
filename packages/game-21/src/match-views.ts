@@ -7,8 +7,8 @@ export function publicMatch(state:MatchState, turnDeadline:number|null=null):Pub
 }
 export function publicMatchRound(state:MatchState):PublicRound {
   const r=state.round; const visible=r.dealerRevealed||r.phase==='finished'; const dealer=score(r.dealer);
-  return { id:r.id,number:r.number,revision:r.revision,phase:r.phase,currentPlayerId:r.currentPlayerId,currentHandIndex:r.currentHandIndex,stage:r.stage,cancelled:r.cancelled,dealerActions:dealerMoves(state),
-    players:r.players.map(p=>({ id:p.id,nickname:p.nickname,cardCount:p.hands.reduce((n,h)=>n+h.cards.length,0),status:p.hands.some(h=>h.status==='playing')?'playing':p.hands.every(h=>h.status==='withdrawn')?'withdrawn':p.hands.every(h=>h.status==='bust')?'bust':p.hands.some(h=>h.status==='blackjack')?'blackjack':'stood',result:p.hands.some(h=>h.result==='win')?'win':p.hands.some(h=>h.result==='push')?'push':p.hands.every(h=>h.result==='loss')?'loss':null })),
+  return { id:r.id,number:r.number,revision:r.revision,turn:r.turn,phase:r.phase,currentPlayerId:r.currentPlayerId,currentHandIndex:r.currentHandIndex,stage:r.stage,cancelled:r.cancelled,dealerActions:dealerMoves(state),
+    players:r.players.map(p=>({ id:p.id,nickname:p.nickname,cardCount:p.hands.reduce((n,h)=>n+h.cards.length,0),status:p.hands.some(h=>h.status==='playing')?'playing':p.hands.every(h=>h.status==='withdrawn')?'withdrawn':p.hands.every(h=>h.status==='bust')?'bust':p.hands.some(h=>h.status==='blackjack')?'blackjack':'stood',result:p.hands.some(h=>h.result==='win')?'win':p.hands.some(h=>h.result==='push')?'push':p.hands.every(h=>h.result==='loss')?'loss':null,...(state.config.cardVisibility==='open'?{hands:p.hands.map(h=>({cards:h.cards.map(c=>({...c})),total:score(h.cards).total,blackjack:h.natural,status:h.status,result:h.result}))}:{}) })),
     dealer:{ cards:(visible?r.dealer:r.dealer.slice(0,1)).map(c=>({...c})),hiddenCount:visible?0:Math.max(0,r.dealer.length-1),total:visible&&r.dealer.length?dealer.total:null,blackjack:visible&&r.dealer.length?dealer.blackjack:null },
   };
 }

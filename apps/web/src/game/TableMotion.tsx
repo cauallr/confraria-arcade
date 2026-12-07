@@ -10,7 +10,7 @@ const glyphs={reverse:'↶',skip:'⊘',color:'✦',announce:'Ⅰ',bust:'✕',bla
 /** One bounded, cancellable public-event queue. Its completion never authorizes a game action. */
 export function TableMotion({room,viewerId,connected,sound}:{room:Room;viewerId:string|null;connected:boolean;sound:SoundModel}){
   const root=useRef<HTMLDivElement>(null);const before=useRef<Room|null>(null);const queue=useRef<PresentationEvent[]>([]);
-  const seen=useRef(new Set<string>());const running=useRef(false);const active=useRef<PresentationEvent|null>(null);const animations=useRef(new Set<Animation>());const generation=useRef(0);const reduced=useReducedMotion();const soundRef=useRef(sound);
+  const seen=useRef(new Set<string>());const running=useRef(false);const active=useRef<PresentationEvent|null>(null);const animations=useRef(new Set<Animation>());const generation=useRef(0);const reduced=useReducedMotion();const soundRef=useRef(sound);const lastReduced=useRef(reduced);
   useLayoutEffect(()=>{soundRef.current=sound;},[sound]);
   useLayoutEffect(()=>{
     const clearHidden=()=>{if(!document.hidden)return;generation.current++;queue.current=[];running.current=false;active.current=null;if(root.current)root.current.dataset.phase='idle';for(const a of animations.current)a.cancel();animations.current.clear();};
@@ -21,8 +21,8 @@ export function TableMotion({room,viewerId,connected,sound}:{room:Room;viewerId:
     const element=root.current;const field=element?.parentElement;if(!element||!field)return;
     const old=before.current;before.current=room;
     const fresh=!old||presentationScope(old)!==presentationScope(room);
-    if(fresh||!connected){generation.current++;queue.current=[];for(const a of animations.current)a.cancel();animations.current.clear();running.current=false;seen.current.clear();element.dataset.phase='idle';}
-    if(!connected)return;
+    if(fresh||!connected||lastReduced.current!==reduced){generation.current++;queue.current=[];for(const a of animations.current)a.cancel();animations.current.clear();running.current=false;seen.current.clear();element.dataset.phase='idle';}
+    lastReduced.current=reduced;if(!connected)return;
     const incoming=presentationEvents(old,room,viewerId).filter(e=>!seen.current.has(e.id));for(const e of incoming)seen.current.add(e.id);
     if(seen.current.size>256)seen.current=new Set([...seen.current].slice(-128));
     const owns=(id:string|null)=>!!id&&(id===viewerId||room.npcs.some(n=>n.id===id&&n.controllerId===viewerId));
@@ -38,7 +38,6 @@ export function TableMotion({room,viewerId,connected,sound}:{room:Room;viewerId:
       else if(event.kind==='cancel')s.play('cancel');
       else if(event.kind==='turn'&&owns(event.playerId))s.play('turn');
     };
-    if(reduced||document.hidden){for(const a of animations.current)a.cancel();queue.current=[];generation.current++;running.current=false;element.dataset.phase='idle';if(!document.hidden)incoming.filter(e=>e.kind!=='shuffle').slice(0,4).forEach(cue);return;}
     const origin=()=>field.getBoundingClientRect();
     function point(target:Element|null,fallback:Point):Point {if(!target)return fallback;const r=target.getBoundingClientRect(),area=origin();return {x:r.left-area.left+r.width/2,y:r.top-area.top+r.height/2};}
     const center=()=>point(field!.querySelector('.rune-top,.dealer-cards'),{x:origin().width*.5,y:origin().height*.3});
@@ -59,23 +58,25 @@ export function TableMotion({room,viewerId,connected,sound}:{room:Room;viewerId:
       if(card&&'value'in card){node.classList.add('flight-face','rune-'+(card.color??'wild'));const value=document.createElement('b');value.textContent=card.value==='reverse'?'↶':card.value==='skip'?'⊘':card.value==='wild'?'✦':card.value==='draw-two'?'+2':card.value==='wild-four'?'+4':card.value;node.append(value);}
       else if(card){node.classList.add('flight-face','flight-standard');node.textContent=card.rank+({hearts:'♥',diamonds:'♦',clubs:'♣',spades:'♠'}[card.suit]);}
       else{node.classList.add('flight-back');node.textContent='✦';}
+      if(card&&'value'in card&&card.color===null&&event.color){node.classList.add('wild-flight');node.style.setProperty('--chosen-rune-color',({ember:'#c84835',tide:'#248bb3',moss:'#42864e',amethyst:'#8857bd'} as Record<string,string>)[event.color]??'#bc8b5c');node.dataset.chosenColor=event.color;}
       const duration=(event.kind==='play'?950:event.kind==='deal'?440:620)*(queue.current.length>6?.7:1);
       return animate(node,[{transform:`translate(${from.x}px,${from.y}px) translate(-50%,-50%) rotate(-13deg) scale(.72)`,opacity:.5},{offset:.5,transform:`translate(${(from.x+to.x)/2}px,${(from.y+to.y)/2-38}px) translate(-50%,-50%) rotate(8deg) scale(1.05)`,opacity:1},{transform:`translate(${to.x}px,${to.y}px) translate(-50%,-50%) rotate(0deg) scale(${event.kind==='play'?1:.65})`,opacity:event.kind==='play'?1:0}],{duration,delay,easing:'cubic-bezier(.22,.65,.3,1)'});
     }
     function seal(event:PresentationEvent){
-      const node=document.createElement('div');node.className='table-spell spell-'+event.kind;node.dataset.effect=event.kind;node.setAttribute('aria-hidden','true');
-      const icon=document.createElement('b');icon.textContent=event.kind==='gold'?(event.amount!>0?'+':'')+event.amount+' ◉':glyphs[event.kind as keyof typeof glyphs]??'✦';
+      const node=document.createElement('div');node.className='table-spell spell-'+event.kind;node.dataset.effect=event.kind;node.dataset.playerId=event.playerId??'';node.setAttribute('aria-hidden','true');
+      const icon=document.createElement('b');icon.textContent=event.kind==='announce'?'ÚLTIMA CARTA!':event.kind==='gold'?(event.amount!>0?'+':'')+event.amount+' ◉':glyphs[event.kind as keyof typeof glyphs]??'✦';
       const label=document.createElement('span');label.textContent=event.label;node.append(icon,label);
       if(['win','blackjack','color','announce'].includes(event.kind))for(let i=0;i<6;i++){const spark=document.createElement('i');spark.className='spell-particle';spark.style.setProperty('--spark',String(i));spark.textContent='✧';node.append(spark);}
-      const at=event.kind==='reverse'||event.kind==='color'?center():seat(event.playerId);node.style.left=at.x+'px';node.style.top=at.y+'px';if(event.color)node.dataset.color=event.color;
-      return animate(node,[{opacity:0,transform:'translate(-50%,-50%) scale(.6) rotate(-10deg)'},{offset:.22,opacity:1,transform:'translate(-50%,-50%) scale(1.08) rotate(0deg)'},{offset:.7,opacity:1,transform:'translate(-50%,-65%) scale(1)'},{opacity:0,transform:'translate(-50%,-95%) scale(1.1)'}],{duration:(event.kind==='turn'?650:950)*(queue.current.length>6?.7:1),easing:'cubic-bezier(.2,.7,.25,1)'});
+      const at=event.kind==='reverse'||event.kind==='color'?center():seat(event.playerId);node.style.left=(event.kind==='announce'?Math.max(Math.min(150,origin().width/2),Math.min(at.x,origin().width-150)):at.x)+'px';node.style.top=(event.kind==='announce'?Math.max(70,Math.min(at.y,origin().height-90)):at.y)+'px';if(event.color)node.dataset.color=event.color;
+      return animate(node,reduced?[{opacity:1,transform:'translate(-50%,-50%)'},{opacity:1,transform:'translate(-50%,-50%)'}]:[{opacity:0,transform:'translate(-50%,-50%) scale(.6) rotate(-10deg)'},{offset:.22,opacity:1,transform:'translate(-50%,-50%) scale(1.08) rotate(0deg)'},{offset:.7,opacity:1,transform:'translate(-50%,-65%) scale(1)'},{opacity:0,transform:'translate(-50%,-95%) scale(1.1)'}],{duration:(event.kind==='announce'?2600:event.kind==='turn'?650:950)*(queue.current.length>6?.7:1),easing:'cubic-bezier(.2,.7,.25,1)'});
     }
+    if(reduced||document.hidden){queue.current=[];running.current=false;element.dataset.phase='idle';if(!document.hidden){incoming.filter(e=>e.kind!=='shuffle').slice(0,4).forEach(cue);incoming.filter(e=>e.kind==='announce').forEach(e=>{void seal(e);});}return;}
     // A live turn is never queued behind decorative dealing or another player's long effect.
-    for(const event of incoming.filter(e=>e.kind==='turn')){cue(event);void seal(event);}
+    for(const event of incoming.filter(e=>e.kind==='turn'||e.kind==='announce')){cue(event);void seal(event);}
     if(incoming.some(e=>!['deal','shuffle','turn'].includes(e.kind))&&['deal','shuffle'].includes(active.current?.kind??'')){
       queue.current=queue.current.filter(e=>!['deal','shuffle'].includes(e.kind));for(const a of animations.current)a.cancel();
     }
-    queue.current.push(...incoming.filter(e=>e.kind!=='turn'));if(queue.current.length>24)queue.current=queue.current.slice(-12);
+    queue.current.push(...incoming.filter(e=>e.kind!=='turn'&&e.kind!=='announce'));if(queue.current.length>24)queue.current=queue.current.slice(-12);
     if(running.current)return;running.current=true;const token=generation.current;
     const pump=async()=>{
       try{while(token===generation.current&&queue.current.length){
@@ -93,5 +94,5 @@ export function TableMotion({room,viewerId,connected,sound}:{room:Room;viewerId:
     };
     void pump();
   },[room,viewerId,connected,reduced]);
-  return <div className="table-motion-layer rune-motion-layer" data-testid="table-motion" data-phase="idle" aria-hidden="true" ref={root}/>;
+  return <div className={`table-motion-layer rune-motion-layer ${reduced?'motion-reduced':''}`} data-testid="table-motion" data-phase="idle" aria-hidden="true" ref={root}/>;
 }

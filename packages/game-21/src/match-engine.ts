@@ -14,8 +14,11 @@ function autoBank(state:MatchState) {
   if(contender(state)) while(score(state.round.dealer).total<17) state.round.dealer.push(draw(state));
   settle(state);
 }
-function advance(state:MatchState) {
-  const next=state.round.players.find(p=>p.hands.some(h=>h.status==='playing'));
+function advance(state:MatchState,afterPlayerId?:string) {
+  const players=state.round.players;
+  const after=state.config.mode==='competitive'&&afterPlayerId?players.findIndex(p=>p.id===afterPlayerId):-1;
+  const order=after<0?players:[...players.slice(after+1),...players.slice(0,after+1)];
+  const next=order.find(p=>p.hands.some(h=>h.status==='playing'));
   state.round.currentPlayerId=next?.id??null;
   state.round.currentHandIndex=next?.hands.findIndex(h=>h.status==='playing')??0;
   if(next) return;
@@ -34,7 +37,7 @@ function transaction(state:MatchState, operation:(next:MatchState)=>void):MatchS
 function initialize(state:MatchState, id:string, deck:readonly Card[]) {
   const roster=eligible(state);
   if(roster.length<(state.config.mode==='competitive'?2:1)||roster.length>10) throw new MatchError('INVALID_ROSTER');
-  state.round={ id,number:(state.round?.number??0)+1,revision:1,phase:'playing',stage:'players',currentPlayerId:null,currentHandIndex:0,players:roster.map(p=>({id:p.id,nickname:p.nickname,hands:[newHand(state.config.scoring==='gold'?state.config.stake:0)]})),deck:deck.map(c=>({...c})),dealer:[],dealerRevealed:false,cancelled:null };
+  state.round={ id,number:(state.round?.number??0)+1,revision:1,turn:1,phase:'playing',stage:'players',currentPlayerId:null,currentHandIndex:0,players:roster.map(p=>({id:p.id,nickname:p.nickname,hands:[newHand(state.config.scoring==='gold'?state.config.stake:0)]})),deck:deck.map(c=>({...c})),dealer:[],dealerRevealed:false,cancelled:null };
   for(const p of roster) if(state.config.scoring==='gold') p.gold-=state.config.stake;
   try {
     for(let deal=0;deal<2;deal++) { for(const p of state.round.players) p.hands[0]!.cards.push(draw(state)); if(state.config.mode==='bank') state.round.dealer.push(draw(state)); }
@@ -85,7 +88,7 @@ export function moveMatch(state:MatchState, playerId:string, move:MatchMove):Mat
       hand.cards.push(draw(next)); const total=score(hand.cards).total;
       if(total>21) hand.status='bust'; else if(total===21||move==='double') hand.status='stood';
     }
-    next.round.revision+=1; advance(next);
+    next.round.revision+=1; next.round.turn+=1; advance(next,playerId);
   });
 }
 export function withdrawMatch(state:MatchState, playerId:string):MatchState {
@@ -95,7 +98,7 @@ export function withdrawMatch(state:MatchState, playerId:string):MatchState {
   if(next.round.phase==='playing') {
     const player=next.round.players.find(p=>p.id===playerId);
     player?.hands.forEach(h=>{ h.status='withdrawn'; }); next.round.revision+=1;
-    return transaction(next,n=>{ if(n.round.stage==='players') advance(n); });
+    return transaction(next,n=>{ if(n.round.stage==='players'&&n.round.currentPlayerId===playerId) {n.round.turn+=1;advance(n,playerId);} });
   }
   checkEnd(next); return next;
 }

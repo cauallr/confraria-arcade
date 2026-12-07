@@ -8,7 +8,8 @@ export const handResultSchema = z.enum(['win', 'loss', 'push']);
 export const publicRoundSchema = z.object({
   id: z.uuid(), number: z.number().int().positive(), revision: z.number().int().positive(), phase: z.enum(['playing', 'finished']),
   currentPlayerId: z.uuid().nullable(),
-  players: z.array(z.object({ id: z.uuid(), nickname: z.string(), cardCount: z.number().int().nonnegative(), status: handStatusSchema, result: handResultSchema.nullable() }).strict()).min(1).max(10),
+  turn:z.number().int().positive().optional(),
+  players: z.array(z.object({ id: z.uuid(), nickname: z.string(), cardCount: z.number().int().nonnegative(), status: handStatusSchema, result: handResultSchema.nullable(),hands:z.array(z.object({cards:z.array(cardSchema),total:z.number().int(),blackjack:z.boolean(),status:handStatusSchema,result:handResultSchema.nullable()}).strict()).max(2).optional() }).strict()).min(1).max(10),
   dealer: z.object({ cards: z.array(cardSchema), hiddenCount: z.number().int().nonnegative(), total: z.number().int().nullable(), blackjack: z.boolean().nullable() }).strict(),
   stage:z.enum(['players','dealer']).optional(), currentHandIndex:z.number().int().min(0).max(1).optional(),
   dealerActions:z.array(z.enum(['reveal','hit','stand'])).optional(), cancelled:z.string().nullable().optional(),

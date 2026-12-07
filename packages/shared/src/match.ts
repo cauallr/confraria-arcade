@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 export const matchConfigSchema = z.object({
   mode: z.enum(['bank', 'competitive']), scoring: z.enum(['free', 'points', 'gold']),
+  victory:z.enum(['closest','exact-21']).default('closest'), cardVisibility:z.enum(['hidden','open']).default('hidden'),
   dealer: z.enum(['automatic', 'manual']), double: z.boolean(), split: z.boolean(),
   ending: z.enum(['manual', 'rounds', 'elimination']), rounds: z.number().int().min(1).max(50),
   lives: z.number().int().min(1).max(20), turnSeconds: z.union([z.literal(0), z.number().int().min(15).max(300)]),
@@ -10,7 +11,7 @@ export const matchConfigSchema = z.object({
 }).strict().refine((c) => c.mode !== 'competitive' || c.dealer === 'automatic', 'Competitivo não tem banca')
   .refine((c) => c.scoring !== 'free' || c.ending !== 'elimination', 'Eliminação requer pontos ou gold');
 export type MatchConfig = z.infer<typeof matchConfigSchema>;
-export const BASIC_CONFIG: MatchConfig = { mode:'bank', scoring:'free', dealer:'automatic', double:false, split:false, ending:'manual', rounds:5, lives:3, turnSeconds:0, stake:20, winPoints:2, blackjackPoints:3, tiePoints:1 };
+export const BASIC_CONFIG: MatchConfig = { mode:'bank', scoring:'free', victory:'closest',cardVisibility:'hidden',dealer:'automatic', double:false, split:false, ending:'manual', rounds:5, lives:3, turnSeconds:0, stake:20, winPoints:2, blackjackPoints:3, tiePoints:1 };
 export const MATCH_PRESETS: Record<string, { title: string; config: MatchConfig }> = {
   free: { title:'Livre, sem apostas', config:BASIC_CONFIG },
   points: { title:'Por pontos, sem apostas', config:{ ...BASIC_CONFIG, scoring:'points', ending:'rounds' } },

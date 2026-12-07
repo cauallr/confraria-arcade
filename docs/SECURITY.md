@@ -1,5 +1,9 @@
 # Segurança e limites — Confraria Arcade
 
+## Visibilidade configurável do 21 - 07/12/2026
+
+O dono do produto autorizou cartas abertas no 21, inclusive para espectadores, como escolha explícita do anfitrião no lobby. Em cardVisibility=open, somente cartas/total/status/resultados dos participantes são adicionados à projeção pública. Isso não amplia controlledMatchHands nem a autorização de ações. A carta oculta da banca continua privada. Em hidden, nenhum campo de cartas é incluído nos participantes públicos; a regra permanece após o resultado. Configuração é congelada ao iniciar, e mudar de aberta para escondida requer outra partida. Runa permanece privada. Testes de transporte cobrem espectador, controle indevido e nova partida escondida após uma aberta. Esta exceção aprovada prevalece sobre afirmações históricas de mãos sempre privadas no 21.
+
 ## Publicação no Render - 03/12/2026
 
 Configuração atual em RENDER.md. No Render, usar somente a origem HTTPS validada de RENDER_EXTERNAL_URL e eventuais origens HTTPS explícitas, cookies Secure e HSTS. Não descobrir permissões a partir de Host/headers encaminhados nem divulgar endereços LAN. Um único processo mantém partidas e cadastros em memória; não há disco/banco do PC na nuvem. Arquivos privados são excluídos da exportação e não são servidos pelo HTTP. O PC não precisa receber conexões externas.

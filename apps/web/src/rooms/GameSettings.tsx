@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import {twentyOneVictory,twentyOneVisibility} from '../game/twentyOneRules.js';
 import { matchConfigSchema, MATCH_PRESETS } from '@confrade/shared';
 import type { MatchConfig, Room } from '@confrade/shared';
 import type { RoomsModel } from './types.js';
@@ -18,7 +19,8 @@ export function GameSettings({room,rooms,disabled,host}:{room:Room;rooms:RoomsMo
       <label>Começar com um preset<select aria-label="Preset do 21" value={Object.entries(MATCH_PRESETS).find(([,p])=>JSON.stringify(p.config)===JSON.stringify(draft))?.[0]??'custom'} onChange={event=>{const preset=MATCH_PRESETS[event.target.value];if(preset) setDraft({...preset.config});}}><option value="custom" disabled>Personalizado</option>{Object.entries(MATCH_PRESETS).map(([key,p])=><option key={key} value={key}>{p.title}</option>)}</select></label>
       <div className="settings-grid"><label>Modalidade<select value={draft.mode} onChange={e=>change('mode',e.target.value as MatchConfig['mode'])}><option value="bank">Contra a banca</option><option value="competitive">Entre jogadores</option></select></label>
       <label>Como jogar<select value={draft.scoring} onChange={e=>change('scoring',e.target.value as MatchConfig['scoring'])}><option value="free">Livre, sem apostas</option><option value="points">Por pontos, sem apostas</option><option value="gold">Gold dos personagens</option></select></label></div>
-      <p className="settings-help">{draft.mode==='competitive'?'Sem banca: vence a melhor mão até 21. Precisa de pelo menos duas pessoas/personagens.':'A banca compra até 16 e para ao chegar a 17 ou mais.'} {draft.scoring==='gold'?'Informe o gold de cada personagem abaixo. É fictício e não tem valor real.':'Não é necessário informar ou apostar gold.'}</p>
+      <p className="settings-help">{draft.mode==='competitive'?'Sem banca: uma ação por participante, em círculo. Precisa de pelo menos duas pessoas/personagens.':'A banca compra até 16 e para ao chegar a 17 ou mais.'} {draft.scoring==='gold'?'Informe o gold de cada personagem abaixo. É fictício e não tem valor real.':'Não é necessário informar ou apostar gold.'}</p>
+      <div className="settings-grid">{draft.mode==='competitive'&&<label>Como vencer a rodada<select aria-label="Como vencer a rodada" value={draft.victory} onChange={e=>change('victory',e.target.value as MatchConfig['victory'])}><option value="closest">Mais perto de 21, sem passar</option><option value="exact-21">Somente quem fizer 21</option></select><small>Todos concluem seus turnos antes do resultado.</small></label>}<label>Visibilidade das cartas<select aria-label="Visibilidade das cartas" value={draft.cardVisibility} onChange={e=>change('cardVisibility',e.target.value as MatchConfig['cardVisibility'])}><option value="hidden">Escondidas · somente suas mãos</option><option value="open">Abertas · todos podem ver</option></select><small>{twentyOneVisibility(draft)}</small></label></div><p className="settings-help">{twentyOneVictory(draft)} {draft.mode==='competitive'?'A pede uma carta, depois B, e assim por diante. Parar ou estourar retira a mão da sequência.':''}</p>
       <details><summary>Personalizar regras</summary><div className="settings-grid">
         <label>Encerrar por<select value={draft.ending} onChange={e=>change('ending',e.target.value as MatchConfig['ending'])}><option value="manual">Decisão do anfitrião</option><option value="rounds">Quantidade de rodadas</option>{draft.scoring!=='free'&&<option value="elimination">Eliminação</option>}</select></label>
         {draft.ending==='rounds'&&<label>Quantidade de rodadas<input type="number" min="1" max="50" value={draft.rounds} onChange={e=>change('rounds',Number(e.target.value))}/></label>}
@@ -33,7 +35,7 @@ export function GameSettings({room,rooms,disabled,host}:{room:Room;rooms:RoomsMo
       {changed&&host&&<p className="settings-help">Alterações ainda não aplicadas. O botão salva as regras para todos.</p>}
     </fieldset>
     {host&&<p className="settings-help">As regras aplicadas ficam salvas neste navegador para novas salas.</p>}
-    <p className="settings-help">Blackjack é 21 nas duas primeiras cartas. Ás vale 1 ou 11. Passar de 21 perde. Mãos humanas permanecem privadas. Sair ou desconectar desiste da rodada.</p>
+    <p className="settings-help">Blackjack é 21 nas duas primeiras cartas. Ás vale 1 ou 11. Passar de 21 perde. Cartas abertas ou escondidas seguem a escolha do anfitrião. Sair ou desconectar desiste da rodada.</p>
   </form>;
 }
 

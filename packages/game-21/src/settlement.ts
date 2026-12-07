@@ -21,8 +21,10 @@ function rank(hand:MatchHand) { return valid(hand)?hand.natural?22:score(hand.ca
 export function settle(state:MatchState) {
   const round=state.round;
   const all=round.players.flatMap(p=>p.hands);
-  const best=Math.max(...all.map(rank));
-  const leaders=round.players.filter(p=>p.hands.some(h=>rank(h)===best&&best>=0)).length;
+  const exact=state.config.mode==='competitive'&&state.config.victory==='exact-21';
+  const value=(hand:MatchHand)=>exact?(valid(hand)&&score(hand.cards).total===21?21:-1):rank(hand);
+  const best=Math.max(...all.map(value));
+  const leaders=round.players.filter(p=>p.hands.some(h=>value(h)===best&&best>=0)).length;
   const dealer=score(round.dealer);
   for(const player of round.players) {
     const account=state.players.find(p=>p.id===player.id)!;
@@ -30,7 +32,7 @@ export function settle(state:MatchState) {
       const total=score(hand.cards).total;
       let result:HandResult;
       if(!valid(hand)) result='loss';
-      else if(state.config.mode==='competitive') result=rank(hand)===best?leaders>1?'push':'win':'loss';
+      else if(state.config.mode==='competitive') result=exact&&best<0?'push':value(hand)===best?leaders>1?'push':'win':'loss';
       else result=dealer.blackjack?hand.natural?'push':'loss':hand.natural||dealer.total>21||total>dealer.total?'win':total===dealer.total?'push':'loss';
       hand.result=result;
       if(state.config.scoring==='gold') account.gold+=result==='push'?hand.stake:result==='win'?hand.stake+hand.stake*(hand.natural?1.5:1):0;

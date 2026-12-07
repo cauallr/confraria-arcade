@@ -37,14 +37,14 @@ export function presentationEvents(before:Room|null,after:Room,viewerId:string|n
       const name=rune.players.find(p=>p.id===event.playerId)?.nickname??'Jogador';
       const id=scope+':rune:'+event.id;
       if(event.kind==='play'){
-        events.push({id,kind:'play',playerId:event.playerId,label:name+' jogou uma carta',card:event.card});
+        events.push({id,kind:'play',playerId:event.playerId,label:name+' jogou uma carta',card:event.card,...(event.color?{color:event.color}:{})});
         if(event.card.value==='reverse'){direction=direction===1?-1:1;events.push({id:id+':reverse',kind:'reverse',playerId:event.playerId,label:'O sentido mudou'});}
         if(event.card.value==='skip'){
           const active=old.players.filter(p=>!withdrawn.has(p.id));const at=active.findIndex(p=>p.id===event.playerId);
           const affected=active[(at+direction+active.length)%active.length]?.id??event.playerId;
           events.push({id:id+':skip',kind:'skip',playerId:affected,label:'A vez foi bloqueada'});
         }
-        if(event.card.color===null)events.push({id:id+':color',kind:'color',playerId:event.playerId,label:'Uma nova cor conduz a mesa',...(event.id===lastColorId?{color:rune.color}:{})});
+        if(event.card.color===null)events.push({id:id+':color',kind:'color',playerId:event.playerId,label:'Uma nova cor conduz a mesa',...(event.color?{color:event.color}:event.id===lastColorId?{color:rune.color}:{})});
       }else if(event.kind==='draw')events.push({id,kind:'draw',playerId:event.playerId,label:name+' comprou '+event.count+(event.count===1?' carta':' cartas'),count:event.count});
       else if(event.kind==='announce')events.push({id,kind:'announce',playerId:event.playerId,label:name+': última carta!'});
       else if(event.kind==='withdraw'){withdrawn.add(event.playerId);events.push({id,kind:'withdraw',playerId:event.playerId,label:name+' deixou a rodada'});}
@@ -65,7 +65,7 @@ export function presentationEvents(before:Room|null,after:Room,viewerId:string|n
     if(round.dealer.hiddenCount<old.dealer.hiddenCount)add('reveal','dealer','A banca revela sua mão',{card:round.dealer.cards[old.dealer.cards.length]!});
     const start=old.dealer.cards.length+(round.dealer.hiddenCount<old.dealer.hiddenCount?1:0);
     for(const card of round.dealer.cards.slice(start))add('reveal','dealer','A banca compra',{card});
-    if(round.phase==='playing'&&(round.currentPlayerId!==old.currentPlayerId||round.currentHandIndex!==old.currentHandIndex))add('turn',round.currentPlayerId,owns(round.currentPlayerId)?'Seu turno':round.stage==='dealer'?'A banca joga':'Vez de '+(round.players.find(p=>p.id===round.currentPlayerId)?.nickname??'outro jogador'));
+    if(round.phase==='playing'&&(round.currentPlayerId!==old.currentPlayerId||round.currentHandIndex!==old.currentHandIndex||round.turn!==old.turn))add('turn',round.currentPlayerId,owns(round.currentPlayerId)?'Seu turno':round.stage==='dealer'?'A banca joga':'Vez de '+(round.players.find(p=>p.id===round.currentPlayerId)?.nickname??'outro jogador'));
   }
   const finished=rune?.phase==='finished'||round?.phase==='finished';
   const wasFinished=!fresh&&(before?.discard?.round.phase==='finished'||before?.round?.phase==='finished');

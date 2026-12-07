@@ -1,5 +1,13 @@
 # Última Runa — regras da Entrega 6
 
+## Correções visuais e de interação - 07/12/2026
+
+Os assentos seguem a ordem circular do roster, rotacionada pela perspectiva da pessoa que vê a mesa. Sentido horário percorre os assentos na sequência; Retorno inverte o percurso sem reposicionar jogadores. Detalhes mostra números dos assentos e destaca a vez atual. Assento ativo aumenta e brilha em todas as telas.
+
+Última carta gera letreiro imediato com nome, sem aguardar distribuições ou outros efeitos. Com movimento reduzido, o aviso permanece visível sem deslocamento. Coringas no topo e durante o descarte assumem a cor escolhida. O evento público registra essa escolha, sem incluir cartas ocultas. O motor mantém color=null na identidade do coringa e usa a cor ativa para validar a próxima ação.
+
+Escolha de cor é vinculada a jogador, rodada, turno e revisão; troca de mão, desconexão ou turno/revisão diferente invalida o seletor. Resposta recusada não deve simular um descarte confirmado. +4 continua permitido somente sem carta da cor ativa; a interface explica a restrição. Coringa comum não tem essa restrição; recém-comprado pode ser jogado se for a carta autorizada. Todas as demais regras abaixo permanecem.
+
 Autorização e aprovação recebidas em 21/11/2026. O usuário aprovou regras e opções no lobby, campeonato, controle manual de NPCs, prazo/pulo com compra e passe, e unificação do card UNO no jogo autoral Última Runa. Após E6 validada tecnicamente, ele fica Disponível; Aposta de cavalo, Ludo, Poker, Bingo e Quebra-cabeça seguem apenas Em breve. Não implementar esses outros jogos nem iniciar E7.
 
 ## Partida

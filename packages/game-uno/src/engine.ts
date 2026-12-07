@@ -63,7 +63,7 @@ export function actDiscard(state:DiscardState,actorId:string,move:DiscardMove,ra
     const index=hand.cards.findIndex(c=>c.id===move.cardId);const card=hand.cards[index];
     if(!card||!legalRune(next,hand,card)) throw new DiscardError('ILLEGAL_MOVE');
     if(card.color===null?(!move.color||!RUNE_COLORS.includes(move.color)):move.color!==undefined) throw new DiscardError('ILLEGAL_MOVE');
-    hand.cards.splice(index,1);r.discardPile.push(card);recordRuneEvent(r,{kind:'play',playerId:hand.id,card:{...card}});r.color=card.color??move.color!;r.hasDrawn=false;r.drawnCardId=null;
+    hand.cards.splice(index,1);r.discardPile.push(card);r.color=card.color??move.color!;recordRuneEvent(r,{kind:'play',playerId:hand.id,card:{...card},...(card.color===null?{color:r.color}:{})});r.hasDrawn=false;r.drawnCardId=null;
     const announced=hand.announced;hand.announced=hand.cards.length===1&&announced;
     r.lastEvent=`${hand.nickname} jogou uma carta.`;
     if(hand.cards.length===1&&next.config.announceRequired&&!announced) {const penalty=drawCards(next,hand,next.config.missedPenalty,random);r.lastEvent=`${hand.nickname} esqueceu o anúncio e comprou ${penalty.length} cartas.`;}

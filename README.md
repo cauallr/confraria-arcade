@@ -4,6 +4,10 @@ Plataforma de minijogos multiplayer, com entrada por apelido e cadastro opcional
 
 ## Hospedar para jogar pela internet
 
+Revisão de 07/12/2026: no lobby do 21, escolha **Entre jogadores · sem banca** ou **Contra a banca**. Em **Jogo e regras**, o anfitrião escolhe **Mais perto de 21** ou **Somente quem fizer 21**, além de **cartas escondidas/abertas**. No competitivo, uma ação passa a vez ao próximo participante; todos concluem antes do resultado. Cartas abertas são públicas também para espectadores, sem conceder controle de outras mãos. Contra a banca mantém o Blackjack tradicional.
+
+Na Última Runa, assentos seguem a ordem circular, a vez ganha brilho/ênfase e **Última carta!** mostra um letreiro com o nome. O coringa descartado recebe a cor escolhida. +4 continua sujeito à regra de não ter carta da cor atual. Detalhes em `docs/BLACKJACK_RULES.md` e `docs/DISCARD_RULES.md`.
+
 Jogue em **[confraria-arcade.onrender.com](https://confraria-arcade.onrender.com/)**, publicado em 03/12/2026 em um único Web Service **Free no Render**, com React e Socket.IO na mesma origem HTTPS. Siga [docs/RENDER.md](docs/RENDER.md). Não precisa abrir portas, configurar túnel ou deixar seu PC ligado. O Blueprint usa cadastros e partidas temporários: reiniciar o serviço apaga esses dados. Evidências de implantação, CI e pendências em docs/PROGRESS.md.
 
 `npm run prepare:render` gera uma cópia apenas do código para envio; exclui bancos, `.env`, chaves, caches e relatórios. `npm run smoke:render` testa localmente a configuração pública sem publicar o computador.

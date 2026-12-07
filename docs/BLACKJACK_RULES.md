@@ -1,5 +1,18 @@
 # 21 — regras efetivas das Entregas 4 e 5
 
+## Revisão vigente de 07/12/2026
+
+O lobby mostra explicitamente **Entre jogadores · sem banca** e **Contra a banca**. Configurações restantes continuam em Jogo e regras. Contra a banca conserva o Blackjack tradicional descrito abaixo.
+
+No competitivo, cada ação (pedir, parar, dobrar ou dividir) passa a vez ao próximo participante ainda elegível, em círculo. Quem chegou a 21, parou, estourou ou desistiu não compra novamente. Mãos divididas ficam no mesmo assento; a segunda é jogada após fechar a primeira. Prazo reinicia em cada nova vez competitiva; pedir na modalidade tradicional continua sem renovar o prazo da mão.
+
+**Como vencer a rodada**, configurável e aprovada pelo dono do produto:
+
+- **Mais perto de 21, sem passar**: melhor mão válida vence; blackjack inicial mantém prioridade. Empate da melhor mão continua empate.
+- **Somente quem fizer 21**: todos terminam; só total 21 pode vencer. Havendo vários participantes com 21, empatam, sem prioridade pela quantidade de cartas. Sem nenhum 21, mãos válidas empatam; estouros e desistências continuam perdendo. Pontos/retorno de gold seguem vitória/empate/derrota existentes.
+
+**Visibilidade das cartas**, congelada ao iniciar: escondidas mantém a projeção privada; abertas compartilha as cartas de todos os participantes com jogadores **e espectadores**, sem compartilhar autorização de controle. A carta oculta da banca não é aberta por essa opção. Não há encerramento imediato ao primeiro 21. Esta seção prevalece sobre trechos históricos abaixo que exigiam sempre cartas escondidas.
+
 E5 autorizada em 20/11/2026. O usuário aprovou as propostas de competitivo/pontos e controle/temporizador, pediu personalização no lobby e determinou informar gold por personagem de RPG, com opção de jogar sem apostar. Histórico em E5_RULES_PROPOSAL.md. As regras abaixo prevalecem sobre a proposta original de saldo automático igual.
 
 ## Caminho simples

@@ -24,7 +24,7 @@ export const discardMoveSchema=z.discriminatedUnion('type',[
 ]);
 export type DiscardMove=z.infer<typeof discardMoveSchema>;
 export const runeEventSchema=z.discriminatedUnion('kind',[
-  z.object({id:z.number().int().positive(),kind:z.literal('play'),playerId:z.uuid(),card:runeCardSchema}).strict(),
+  z.object({id:z.number().int().positive(),kind:z.literal('play'),playerId:z.uuid(),card:runeCardSchema,color:runeColorSchema.optional()}).strict(),
   z.object({id:z.number().int().positive(),kind:z.literal('draw'),playerId:z.uuid(),count:z.number().int().min(1).max(108)}).strict(),
   z.object({id:z.number().int().positive(),kind:z.enum(['pass','announce','withdraw']),playerId:z.uuid()}).strict(),
 ]);

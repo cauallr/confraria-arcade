@@ -1,5 +1,17 @@
 # ROADMAP — CONFRARIA ARCADE
 
+## Revisão dos jogos existentes - 07/12/2026
+
+- [x] 21 competitivo com uma ação por participante, alternância circular e renovação de prazo por vez.
+- [x] Condições de vitória mais perto de 21/somente 21 e cartas abertas/escondidas aprovadas e implementadas.
+- [x] Escolha da modalidade explícita no lobby; servidor limita controle mesmo com cartas abertas.
+- [x] Ordem circular dos assentos da Runa, numeração e destaque da vez em todas as perspectivas.
+- [x] Letreiro de Última carta, coringa colorido e seleção de cor vinculada à ação autorizada.
+- [x] Concluir regressão (436 casos), build, verificações de produção/Render e revisão visual.
+- [ ] Publicar a versão corrigida e verificar o serviço externo.
+
+Não é uma nova entrega nem encerra os aceites externos anteriores da E8.
+
 ## Preparação da hospedagem - 03/12/2026
 
 - [x] Blueprint Render Free, origem HTTPS exata, cookies seguros e contas em memória com aviso.

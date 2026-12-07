@@ -38,7 +38,7 @@ test('dois clientes jogam, mesa ocupa a tela toda e detalhes são retráteis', a
     await expect(spectator.getByTestId('turn-status')).toHaveText('Rodada concluída');
     await host.getByRole('button', { name: 'Nova rodada', exact: true }).click();
     await expect(host.getByRole('dialog', { name: 'Nova rodada', exact: true })).toHaveCount(0);
-    await expect(host.getByText(`Rodada 2 · Sala ${code}`, { exact: true })).toBeVisible();
+    await expect(host.getByText(`Contra a banca · Rodada 2 · Sala ${code}`, { exact: true })).toBeVisible();
     expect(await host.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
   } finally { await guestContext.close(); await spectatorContext.close(); }
 });

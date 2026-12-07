@@ -253,3 +253,33 @@
 @media(max-height:650px){.tavern-game .game-playfield[data-density=crowded] .active-turn .seat-portrait:has(.turn-clock){display:block;position:absolute;right:3px;bottom:-10px;z-index:6}.tavern-game .game-playfield[data-density=crowded] .seat-portrait .seat-monogram{display:none}.tavern-game .game-playfield[data-density=crowded] .seat-portrait .turn-clock{position:static;width:23px;height:23px;min-width:23px;font-size:10px}}
 @media(max-height:650px){.tavern-game .game-playfield .seat-name-full{display:none}.tavern-game .game-playfield .seat-name-compact{display:block;font-size:11px;line-height:1.15}.tavern-game .game-playfield .table-seat .seat-state{display:block}.tavern-game .game-playfield[data-density=normal] .seat-monogram{display:grid}}
 @media(max-height:650px){.tavern-game .game-playfield .dealer-area{display:grid;grid-template-columns:auto auto;justify-items:center;gap:4px 10px;top:1%;width:max-content;max-width:48%}.tavern-game .game-playfield .dealer-area>.game-eyebrow{grid-column:1/-1;max-width:none;white-space:nowrap}.tavern-game .game-playfield .dealer-area>.dealer-total{max-width:135px;white-space:normal;line-height:1.3}.tavern-game .game-playfield .dealer-area>.dealer-cards{grid-column:1}}
+
+/* Live turns follow the seats; emphasis does not move anyone to a different seat. */
+.tavern-game .table-seat,.tavern-game .viewer-seat{transition:transform .32s ease,scale .32s ease,filter .32s ease}
+.tavern-game .table-seat.active-turn,.tavern-game .viewer-seat.active-turn{z-index:9;filter:drop-shadow(0 0 12px #f4ce7077)}
+.tavern-game .table-seat.active-turn{transform:translate(-50%,-50%) scale(1.12)}
+.tavern-game .viewer-seat.active-turn{scale:1.12}
+.tavern-game .active-turn .seat-nameplate{background:linear-gradient(120deg,#385340,#253c38);border:1px solid #f7d98e;box-shadow:0 0 0 2px #f3cb6b33,0 0 25px #efcb6b44}
+.tavern-game .active-turn .seat-state{font-weight:800;color:#fff3be}
+.tavern-game .viewer-seat.active-turn{padding:7px 11px;border:1px solid #ebd38a;border-radius:15px;background:#223c32e8;box-shadow:0 0 25px #ebc76b55;transform-origin:left bottom}
+.tavern-game .playing-controlled-hand{border-color:#eed48d;box-shadow:0 0 20px #f4d68444;animation:controlled-turn-arrival .48s ease-out both}
+.tavern-game .seat-order-number{position:absolute;left:-9px;top:-10px;border:1px solid #bc9f69;border-radius:50%;background:#192c27;color:#f3deb1;font:700 11px system-ui;width:19px;height:19px;display:grid;place-items:center}
+.tavern-game .seat-open-hands{position:absolute;top:calc(100% + 5px);left:0;display:flex;gap:6px;max-width:170px}
+.tavern-game .seat-open-hand{display:grid;gap:3px;text-align:center;background:#172a25ed;border-radius:6px;padding:4px}
+.tavern-game .seat-open-hand>div{display:flex;padding-left:10px}
+.tavern-game .seat-open-hand .playing-card{width:29px;height:42px;min-width:29px;margin-left:-10px;border-radius:4px;font-size:12px}
+.tavern-game .seat-open-hand .playing-card .card-rank{font-size:11px}
+.tavern-game .seat-open-hand .playing-card .card-suit{font-size:14px}
+.tavern-game .seat-open-hand .card-corner{font-size:10px;left:2px;top:2px}.tavern-game .seat-open-hand .card-corner small{font-size:8px}.tavern-game .seat-open-hand .card-corner-bottom{left:auto;top:auto;right:2px;bottom:2px}.tavern-game .seat-open-hand .card-pip{font-size:16px}
+.tavern-game .seat-open-hand>strong{color:#fce6ac;font:700 11px system-ui}
+.tavern-game .spell-announce{z-index:70;width:max-content;max-width:min(360px,86vw);gap:9px;filter:drop-shadow(0 8px 18px #000b)}
+.tavern-game .table-spell.spell-announce>b{width:auto;height:auto;min-height:0;padding:15px 23px;border-radius:12px;border:2px solid #fff0ab;background:linear-gradient(120deg,#a75032,#73375f);color:#fff2bb;font:900 clamp(22px,4vw,42px)/1.1 system-ui;white-space:nowrap;box-shadow:0 0 0 5px #eac45e22,0 0 50px #efbb7555}
+.tavern-game .spell-announce>span{font-size:18px;font-weight:800;max-width:100%;white-space:normal}
+.tavern-game .wild-chosen{animation:wild-color-arrival .65s ease-out both;transition:background-color .5s,box-shadow .5s}
+.tavern-game .wild-flight{background:var(--chosen-rune-color);box-shadow:0 0 28px var(--chosen-rune-color);animation:wild-color-arrival .7s ease-out}
+.seat-order-list{padding-left:22px}.seat-order-list>li[aria-current=step]{background:#3d5d49;color:#fff0b5;border-color:#e8ce84}
+.lobby-21-mode{padding:15px 18px;border:1px solid #8a749766;border-radius:12px;background:#1f283a;margin:12px 0 20px}.lobby-21-mode>strong{display:block;margin-bottom:10px}.lobby-21-mode p{line-height:1.5;margin:10px 0}.lobby-21-mode small{opacity:.8}.lobby-mode-buttons{display:flex;gap:10px;flex-wrap:wrap}.lobby-mode-buttons [aria-pressed=true]{opacity:1;background:#377978;color:#fff3cc;border-color:#76c8b0}
+@keyframes controlled-turn-arrival{from{opacity:.65;translate:0 6px}to{opacity:1;translate:0 0}}
+@keyframes wild-color-arrival{from{filter:brightness(1.8);box-shadow:0 0 35px #fff1aeaa}to{filter:brightness(1);box-shadow:0 4px 15px #0006}}
+@media(max-width:760px){.tavern-game .table-seat.active-turn{transform:translate(-50%,-50%) scale(1.08)}.tavern-game .seat-open-hand .playing-card{width:23px;height:33px;min-width:23px;margin-left:-12px}.tavern-game .seat-open-hands{gap:3px;max-width:115px}.tavern-game .seat-order-number{width:16px;height:16px;font-size:10px;left:-6px}.tavern-game .viewer-seat.active-turn{padding:4px 6px}.tavern-game .spell-announce>span{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.tavern-game .table-seat,.tavern-game .viewer-seat{transition:none}.tavern-game .playing-controlled-hand,.tavern-game .wild-chosen,.tavern-game .wild-flight{animation:none}.tavern-game .rune-motion-layer.motion-reduced{display:block}}

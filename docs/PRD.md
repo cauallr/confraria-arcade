@@ -1,5 +1,13 @@
 # PRD — CONFRARIA ARCADE
 
+## Revisão dos jogos autorizada em 07/12/2026
+
+21 mantém as modalidades configuráveis Contra a banca e Entre jogadores; a escolha fica explícita na tela principal do lobby. No competitivo, cada participante faz uma ação e passa ao próximo assento, retornando em círculo. Mãos que pararam, chegaram a 21, estouraram ou desistiram são puladas. Não encerrar ao primeiro 21: todos concluem. Dono do produto aprovou duas condições configuráveis: melhor mão até 21 ou somente 21 (sem 21, mãos válidas empatam; estouros/desistências perdem). No modo somente 21, totais 21 empatam entre si, mesmo com números diferentes de cartas. O Blackjack tradicional contra a banca conserva suas regras.
+
+Host escolhe cartas escondidas ou abertas antes da partida. Em abertas, todos os jogadores e espectadores recebem as cartas dos participantes pela projeção pública; isso não concede controle sobre mãos alheias. Em escondidas, preservar a filtragem privada de humanos/NPCs e espectadores. Carta oculta da banca permanece oculta até sua vez. Esta escolha substitui a exigência anterior de esconder sempre as mãos humanas no 21; Runa continua com mãos privadas.
+
+Na Runa, roster, assentos e ordem apresentada devem formar a mesma sequência circular em qualquer perspectiva; inverter o sentido não troca assentos. Destacar a pessoa da vez com brilho e aumento visual em todas as telas. Anúncio de Última carta recebe letreiro grande imediato, também com movimento reduzido. Coringa descartado assume a cor escolhida, mantendo sua identidade no motor. A escolha de cor só vale para a mão/rodada/turno/revisão que a abriu; +4 explica sua restrição. Não modificar as regras de descarte aprovadas.
+
 ## Hospedagem autorizada - 03/12/2026
 
 O usuário escolheu Render gratuito para jogar com amigos, priorizando a segurança do computador pessoal. Executar um único serviço Node com React compilado e Socket.IO na mesma origem HTTPS, sem túnel, encaminhamento de portas ou agente no PC. Repositório privado: `cauallr/confraria-arcade`. Publicar somente código revisado, sem bancos, `.env` reais, chaves ou arquivos de execução. O serviço usa contas temporárias em memória com aviso no perfil; salas, personagens e gold também continuam temporários. Entrada por apelido permanece disponível. Nenhuma regra de jogo foi alterada. Configuração e limites em RENDER.md; deploy e aceite remoto exigem evidências reais.
