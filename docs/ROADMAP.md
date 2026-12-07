@@ -8,7 +8,7 @@
 - [x] Ordem circular dos assentos da Runa, numeração e destaque da vez em todas as perspectivas.
 - [x] Letreiro de Última carta, coringa colorido e seleção de cor vinculada à ação autorizada.
 - [x] Concluir regressão (436 casos), build, verificações de produção/Render e revisão visual.
-- [ ] Publicar a versão corrigida e verificar o serviço externo.
+- [x] Publicar a versão corrigida e verificar o serviço externo (0b1099b; três clientes, interface e privacidade aprovados).
 
 Não é uma nova entrega nem encerra os aceites externos anteriores da E8.
 

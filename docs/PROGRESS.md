@@ -6,9 +6,15 @@ Pedido: 21 entre jogadores por turnos, vitória e visibilidade configuráveis; o
 
 Implementados: alternância competitiva no motor autoritativo; opções de vitória/visibilidade e seleção de modalidade explícita no lobby; projeção pública de cartas somente quando autorizada, sem ampliar controle. Corrigidos percurso circular e rotação de assentos por perspectiva. Runa recebe letreiro imediato, destaque ampliado da vez, coringa na cor escolhida e proteção da escolha contra troca de mão/turno/revisão. +4 explica sua restrição.
 
-Verificação local final: **436 casos aprovados** (248 unitários/integração + 94 E2E em desenvolvimento + 94 E2E em produção), incluindo transporte real com espectador, cartas abertas/escondidas, renovação do prazo, assentos e animações com movimento normal/reduzido. Lint, tipos, build, revisão visual e smoke:production/smoke:render aprovados. Auditoria de execução em 07/12 sem vulnerabilidades. Publicação em andamento; Render ainda executa a versão anterior até o deploy manual desta revisão. Não declarar a publicação concluída antes da verificação externa.
+Verificação local final: **436 casos aprovados** (248 unitários/integração + 94 E2E em desenvolvimento + 94 E2E em produção), incluindo transporte real com espectador, cartas abertas/escondidas, renovação do prazo, assentos e animações com movimento normal/reduzido. Lint, tipos, build, revisão visual e smoke:production/smoke:render aprovados. Auditoria de execução em 07/12 sem vulnerabilidades.
+
+**Revisão publicada em https://confraria-arcade.onrender.com/**. Commit de aplicação [0b1099b](https://github.com/cauallr/confraria-arcade/commit/0b1099b02a2e09f10ace78eaaa66a913e851ac84), deploy manual dep-dcbcgc0jo6nc73e5s7n0 observado como "Deploy succeeded | Live" em 07/12 às 11:53 GMT-3. Plano Free preservado; Auto-Deploy permanece desligado. Somente código, testes e documentos foram enviados ao repositório privado; nenhum dado local ou configuração de ambiente pessoal.
+
+Verificação externa aprovada com três clientes Socket.IO: 21 competitivo sem banca, vitória somente 21, cartas abertas para espectadores, nova rodada escondida sem vazamento, controle restrito ao jogador/mestre e ação da Runa. HTTPS/CSP/HSTS, rejeição de origem externa, ausência de arquivos privados, cadastros em memória e nenhuma divulgação LAN confirmados. Verificação da interface pública confirmou seleção de modalidade e opções de vitória/visibilidade no lobby. Ambas as salas de QA foram encerradas. Evidência local ignorada: .cache/qa/dec7-live-render.log (somente resultados booleanos).
 
 A execução remota anterior de CI (47253793138) foi observada como cancelada em 07/12. Isso não comprova aceite Windows; P-14 continua parcial e P-16 depende da partida em dois aparelhos físicos.
+
+[CI da revisão](https://github.com/cauallr/confraria-arcade/actions/runs/47847044922) iniciada; seu resultado não foi usado para afirmar aprovação remota. Próximos passos: acompanhar esse aceite e validar a experiência numa sessão em dois aparelhos físicos. Esta revisão não declara a E8 encerrada.
 
 ## Preparação para Render - 03/12/2026
 
