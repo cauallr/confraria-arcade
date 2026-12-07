@@ -5,7 +5,7 @@
 - [x] Compra normal permite jogar qualquer carta válida da mão ou passar; não encerra a vez havendo jogada.
 - [x] +4 livre na própria vez, independente de cartas da cor atual; acúmulo segue o lobby.
 - [x] Validar regressão (283 casos), lint, tipos, build e smoke:render.
-- [ ] Enviar e publicar o ajuste, verificando o serviço externo.
+- [x] Enviar e publicar o ajuste, verificando o serviço externo (b420bcd; compra e descarte de carta anterior confirmados online).
 
 ## Revisão dos jogos existentes - 07/12/2026
 
