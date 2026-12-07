@@ -16,11 +16,11 @@ function setup(manual=false) {
   return {service,host,send,advance:(ms:number)=>{now+=ms;}};
 }
 describe('prazo autoritativo e concorrência de turnos',()=>{
-  it('pedir não renova prazo; expiração é aplicada somente uma vez',()=>{
+  it('nova vez após resposta da banca renova prazo e invalida a tarefa anterior',()=>{
     const {service,host,send,advance}=setup();const before=service.deadline(host.roomCode!)!;const round=service.snapshot(host.roomCode)!.round!;
-    send({action:'game-action',move:'hit',roundId:round.id,expectedRevision:round.revision});expect(service.deadline(host.roomCode!)).toEqual(before);
-    expect(service.expire(host.roomCode!,before.key)).toBe(false);advance(15_000);expect(service.expire(host.roomCode!,before.key)).toBe(true);
-    const settled=service.snapshot(host.roomCode);expect(settled?.round?.phase).toBe('finished');expect(service.expire(host.roomCode!,before.key)).toBe(false);expect(service.snapshot(host.roomCode)).toEqual(settled);
+    advance(1000);send({action:'game-action',move:'hit',roundId:round.id,expectedRevision:round.revision});const after=service.deadline(host.roomCode!)!;expect(after.key).not.toBe(before.key);expect(after.at).toBe(17_000);
+    expect(service.expire(host.roomCode!,before.key)).toBe(false);advance(15_000);expect(service.expire(host.roomCode!,before.key)).toBe(false);expect(service.expire(host.roomCode!,after.key)).toBe(true);
+    const settled=service.snapshot(host.roomCode);expect(settled?.round?.phase).toBe('finished');expect(service.expire(host.roomCode!,after.key)).toBe(false);expect(service.snapshot(host.roomCode)).toEqual(settled);
   });
   it('comando que chega após prazo perde a corrida e publica o estado atualizado',()=>{
     const {service,host,send,advance}=setup();const round=service.snapshot(host.roomCode)!.round!;advance(15_001);

@@ -16,13 +16,24 @@ function autoBank(state:MatchState) {
 }
 function advance(state:MatchState,afterPlayerId?:string) {
   const players=state.round.players;
-  const after=state.config.mode==='competitive'&&afterPlayerId?players.findIndex(p=>p.id===afterPlayerId):-1;
-  const order=after<0?players:[...players.slice(after+1),...players.slice(0,after+1)];
-  const next=order.find(p=>p.hands.some(h=>h.status==='playing'));
+  const after=afterPlayerId?players.findIndex(p=>p.id===afterPlayerId):-1;
+  const playing=(p:typeof players[number])=>p.hands.some(h=>h.status==='playing');
+  let next=players.slice(after+1).find(playing);
+  const first=players.find(playing);
+  if(!next&&first) {
+    if(state.config.mode==='bank'&&(!state.round.dealerRevealed||score(state.round.dealer).total<17)) {
+      state.round.stage='dealer';state.round.currentPlayerId=null;state.round.currentHandIndex=0;
+      if(state.config.dealer==='manual')return;
+      state.round.dealerRevealed=true;
+      if(score(state.round.dealer).total<17)state.round.dealer.push(draw(state));
+      state.round.turn+=1;
+    }
+    next=first;
+  }
   state.round.currentPlayerId=next?.id??null;
   state.round.currentHandIndex=next?.hands.findIndex(h=>h.status==='playing')??0;
-  if(next) return;
-  if(state.config.mode==='competitive') settle(state);
+  if(next) {state.round.stage='players';return;}
+  if(state.config.mode==='competitive'||state.round.dealerRevealed&&score(state.round.dealer).total>=17) settle(state);
   else if(state.config.dealer==='automatic') autoBank(state);
   else state.round.stage='dealer';
 }
@@ -111,13 +122,23 @@ export function moveDealer(state:MatchState, move:'reveal'|'hit'|'stand'):MatchS
   if(!dealerMoves(state).includes(move)) throw new MatchError('ILLEGAL_MOVE');
   return transaction(state,next=>{
     if(move==='reveal') next.round.dealerRevealed=true;
-    else if(move==='hit') next.round.dealer.push(draw(next)); else settle(next);
+    else {
+      if(move==='hit')next.round.dealer.push(draw(next));
+      next.round.turn+=1;
+      if(next.round.players.some(p=>p.hands.some(h=>h.status==='playing')))advance(next);
+      else if(move==='stand')settle(next);
+    }
     next.round.revision+=1;
   });
 }
 export function expireMatchTurn(state:MatchState):MatchState {
   if(state.round.phase!=='playing') return state;
-  if(state.round.stage==='dealer') return transaction(state,next=>{autoBank(next);next.round.revision+=1;});
+  if(state.round.stage==='dealer') return transaction(state,next=>{
+    if(next.round.players.some(p=>p.hands.some(h=>h.status==='playing'))) {
+      next.round.dealerRevealed=true;if(score(next.round.dealer).total<17)next.round.dealer.push(draw(next));next.round.turn+=1;advance(next);
+    }else autoBank(next);
+    next.round.revision+=1;
+  });
   return moveMatch(state,state.round.currentPlayerId!,'stand');
 }
 export function endMatch(state:MatchState):MatchState {

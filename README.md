@@ -4,7 +4,7 @@ Plataforma de minijogos multiplayer, com entrada por apelido e cadastro opcional
 
 ## Hospedar para jogar pela internet
 
-Revisão de 07/12/2026: no lobby do 21, escolha **Entre jogadores · sem banca** ou **Contra a banca**. Em **Jogo e regras**, o anfitrião escolhe **Mais perto de 21** ou **Somente quem fizer 21**, além de **cartas escondidas/abertas**. No competitivo, uma ação passa a vez ao próximo participante; todos concluem antes do resultado. Cartas abertas são públicas também para espectadores, sem conceder controle de outras mãos. Contra a banca mantém o Blackjack tradicional.
+Revisão de 07/12/2026: no lobby do 21, escolha **Entre jogadores · sem banca** ou **Contra a banca**. Em **Jogo e regras**, o anfitrião escolhe **Mais perto de 21** ou **Somente quem fizer 21**, além de **cartas escondidas/abertas**. No competitivo, uma ação passa a vez ao próximo participante; todos concluem antes do resultado. Cartas abertas são públicas também para espectadores, sem conceder controle de outras mãos. Contra a banca também alterna uma ação por jogador e uma ação da banca por volta: com uma pessoa, você → banca → você. A banca para em 17 ou quando estoura.
 
 Na Última Runa, assentos seguem a ordem circular, a vez ganha brilho/ênfase e **Última carta!** mostra um letreiro com o nome. O coringa descartado recebe a cor escolhida. +4 pode ser jogado na própria vez mesmo com cartas da cor atual, respeitando o acúmulo configurado. Detalhes em `docs/BLACKJACK_RULES.md` e `docs/DISCARD_RULES.md`.
 
@@ -65,7 +65,7 @@ Banca manual mostra **Revelar banca**, **Comprar para a banca** ou **Finalizar b
 
 **Próxima rodada** mantém pontos e saldos da partida, sem nova confirmação. Ao atingir o encerramento configurado, o resultado final aparece e o anfitrião pode voltar ao lobby. O gold final é conservado nessa sala para a próxima configuração; a ficha externa de RPG é atualizada pelo usuário. Reiniciar o servidor apaga salas, partidas e gold em memória. Regras aplicadas ficam salvas neste navegador e são reaproveitadas ao criar novas salas. Gold e personagens não são copiados entre salas.
 
-Temporizador pode ser desligado ou ajustado de 15–300 segundos. Pedir carta não renova prazo; ao acabar, a mão para (banca manual segue automaticamente sua regra). Falta de cartas cancela e devolve valores da rodada, sem contar pontos/vida/rodada. Critérios completos, limites e pagamentos em `docs/BLACKJACK_RULES.md`.
+Temporizador pode ser desligado ou ajustado de 15–300 segundos. Cada nova vez renova o prazo; ao acabar, a mão para (banca manual executa sua ação e devolve a vez quando ainda houver jogadores ativos). Falta de cartas cancela e devolve valores da rodada, sem contar pontos/vida/rodada. Critérios completos, limites e pagamentos em `docs/BLACKJACK_RULES.md`.
 
 ## Efeitos sonoros e animações
 

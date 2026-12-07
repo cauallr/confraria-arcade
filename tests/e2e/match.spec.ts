@@ -5,6 +5,14 @@ async function settings(page:Page,preset:string) {await page.getByRole('tab',{na
 async function apply(page:Page) {await page.getByRole('button',{name:'Aplicar regras',exact:true}).click();await expect(page.getByRole('button',{name:'Aplicar regras',exact:true})).toBeDisabled();}
 async function addNpc(page:Page,name:string) {await page.getByText('Personagens do anfitrião',{exact:true}).click();await page.getByRole('textbox',{name:'Personagem do anfitrião',exact:true}).fill(name);await page.getByRole('button',{name:'Adicionar personagem',exact:true}).click();await expect(page.getByTestId('npc-row').filter({hasText:name})).toBeVisible();}
 
+test('banca manual responde antes de o jogador terminar e devolve a vez',async({page})=>{
+  await page.emulateMedia({reducedMotion:'reduce'});await create(page);await addNpc(page,'Guarda');await settings(page,'points');await page.getByRole('combobox',{name:'Controle da banca',exact:true}).selectOption('manual');await apply(page);
+  await page.getByRole('tab',{name:'Jogadores',exact:false}).click();await page.getByRole('button',{name:'Iniciar partida',exact:true}).click();await page.getByRole('button',{name:'Parar',exact:true}).click();
+  await expect(page.getByTestId('own-hand')).toContainText('16');await page.getByRole('button',{name:'Pedir carta',exact:true}).click();await expect(page.getByTestId('turn-status')).toContainText('banca');
+  await page.getByRole('button',{name:'Revelar banca',exact:true}).click();await page.getByRole('button',{name:'Parar banca',exact:true}).click();
+  await expect(page.getByTestId('own-hand')).toContainText('20');await expect(page.getByRole('button',{name:'Pedir carta',exact:true})).toBeEnabled();await page.getByRole('button',{name:'Parar',exact:true}).click();await expect(page.getByTestId('turn-status')).toContainText('Vitória');
+});
+
 test('competitivo personalizável termina entre dois clientes, sem apostas',async({page:host,browser,baseURL})=>{
   const context=await browser.newContext({viewport:{width:915,height:412},hasTouch:true});const guest=await context.newPage();
   try {

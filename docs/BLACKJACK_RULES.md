@@ -2,9 +2,9 @@
 
 ## Revisão vigente de 07/12/2026
 
-O lobby mostra explicitamente **Entre jogadores · sem banca** e **Contra a banca**. Configurações restantes continuam em Jogo e regras. Contra a banca conserva o Blackjack tradicional descrito abaixo.
+O lobby mostra explicitamente **Entre jogadores · sem banca** e **Contra a banca**. Configurações restantes continuam em Jogo e regras. Contra a banca alterna uma ação por jogador seguindo os assentos, depois uma ação da banca, retornando ao primeiro jogador ainda ativo. Com uma pessoa: jogador → banca → jogador. A banca automática compra somente uma carta por volta enquanto houver jogadores ativos. A banca manual revela na sua primeira vez; comprar ou parar devolve a vez aos jogadores. Ao atingir 17 ou estourar, a banca sai da sequência; jogadores ainda ativos concluem suas mãos. Quando só a banca resta, ela conclui pela regra de 17. Pontuação e pagamentos permanecem iguais.
 
-No competitivo, cada ação (pedir, parar, dobrar ou dividir) passa a vez ao próximo participante ainda elegível, em círculo. Quem chegou a 21, parou, estourou ou desistiu não compra novamente. Mãos divididas ficam no mesmo assento; a segunda é jogada após fechar a primeira. Prazo reinicia em cada nova vez competitiva; pedir na modalidade tradicional continua sem renovar o prazo da mão.
+No competitivo, cada ação (pedir, parar, dobrar ou dividir) passa a vez ao próximo participante ainda elegível, em círculo. Quem chegou a 21, parou, estourou ou desistiu não compra novamente. Mãos divididas ficam no mesmo assento; a segunda é jogada após fechar a primeira. Prazo reinicia em cada nova vez em ambas as modalidades, inclusive ao voltar da banca. Revelar a banca manual não renova o prazo da mesma vez.
 
 **Como vencer a rodada**, configurável e aprovada pelo dono do produto:
 

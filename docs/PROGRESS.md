@@ -1,5 +1,11 @@
 # Progresso — CONFRARIA ARCADE
 
+## Alternância contra a banca - 07/12/2026
+
+Usuário solicitou jogador → banca → jogador, com uma ação por vez. Implementado nos modos simples/personalizado e banca manual. Com vários jogadores, percorre os assentos antes da ação da banca. Banca compra uma carta por volta, para em 17/estouro e jogadores ativos continuam; se só a banca restar, conclui sua regra. Revelação na primeira vez da banca, renovação de prazo por nova vez e controle privado preservados. A banca automática responde como parte da ação autoritativa do jogador; a interface recebe as mudanças de cartas para animar a resposta. Banca manual apresenta sua vez e devolve o controle após comprar/parar, sem encerrar indevidamente a rodada.
+
+Validação local final: **455 casos aprovados** (259 unitários/integração + 98 E2E em desenvolvimento + 98 E2E em produção). Lint, tipos, build e smoke:production/smoke:render aprovados. Inclui comparação das duas implementações do 21, uma carta da banca por volta, múltiplos jogadores, soft 17, estouro, controle manual, privacidade em sockets e devolução da vez pela interface. Publicação em andamento.
+
 ## Ajuste de compra e +4 na Runa - 07/12/2026
 
 Solicitação posterior do usuário: após comprar, poder jogar qualquer carta válida da própria mão, sem passar automaticamente se ainda houver jogada. +4 liberado na própria vez mesmo havendo cartas da cor atual. Uma compra normal por turno; opções de compra voluntária/acúmulo, penalidades, prazo e privacidade preservados. Motor e textos atualizados.

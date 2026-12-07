@@ -1,5 +1,12 @@
 # ROADMAP — CONFRARIA ARCADE
 
+## Turnos contra a banca - 07/12/2026
+
+- [x] Alternância de uma ação por jogador e banca, no modo simples/personalizado/manual.
+- [x] Parada em 17/estouro, retorno aos ativos e prazo por nova vez.
+- [x] Validar 455 casos, lint, tipos, build e verificações de produção/Render.
+- [ ] Publicar e verificar a versão online.
+
 ## Ajuste de regras da Runa - 07/12/2026
 
 - [x] Compra normal permite jogar qualquer carta válida da mão ou passar; não encerra a vez havendo jogada.

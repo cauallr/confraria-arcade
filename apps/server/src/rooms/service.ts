@@ -388,7 +388,7 @@ export class RoomService {
       if(key!==room.turnKey||key===null) {room.turnKey=key;room.turnDeadline=key?this.now()+state.config.turnSeconds*1000:null;}return;
     }
     const match=room.match;const r=match?.round;
-    const key=match?.phase==='active'&&r?.phase==='playing'&&match.config.turnSeconds>0?`${r.id}:${r.stage}:${r.currentPlayerId}:${r.currentHandIndex}:${match.config.mode==='competitive'?r.turn:0}`:null;
+    const key=match?.phase==='active'&&r?.phase==='playing'&&match.config.turnSeconds>0?`${r.id}:${r.stage}:${r.currentPlayerId}:${r.currentHandIndex}:${r.turn}`:null;
     if(key!==room.turnKey||key===null) {room.turnKey=key;room.turnDeadline=key?this.now()+match!.config.turnSeconds*1000:null;}
   }
   private candidate(room:StoredRoom) {
