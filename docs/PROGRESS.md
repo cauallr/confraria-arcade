@@ -4,7 +4,9 @@
 
 Usuário solicitou jogador → banca → jogador, com uma ação por vez. Implementado nos modos simples/personalizado e banca manual. Com vários jogadores, percorre os assentos antes da ação da banca. Banca compra uma carta por volta, para em 17/estouro e jogadores ativos continuam; se só a banca restar, conclui sua regra. Revelação na primeira vez da banca, renovação de prazo por nova vez e controle privado preservados. A banca automática responde como parte da ação autoritativa do jogador; a interface recebe as mudanças de cartas para animar a resposta. Banca manual apresenta sua vez e devolve o controle após comprar/parar, sem encerrar indevidamente a rodada.
 
-Validação local final: **455 casos aprovados** (259 unitários/integração + 98 E2E em desenvolvimento + 98 E2E em produção). Lint, tipos, build e smoke:production/smoke:render aprovados. Inclui comparação das duas implementações do 21, uma carta da banca por volta, múltiplos jogadores, soft 17, estouro, controle manual, privacidade em sockets e devolução da vez pela interface. Publicação em andamento.
+Validação local final: **455 casos aprovados** (259 unitários/integração + 98 E2E em desenvolvimento + 98 E2E em produção). Lint, tipos, build e smoke:production/smoke:render aprovados. Inclui comparação das duas implementações do 21, uma carta da banca por volta, múltiplos jogadores, soft 17, estouro, controle manual, privacidade em sockets e devolução da vez pela interface.
+
+Publicado em https://confraria-arcade.onrender.com/, commit [ef0ca39](https://github.com/cauallr/confraria-arcade/commit/ef0ca390d18f206fe25a08902b08300735c80ce1). Deploy manual dep-dcbd6i7avr4c73aqmu1g observado como "Deploy succeeded | Live" em 07/12 às 12:40 GMT-3. Verificação externa confirmou alternância durante uma mão ainda ativa nos modos simples e personalizado, no máximo uma carta da banca por volta, retorno ao jogador e privacidade do espectador. Sala de QA encerrada; evidência local ignorada em .cache/qa/bank-turn-live.log. Plano Free e Auto-Deploy desligado preservados. A revisão não encerra os aceites externos gerais da E8.
 
 ## Ajuste de compra e +4 na Runa - 07/12/2026
 
