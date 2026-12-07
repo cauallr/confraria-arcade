@@ -17,6 +17,15 @@ describe('Última Runa nas salas e sockets existentes',()=>{
   const room=(c:Client)=>c.rooms.at(-1)!;
   async function prepare(){const [host,guest,spectator]=await Promise.all([connect(),connect(),connect()]);const created=await send(host,{action:'create',nickname:'Mestre',gameId:'discard'});if(!created.ok||!created.room)throw new Error('create');expect(created.room.selectedGameId).toBe('discard');await send(guest,{action:'join',code:created.room.code,nickname:'Bardo'});await send(spectator,{action:'join',code:created.room.code,nickname:'Observador'});await send(host,{action:'decide',targetId:guest.session.participantId,approve:true});return {host,guest,spectator};}
   async function start(host:Client,ids:string[]){const r=await send(host,{action:'start-round',playerIds:ids,expectedRoomRevision:room(host).revision});if(!r.ok||!r.room?.discard)throw new Error(JSON.stringify(r));await expect.poll(()=>host.views.at(-1)?.discard?.state.round.id).toBe(r.room.discard.round.id);return r.room;}
+  it('compra mantém turno e prazo e permite carta anterior, sem revelar mãos a outros clientes',async()=>{
+    const {host,guest,spectator}=await prepare();await send(host,{action:'configure-discard',settings:{...BASIC_DISCARD_CONFIG,turnSeconds:15},expectedRoomRevision:room(host).revision});
+    const before=await start(host,[host.session.participantId,guest.session.participantId]);const original=host.views.at(-1)!.discard!.hands[0]!.cards[0]!;const r=before.discard!.round;
+    const drawn=await send(host,{action:'discard-action',roundId:r.id,expectedRevision:r.revision,move:{type:'draw'}});expect(drawn).toMatchObject({ok:true,room:{discard:{turnDeadline:before.discard!.turnDeadline,round:{turn:r.turn,currentPlayerId:host.session.participantId}}}});
+    await expect.poll(()=>host.views.at(-1)?.discard?.hands[0]?.cards.length).toBe(8);expect(host.views.at(-1)!.discard!.hands[0]!.playableIds).toContain(original.id);
+    const current=room(host).discard!.round;expect(await send(host,{action:'discard-action',roundId:current.id,expectedRevision:current.revision,move:{type:'draw'}})).toMatchObject({ok:false,code:'ILLEGAL_MOVE'});
+    expect(await send(host,{action:'discard-action',roundId:current.id,expectedRevision:current.revision,move:{type:'play',cardId:original.id}})).toMatchObject({ok:true});
+    await expect.poll(()=>host.views.at(-1)?.discard?.hands[0]?.cards.length).toBe(7);expect(guest.views.every(v=>!v.discard||v.discard.hands.every(h=>h.playerId===guest.session.participantId))).toBe(true);expect(spectator.views.every(v=>!v.discard||v.discard.hands.length===0)).toBe(true);
+  });
   it('criar já seleciona o jogo; dois humanos concluem campeonato sem expor mãos',async()=>{
     const {host,guest,spectator}=await prepare();await send(host,{action:'configure-discard',settings:{...BASIC_DISCARD_CONFIG,mode:'championship',ending:'rounds',rounds:1},expectedRoomRevision:room(host).revision});await start(host,[host.session.participantId,guest.session.participantId]);
     await expect.poll(()=>guest.views.at(-1)?.discard?.hands.length).toBe(1);await expect.poll(()=>spectator.views.at(-1)?.discard?.hands.length).toBe(0);

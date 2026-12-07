@@ -1,5 +1,11 @@
 # Progresso — CONFRARIA ARCADE
 
+## Ajuste de compra e +4 na Runa - 07/12/2026
+
+Solicitação posterior do usuário: após comprar, poder jogar qualquer carta válida da própria mão, sem passar automaticamente se ainda houver jogada. +4 liberado na própria vez mesmo havendo cartas da cor atual. Uma compra normal por turno; opções de compra voluntária/acúmulo, penalidades, prazo e privacidade preservados. Motor e textos atualizados.
+
+Validação: 251 testes unitários/integração e 32 E2E dos cenários de descarte/revisão (16 desenvolvimento + 16 produção, desktop e celular): **283 casos aprovados nesta revisão**. Lint, tipos, build e smoke:render aprovados. Publicação deste ajuste em andamento; não confundir com o deploy anterior abaixo.
+
 ## Revisão dos jogos - 07/12/2026
 
 Pedido: 21 entre jogadores por turnos, vitória e visibilidade configuráveis; ordem visual da Runa, avisos/ênfase e coringa. Usuário aprovou as duas condições de vitória com conclusão de todos os turnos e cartas abertas também para espectadores.

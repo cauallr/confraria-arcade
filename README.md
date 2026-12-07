@@ -6,7 +6,7 @@ Plataforma de minijogos multiplayer, com entrada por apelido e cadastro opcional
 
 Revisão de 07/12/2026: no lobby do 21, escolha **Entre jogadores · sem banca** ou **Contra a banca**. Em **Jogo e regras**, o anfitrião escolhe **Mais perto de 21** ou **Somente quem fizer 21**, além de **cartas escondidas/abertas**. No competitivo, uma ação passa a vez ao próximo participante; todos concluem antes do resultado. Cartas abertas são públicas também para espectadores, sem conceder controle de outras mãos. Contra a banca mantém o Blackjack tradicional.
 
-Na Última Runa, assentos seguem a ordem circular, a vez ganha brilho/ênfase e **Última carta!** mostra um letreiro com o nome. O coringa descartado recebe a cor escolhida. +4 continua sujeito à regra de não ter carta da cor atual. Detalhes em `docs/BLACKJACK_RULES.md` e `docs/DISCARD_RULES.md`.
+Na Última Runa, assentos seguem a ordem circular, a vez ganha brilho/ênfase e **Última carta!** mostra um letreiro com o nome. O coringa descartado recebe a cor escolhida. +4 pode ser jogado na própria vez mesmo com cartas da cor atual, respeitando o acúmulo configurado. Detalhes em `docs/BLACKJACK_RULES.md` e `docs/DISCARD_RULES.md`.
 
 Jogue em **[confraria-arcade.onrender.com](https://confraria-arcade.onrender.com/)**, publicado em 03/12/2026 em um único Web Service **Free no Render**, com React e Socket.IO na mesma origem HTTPS. Siga [docs/RENDER.md](docs/RENDER.md). Não precisa abrir portas, configurar túnel ou deixar seu PC ligado. O Blueprint usa cadastros e partidas temporários: reiniciar o serviço apaga esses dados. Evidências de implantação, CI e pendências em docs/PROGRESS.md.
 
@@ -39,11 +39,11 @@ No 21, o preset **Livre, sem apostas** preserva o jogo básico. A banca para em 
 
 ## Última Runa — Entrega 6
 
-Jogo autoral de descarte inspirado em UNO, com identidade e arte próprias. Sete cartas por pessoa; combine cor, número ou símbolo. Cartas destacadas são as jogadas permitidas pelo servidor. Coringas abrem escolha de cor; +4 exige não ter carta da cor atual, sem revelar sua mão para outros jogadores.
+Jogo autoral de descarte inspirado em UNO, com identidade e arte próprias. Sete cartas por pessoa; combine cor, número ou símbolo. Cartas destacadas são as jogadas permitidas pelo servidor. Coringas abrem escolha de cor; +4 também pode ser usado com cartas da cor atual na mão.
 
 Em **Jogo e regras**, escolha **Partida única**, **Campeonato por pontos** ou o preset de acúmulo. Ajustes permitem acúmulo desligado/mesmo tipo/misto, compra voluntária, exigência de anúncio, penalidade, temporizador e fim de campeonato por rodadas/meta. Use **Aplicar regras da Última Runa**. Sem gold ou apostas neste jogo.
 
-Na vez, jogue uma carta ou compre. Depois da compra, só a carta recém-comprada pode ser jogada; **Passar** fica disponível quando há essa escolha. Se não houver encaixe, passa automaticamente. **Última carta!** deve ser usado com duas cartas antes de jogar a penúltima, quando a exigência estiver habilitada. Esquecer recebe a penalidade configurada. Salto pula o próximo; Retorno inverte o sentido e, com duas pessoas, também pula o adversário.
+Na vez, jogue uma carta ou compre. Depois da compra, qualquer carta válida da mão pode ser jogada, inclusive uma que já estava com você; **Passar** também fica disponível. Comprar uma carta sem encaixe não passa a vez se houver outra carta válida na mão. Sem nenhuma jogada válida após a compra, passa automaticamente. Só é permitida uma compra normal por turno. **Última carta!** deve ser usado com duas cartas antes de jogar a penúltima, quando a exigência estiver habilitada. Esquecer recebe a penalidade configurada. Salto pula o próximo; Retorno inverte o sentido e, com duas pessoas, também pula o adversário.
 
 NPCs são os mesmos personagens manuais criados no lobby. **Controlar mão** permite consultar sua mão e as dos seus personagens. Na Runa, a seleção muda automaticamente quando a vez passa ao mestre ou a um personagem que ele controla. **Detalhes** mostra placar, participantes, convite, som e intervenção **Forçar comprar e passar**, além de encerramento manual. Humanos adversários e espectadores nunca recebem mãos alheias, inclusive no resultado.
 

@@ -1,5 +1,12 @@
 # ROADMAP — CONFRARIA ARCADE
 
+## Ajuste de regras da Runa - 07/12/2026
+
+- [x] Compra normal permite jogar qualquer carta válida da mão ou passar; não encerra a vez havendo jogada.
+- [x] +4 livre na própria vez, independente de cartas da cor atual; acúmulo segue o lobby.
+- [x] Validar regressão (283 casos), lint, tipos, build e smoke:render.
+- [ ] Enviar e publicar o ajuste, verificando o serviço externo.
+
 ## Revisão dos jogos existentes - 07/12/2026
 
 - [x] 21 competitivo com uma ação por participante, alternância circular e renovação de prazo por vez.

@@ -6,7 +6,7 @@ Os assentos seguem a ordem circular do roster, rotacionada pela perspectiva da p
 
 Última carta gera letreiro imediato com nome, sem aguardar distribuições ou outros efeitos. Com movimento reduzido, o aviso permanece visível sem deslocamento. Coringas no topo e durante o descarte assumem a cor escolhida. O evento público registra essa escolha, sem incluir cartas ocultas. O motor mantém color=null na identidade do coringa e usa a cor ativa para validar a próxima ação.
 
-Escolha de cor é vinculada a jogador, rodada, turno e revisão; troca de mão, desconexão ou turno/revisão diferente invalida o seletor. Resposta recusada não deve simular um descarte confirmado. +4 continua permitido somente sem carta da cor ativa; a interface explica a restrição. Coringa comum não tem essa restrição; recém-comprado pode ser jogado se for a carta autorizada. Todas as demais regras abaixo permanecem.
+Escolha de cor é vinculada a jogador, rodada, turno e revisão; troca de mão, desconexão ou turno/revisão diferente invalida o seletor. Resposta recusada não deve simular um descarte confirmado. Revisão posterior de 07/12: +4 pode ser jogado na própria vez mesmo com carta da cor ativa, respeitando as opções de acúmulo. Após a compra normal, qualquer carta válida da mão pode ser jogada ou o jogador pode passar. Todas as demais regras abaixo permanecem.
 
 Autorização e aprovação recebidas em 21/11/2026. O usuário aprovou regras e opções no lobby, campeonato, controle manual de NPCs, prazo/pulo com compra e passe, e unificação do card UNO no jogo autoral Última Runa. Após E6 validada tecnicamente, ele fica Disponível; Aposta de cavalo, Ludo, Poker, Bingo e Quebra-cabeça seguem apenas Em breve. Não implementar esses outros jogos nem iniciar E7.
 
@@ -14,10 +14,10 @@ Autorização e aprovação recebidas em 21/11/2026. O usuário aprovou regras e
 
 - De 2 a 10 participantes ativos, incluindo personagens manuais do anfitrião. Sete cartas por pessoa. A primeira carta de descarte é numérica, sem efeito inicial. Turnos seguem o roster; próxima rodada alterna quem começa.
 - Baralho de 108 cartas, arte/nome próprios: quatro cores (Brasa/vermelho, Maré/azul, Musgo/verde, Ametista/roxo). Cada cor tem um zero, dois de cada 1–9, dois Saltos, dois Retornos e dois +2. Quatro coringas e quatro +4. Cartas têm IDs únicos, sem confiar em cartas enviadas pelo cliente.
-- Jogar por cor, número ou símbolo; coringa escolhe cor. +4 só se não houver carta da cor ativa na mão, sem desafio. Não revela mão para provar a condição; servidor valida.
-- Compra normal de uma carta: pode jogar somente a recém-comprada ou passar. Compra voluntária é permitida por padrão; anfitrião pode restringir a compra quando já houver jogada. Não comprar repetidamente no mesmo turno.
+- Jogar por cor, número ou símbolo; coringa escolhe cor. +4 pode ser jogado na própria vez independentemente das outras cartas da mão, sem desafio; acúmulo segue a configuração da sala.
+- Compra normal de uma carta: pode jogar qualquer carta válida da mão, inclusive uma anterior à compra, ou passar. Comprar não encerra a vez quando existe uma jogada válida na mão. Sem nenhuma carta válida após a compra, passa automaticamente. Compra voluntária é permitida por padrão; anfitrião pode restringir a compra quando já houver jogada. Não comprar repetidamente no mesmo turno.
 - Salto pula o próximo. Retorno muda direção; com duas pessoas, também pula o adversário, devolvendo a vez a quem jogou.
-- Compra +2/+4 sem empilhamento faz o próximo comprar e perder a vez. Com empilhamento, o próximo pode responder com compra do tipo permitido ou comprar todo o débito e perder a vez. Mesmo tipo aceita somente o último +2/+4; misto aceita ambos. A restrição de +4 continua valendo. A cor do +2 não bloqueia resposta à dívida.
+- Compra +2/+4 sem empilhamento faz o próximo comprar e perder a vez. Com empilhamento, o próximo pode responder com compra do tipo permitido ou comprar todo o débito e perder a vez. Mesmo tipo aceita somente o último +2/+4; misto aceita ambos. +4 não exige ausência de cartas da cor ativa; a restrição de tipo de acúmulo continua valendo. A cor do +2 não bloqueia resposta à dívida.
 - Repor compra embaralhando os descartes anteriores, preservando a carta do topo. Se todas as demais cartas estiverem em mãos e não houver reposição, comprar apenas o disponível e passar; não inventar cartas.
 
 ## Última carta e vitória

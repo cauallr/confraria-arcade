@@ -1,5 +1,13 @@
 import {test,expect} from '@playwright/test';
 import {addRuneNpc,createRuna,RUNE_CHAIN,winRuneRound} from './runa-helpers.js';
+
+test('compra voluntária mantém a vez e permite jogar carta que já estava na mão',async({page})=>{
+  await page.emulateMedia({reducedMotion:'reduce'});await createRuna(page);await addRuneNpc(page,'Guarda');await page.getByRole('button',{name:'Iniciar partida',exact:true}).click();
+  const original=page.getByRole('button',{name:'Jogar Salto de Brasa',exact:true});await expect(original).toBeEnabled();
+  await page.getByRole('button',{name:'Comprar carta',exact:true}).click();await expect(page.locator('.rune-hand-card')).toHaveCount(8);
+  await expect(page.getByTestId('discard-turn')).toHaveText('Sua vez');await expect(page.getByRole('button',{name:'Comprar carta',exact:true})).toBeDisabled();await expect(page.getByRole('button',{name:'Passar',exact:true})).toBeEnabled();
+  await expect(original).toHaveClass(/legal-card/);await original.click();await expect(page.locator('.rune-hand-card')).toHaveCount(7);await expect(page.getByTestId('rune-top')).toHaveAttribute('aria-label','Descarte: Salto de Brasa');
+});
 test('Última Runa entre dois clientes, coringa, última carta e espectador privado',async({page:host,browser,baseURL},testInfo)=>{
   test.setTimeout(60_000);const guestContext=await browser.newContext({viewport:{width:915,height:412},hasTouch:true});const spectatorContext=await browser.newContext();const guest=await guestContext.newPage();const spectator=await spectatorContext.newPage();
   try {

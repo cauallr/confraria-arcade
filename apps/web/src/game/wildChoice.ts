@@ -8,9 +8,8 @@ export function selectedWild(choice:WildChoice|null,round:PublicDiscardMatch['ro
   return hand.cards.find(c=>c.id===choice.cardId&&c.color===null&&hand.playableIds.includes(c.id))??null;
 }
 
-export function invalidRuneReason(card:RuneCard,round:PublicDiscardMatch['round'],hand:PrivateDiscardHand):string {
-  if(card.value==='wild-four'&&hand.cards.some(c=>c.color===round.color))return 'O +4 só pode ser jogado quando você não tem nenhuma carta da cor atual. O coringa comum não tem essa restrição.';
+export function invalidRuneReason(round:PublicDiscardMatch['round'],hand:PrivateDiscardHand):string {
   if(round.pendingDraw)return `Esta carta não pode acumular a compra. Use Comprar ${round.pendingDraw}.`;
-  if(hand.canPass)return 'Depois de comprar, você só pode jogar a carta recém-comprada ou passar.';
+  if(hand.canPass)return 'Depois de comprar, você pode jogar qualquer carta válida da sua mão ou passar. Combine a cor, o número ou o símbolo da mesa.';
   return 'Combine a cor, o número ou o símbolo da carta da mesa.';
 }

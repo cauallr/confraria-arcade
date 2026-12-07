@@ -20,8 +20,6 @@ export function drawCards(state:DiscardState,hand:RuneHand,count:number,random:R
 export function legalRune(state:DiscardState,hand:RuneHand,card:RuneCard):boolean {
   const r=state.round;
   if(state.phase!=='active'||r.phase!=='playing'||currentHand(state).id!==hand.id||hand.withdrawn) return false;
-  if(r.hasDrawn&&r.drawnCardId!==card.id) return false;
-  if(card.value==='wild-four'&&hand.cards.some(c=>c.color===r.color)) return false;
   const top=r.discardPile.at(-1)!;
   if(r.pendingDraw>0) return state.config.stacking!=='off'&&['draw-two','wild-four'].includes(card.value)&&(state.config.stacking==='mixed'||card.value===r.lastDrawValue);
   return card.color===r.color||card.value===top.value||card.color===null;

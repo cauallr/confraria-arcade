@@ -57,7 +57,7 @@ export function actDiscard(state:DiscardState,actorId:string,move:DiscardMove,ra
       if(r.hasDrawn||(!next.config.voluntaryDraw&&hand.cards.some(c=>legalRune(next,hand,c)))) throw new DiscardError('ILLEGAL_MOVE');
       const drawn=drawCards(next,hand,1,random);r.lastEvent=`${hand.nickname} comprou ${drawn.length} carta.`;
       r.hasDrawn=true;r.drawnCardId=drawn[0]?.id??null;
-      if(!drawn[0]||!legalRune(next,hand,drawn[0])) advance(next);
+      if(!hand.cards.some(card=>legalRune(next,hand,card))) advance(next);
     }
   } else {
     const index=hand.cards.findIndex(c=>c.id===move.cardId);const card=hand.cards[index];

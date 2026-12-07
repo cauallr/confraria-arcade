@@ -3,7 +3,7 @@ import {randomUUID} from 'node:crypto';
 import {BASIC_DISCARD_CONFIG,discardViewSchema,publicDiscardMatchSchema,RUNE_COLORS} from '@confrade/shared';
 import {actDiscard,createDiscard,createDiscardModule,createRuneDeck,endDiscard,forceDiscardTurn,nextDiscardRound,privateDiscard,publicDiscard,runePoints,withdrawDiscard} from '@confrade/game-uno';
 import type {DiscardState} from '@confrade/game-uno';
-import {runeScenario,winningRuneDeck} from '../fixtures/runes.js';
+import {runeScenario,takeRune,winningRuneDeck} from '../fixtures/runes.js';
 const random=()=>0;
 function act(s:DiscardState,move:Parameters<typeof actDiscard>[2]){return actDiscard(s,s.round.players[s.round.currentIndex]!.id,move,random);}
 function play(s:DiscardState,index=0,color?:'ember'|'tide'|'moss'|'amethyst'){const card=s.round.players[s.round.currentIndex]!.cards[index]!;return act(s,{type:'play',cardId:card.id,...(color?{color}:{})});}
@@ -14,17 +14,30 @@ describe('Última Runa: baralho, compra e descarte',()=>{
     const s=runeScenario([['ember:1','tide:9','moss:3'],['tide:2']]);const copy=structuredClone(s);expect(privateDiscard(s,s.players[0]!.id)[0]!.playableIds).toHaveLength(2);
     expect(()=>act(s,{type:'play',cardId:'forjada'})).toThrow('ILLEGAL_MOVE');expect(()=>play(s,2)).toThrow('ILLEGAL_MOVE');expect(play(s,0).round.color).toBe('ember');expect(play(s,1).round.color).toBe('tide');expect(s).toEqual(copy);
   });
-  it('coringa exige cor; +4 só é legal sem carta da cor atual',()=>{
-    const s=runeScenario([['wild','wild-four','ember:5'],['tide:2']]);expect(()=>play(s,0)).toThrow('ILLEGAL_MOVE');expect(()=>play(s,1,'tide')).toThrow('ILLEGAL_MOVE');expect(play(s,0,'moss').round.color).toBe('moss');
+  it('coringas exigem cor; +4 é legal mesmo com carta da cor atual',()=>{
+    const s=runeScenario([['wild','wild-four','ember:5'],['tide:2']]);expect(()=>play(s,0)).toThrow('ILLEGAL_MOVE');expect(()=>play(s,1)).toThrow('ILLEGAL_MOVE');const four=play(s,1,'tide');expect(four.round.color).toBe('tide');expect(four.round.players[1]!.cards).toHaveLength(5);expect(play(s,0,'moss').round.color).toBe('moss');
     const legal=runeScenario([['wild-four','tide:5'],['moss:2'],['amethyst:3']]);const next=play(legal,0,'amethyst');expect(next.round.players[1]!.cards).toHaveLength(5);expect(next.round.currentIndex).toBe(2);expect(()=>play(s,2,'tide')).toThrow('ILLEGAL_MOVE');
   });
-  it('após comprar, só a carta comprada pode ser jogada, ou pode passar',()=>{
+  it('após comprar, pode jogar uma carta válida anterior ou a comprada, ou passar',()=>{
     const s=runeScenario([['ember:5','tide:2'],['moss:4']]);const drawnId=s.round.drawPile[0]!.id;const next=act(s,{type:'draw'});const view=privateDiscard(next,s.players[0]!.id)[0]!;
-    expect(view.playableIds).toEqual([drawnId]);expect(view.canDraw).toBe(false);expect(view.canPass).toBe(true);expect(()=>play(next,0)).toThrow('ILLEGAL_MOVE');expect(act(next,{type:'pass'}).round.currentIndex).toBe(1);expect(()=>act(s,{type:'pass'})).toThrow('ILLEGAL_MOVE');
+    expect(view.playableIds).toEqual([s.round.players[0]!.cards[0]!.id,drawnId]);expect(view.canDraw).toBe(false);expect(view.canPass).toBe(true);
+    expect(play(next,0).round.currentIndex).toBe(1);expect(play(next,2).round.currentIndex).toBe(1);expect(()=>play(next,1)).toThrow('ILLEGAL_MOVE');
+    expect(()=>act(next,{type:'draw'})).toThrow('ILLEGAL_MOVE');expect(act(next,{type:'pass'}).round.currentIndex).toBe(1);expect(()=>act(s,{type:'pass'})).toThrow('ILLEGAL_MOVE');
   });
-  it('compra voluntária configurável e carta sem encaixe passa automaticamente',()=>{
+  it('comprar uma carta sem encaixe preserva a vez se uma carta anterior puder ser jogada',()=>{
+    const s=runeScenario([['ember:5','tide:2'],['moss:4']]);const old=structuredClone(s);const card=takeRune(s.round.drawPile,'tide:1');s.round.drawPile.unshift(card);
+    const next=act(s,{type:'draw'});const view=privateDiscard(next,s.players[0]!.id)[0]!;
+    expect(next.round.currentIndex).toBe(0);expect(next.round.turn).toBe(s.round.turn);expect(next.round.revision).toBe(s.round.revision+1);expect(view.canPass).toBe(true);expect(view.canDraw).toBe(false);
+    expect(view.playableIds).toEqual([old.round.players[0]!.cards[0]!.id]);expect(play(next,0).round.currentIndex).toBe(1);expect(()=>play(next,2)).toThrow('ILLEGAL_MOVE');
+    expect(allCards(next)).toHaveLength(108);expect(new Set(allCards(next).map(c=>c.id)).size).toBe(108);expect(s.round.players[0]!.cards).toEqual(old.round.players[0]!.cards);
+  });
+  it('compra voluntária configurável e mão sem encaixe após comprar passa automaticamente',()=>{
     const s=runeScenario([['ember:5','tide:2'],['moss:4']],'ember:9',{voluntaryDraw:false});expect(()=>act(s,{type:'draw'})).toThrow('ILLEGAL_MOVE');
     const stuck=runeScenario([['tide:1'],['moss:2']],'amethyst:9');expect(act(stuck,{type:'draw'}).round.currentIndex).toBe(1);
+  });
+  it('+4 anterior à compra pode ser jogado mesmo com carta da cor atual na mão',()=>{
+    const s=runeScenario([['wild-four','ember:5','tide:2'],['moss:4']]);const next=act(s,{type:'draw'});const view=privateDiscard(next,s.players[0]!.id)[0]!;
+    expect(view.playableIds).toContain(s.round.players[0]!.cards[0]!.id);const after=play(next,0,'moss');expect(after.round.color).toBe('moss');expect(after.round.players[1]!.cards).toHaveLength(5);
   });
   it('recicla descartes mantendo topo e nunca inventa cartas sem reposição',()=>{
     const s=runeScenario([['tide:1'],['moss:2']]);const top=s.round.discardPile[0]!;s.round.discardPile=[...s.round.drawPile,top];s.round.drawPile=[];

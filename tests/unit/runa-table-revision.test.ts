@@ -1,6 +1,6 @@
 import {describe,it,expect} from 'vitest';
 import {tableOrder,getSeatPositions} from '../../apps/web/src/game/seatLayout.js';
-import {selectedWild,invalidRuneReason} from '../../apps/web/src/game/wildChoice.js';
+import {selectedWild} from '../../apps/web/src/game/wildChoice.js';
 import {actDiscard,privateDiscard,publicDiscard} from '@confrade/game-uno';
 import {runeScenario,takeRune} from '../fixtures/runes.js';
 const random=(upper:number)=>upper-1;
@@ -22,12 +22,12 @@ describe('escolha de cor da Runa',()=>{
     for(const changed of [{...round,revision:round.revision+1},{...round,turn:round.turn+1},{...round,currentPlayerId:state.players[1]!.id}])expect(selectedWild(choice,changed,hand,true)).toBeNull();
     expect(selectedWild(choice,round,{...hand,playerId:state.players[1]!.id},true)).toBeNull();expect(selectedWild(choice,round,hand,false)).toBeNull();
   });
-  it('coringa comum muda a cor mesmo havendo carta da cor atual; +4 explica sua restrição',()=>{
+  it('coringas comum e +4 estão disponíveis mesmo havendo carta da cor atual',()=>{
     const state=runeScenario([['wild','wild-four','ember:3'],['moss:3']]);const actor=state.players[0]!.id;const hand=privateDiscard(state,actor)[0]!;const wild=hand.cards.find(c=>c.value==='wild')!;const four=hand.cards.find(c=>c.value==='wild-four')!;
-    expect(hand.playableIds).toContain(wild.id);expect(hand.playableIds).not.toContain(four.id);expect(invalidRuneReason(four,publicDiscard(state).round,hand)).toContain('nenhuma carta da cor atual');
+    expect(hand.playableIds).toContain(wild.id);expect(hand.playableIds).toContain(four.id);
     const after=actDiscard(state,actor,{type:'play',cardId:wild.id,color:'moss'},random);expect(publicDiscard(after).round.color).toBe('moss');expect(after.round.events.at(-1)).toMatchObject({kind:'play',color:'moss',card:{color:null}});
   });
-  it('coringa recém-comprado pode ser jogado com a cor escolhida, sem liberar as outras cartas',()=>{
+  it('coringa recém-comprado pode ser jogado com a cor escolhida, sem liberar cartas incompatíveis',()=>{
     let state=runeScenario([['tide:3','moss:2'],['ember:4']]);const actor=state.players[0]!.id;const wild=takeRune(state.round.drawPile,'wild');state.round.drawPile.unshift(wild);
     state=actDiscard(state,actor,{type:'draw'},random);const hand=privateDiscard(state,actor)[0]!;expect(hand.playableIds).toEqual([wild.id]);
     expect(()=>actDiscard(state,actor,{type:'play',cardId:wild.id},random)).toThrow('ILLEGAL_MOVE');
