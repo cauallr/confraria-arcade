@@ -4,7 +4,7 @@
 - [x] Duas primeiras cartas, demais ocultas e sem envio de total real.
 - [x] Revelação nunca/por rodada/fim da partida, com resumo de mãos e resultados.
 - [x] Validar 473 casos, lint, tipos, build, smokes e resumo visual em desktop/celular.
-- [ ] Publicar e verificar online.
+- [x] Publicar e verificar online (312ffd8; três clientes, privacidade e resumo final conferidos).
 
 
 ## Turnos contra a banca - 07/12/2026

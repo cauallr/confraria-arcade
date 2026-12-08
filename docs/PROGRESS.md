@@ -1,7 +1,9 @@
 # Progresso — CONFRARIA ARCADE
 ## Visibilidade e resumo do 21 - 07/12/2026
 
-Solicitados modo de duas primeiras cartas e revelação final configurável. Implementados configuração independente nunca/rodada/fim da partida, projeção parcial sem envio do total oculto, privacidade do controlador e resumo público das mãos/resultados da última rodada. Padrões escondido/sem revelação preservados. Regressão local: **473 casos aprovados** (269 unitários/integração + 102 E2E desenvolvimento + 102 E2E produção); lint, tipos, build, smoke:production e smoke:render aprovados. Após ajuste visual restrito ao resumo, mais 4 E2E em desenvolvimento e 4 em produção passaram; capturas desktop e celular revisadas. Publicação e verificação externa em andamento.
+Solicitados modo de duas primeiras cartas e revelação final configurável. Implementados configuração independente nunca/rodada/fim da partida, projeção parcial sem envio do total oculto, privacidade do controlador e resumo público das mãos/resultados da última rodada. Padrões escondido/sem revelação preservados. Regressão local: **473 casos aprovados** (269 unitários/integração + 102 E2E desenvolvimento + 102 E2E produção); lint, tipos, build, smoke:production e smoke:render aprovados. Após ajuste visual restrito ao resumo, mais 4 E2E em desenvolvimento e 4 em produção passaram; capturas desktop e celular revisadas.
+
+Publicado em <https://confraria-arcade.onrender.com/> no commit [312ffd8](https://github.com/cauallr/confraria-arcade/commit/312ffd8d9f98dce67856509d0e92be0cd14f3be5); deploy manual `dep-dcbov0nlk1mc73f7k2t0` observado como Live em 08/12/2026 às 02:03 GMT-3. Três clientes Socket.IO externos confirmaram cartas parciais sem total oculto, própria mão completa, revelação somente no fim escolhido, cartas/resultados completos para todos, espectador sem controles e privacidade restaurada em nova partida escondida. Sala de QA encerrada. Plano Free e Auto-Deploy desligado preservados. P-14 e P-16 da E8 continuam pendentes. Guia de continuidade em `docs/NEXT_CHAT.md`.
 
 
 ## Alternância contra a banca - 07/12/2026
