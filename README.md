@@ -2,6 +2,10 @@
 
 Plataforma de minijogos multiplayer, com entrada por apelido e cadastro opcional, com universo medieval. **21 e Última Runa disponíveis:** salas compartilhadas, configurações no lobby, personagens manuais do anfitrião, mãos privadas e mesa 2.5D em viewport completo, com lateral retrátil, distribuição animada e efeitos sonoros. O 21 permite jogar livre, por pontos ou com gold informado por personagem. Última Runa é nosso descarte autoral inspirado em UNO, com partida única/campeonato. Aposta de cavalo, Ludo, Poker, Bingo, Quebra-cabeça, Gartic, Truco, Tiro ao alvo, Arco e flecha e Queda de braço aparecem apenas como Em breve.
 
+## Cartas e resultados do 21
+
+Em **Jogo e regras**, escolha cartas escondidas, **somente as duas primeiras de cada mão** ou todas abertas. Você sempre vê sua mão completa; as compras ocultas e seu total não são enviados aos demais. Em **Revelar cartas ao final**, escolha não revelar, revelar a cada rodada ou só ao encerrar a partida (mãos da última rodada). O resumo **Cartas e resultados** mostra as mãos e resultados, pode ser fechado e reaberto, e também aparece para espectadores. Regras são definidas antes de iniciar.
+
 ## Hospedar para jogar pela internet
 
 Revisão de 07/12/2026: no lobby do 21, escolha **Entre jogadores · sem banca** ou **Contra a banca**. Em **Jogo e regras**, o anfitrião escolhe **Mais perto de 21** ou **Somente quem fizer 21**, além de **cartas escondidas/abertas**. No competitivo, uma ação passa a vez ao próximo participante; todos concluem antes do resultado. Cartas abertas são públicas também para espectadores, sem conceder controle de outras mãos. Contra a banca também alterna uma ação por jogador e uma ação da banca por volta: com uma pessoa, você → banca → você. A banca para em 17 ou quando estoura.

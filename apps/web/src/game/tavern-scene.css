@@ -254,6 +254,21 @@
 @media(max-height:650px){.tavern-game .game-playfield .seat-name-full{display:none}.tavern-game .game-playfield .seat-name-compact{display:block;font-size:11px;line-height:1.15}.tavern-game .game-playfield .table-seat .seat-state{display:block}.tavern-game .game-playfield[data-density=normal] .seat-monogram{display:grid}}
 @media(max-height:650px){.tavern-game .game-playfield .dealer-area{display:grid;grid-template-columns:auto auto;justify-items:center;gap:4px 10px;top:1%;width:max-content;max-width:48%}.tavern-game .game-playfield .dealer-area>.game-eyebrow{grid-column:1/-1;max-width:none;white-space:nowrap}.tavern-game .game-playfield .dealer-area>.dealer-total{max-width:135px;white-space:normal;line-height:1.3}.tavern-game .game-playfield .dealer-area>.dealer-cards{grid-column:1}}
 
+/* Configured public reveal, with a scrollable result sheet inside the game. */
+.arcade-modal:has(.round-card-results){width:min(880px,94vw);max-height:90svh;overflow:auto}
+.round-card-results{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px;text-align:left}
+.round-card-results>p{grid-column:1/-1;margin:0;line-height:1.5}
+.round-card-results>article{background:#182a24;border:1px solid #ad946144;border-radius:12px;padding:13px;min-width:0}
+.round-card-results h3{margin:0 0 10px;color:#f5dfab;overflow-wrap:anywhere}
+.round-card-results section+section{border-top:1px solid #ad946144;padding-top:10px;margin-top:10px}
+.round-card-results section>strong{font:700 13px/1.5 system-ui;color:#eedbae;display:block}
+.result-cards{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.arcade-modal .result-cards .playing-card{width:60px;height:84px;min-width:60px;margin:0}
+.arcade-modal .result-cards .card-corner{font-size:16px;left:4px;top:4px}
+.arcade-modal .result-cards .card-corner small{font-size:10px}
+.arcade-modal .result-cards .card-corner-bottom{left:auto;top:auto;right:4px;bottom:4px}
+.arcade-modal .result-cards .card-pip{font-size:28px}
+.seat-open-hand>small{color:#e5d4b2;font:10px system-ui}
 /* Live turns follow the seats; emphasis does not move anyone to a different seat. */
 .tavern-game .table-seat,.tavern-game .viewer-seat{transition:transform .32s ease,scale .32s ease,filter .32s ease}
 .tavern-game .table-seat.active-turn,.tavern-game .viewer-seat.active-turn{z-index:9;filter:drop-shadow(0 0 12px #f4ce7077)}

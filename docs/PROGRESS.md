@@ -1,4 +1,8 @@
 # Progresso — CONFRARIA ARCADE
+## Visibilidade e resumo do 21 - 07/12/2026
+
+Solicitados modo de duas primeiras cartas e revelação final configurável. Implementados configuração independente nunca/rodada/fim da partida, projeção parcial sem envio do total oculto, privacidade do controlador e resumo público das mãos/resultados da última rodada. Padrões escondido/sem revelação preservados. Regressão local: **473 casos aprovados** (269 unitários/integração + 102 E2E desenvolvimento + 102 E2E produção); lint, tipos, build, smoke:production e smoke:render aprovados. Após ajuste visual restrito ao resumo, mais 4 E2E em desenvolvimento e 4 em produção passaram; capturas desktop e celular revisadas. Publicação e verificação externa em andamento.
+
 
 ## Alternância contra a banca - 07/12/2026
 

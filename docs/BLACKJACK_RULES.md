@@ -1,4 +1,10 @@
 # 21 — regras efetivas das Entregas 4 e 5
+## Visibilidade e revelação configuráveis - 07/12/2026
+
+No 21, o anfitrião escolhe cartas escondidas, somente as duas primeiras de cada mão (incluindo mãos divididas) ou todas abertas. No modo de duas cartas, compras posteriores ficam ocultas para os demais, inclusive espectadores; total real e indicador de blackjack da mão parcial não são enviados. O controlador continua recebendo sua mão completa. A banca conserva sua revelação na própria vez.
+
+Uma configuração independente define a revelação final: nunca (padrão), ao fim de cada rodada ou somente ao encerrar a partida. A última opção revela as mãos da última rodada, sem histórico de cartas das rodadas anteriores. O resumo mostra todas as mãos dessa rodada e seus resultados individuais, inclusive divisões; pode ser fechado/reaberto. Rodada cancelada mostra Sem resultado. Encerramento manual também conta como final de partida. A configuração é congelada ao iniciar e não concede controle adicional. Padrões anteriores permanecem escondido/sem revelação. Esta revisão prevalece sobre descrições antigas que mantinham cartas privadas mesmo ao final.
+
 
 ## Revisão vigente de 07/12/2026
 
