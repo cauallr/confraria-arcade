@@ -3,14 +3,44 @@ import type {Member,Room} from '@confrade/shared';
 import type {RoomsModel} from './types.js';
 import {Modal} from '../ui/Modal.js';
 export function ParticipantTools({member,room,rooms,disabled}:{member:Member;room:Room;rooms:RoomsModel;disabled:boolean}) {
-  const [confirm,setConfirm]=useState<'kick'|'transfer-host'|null>(null);
-  if(room.hostId!==rooms.participantId||member.id===room.hostId) return null;
-  return <><details className="participant-tools"><summary aria-label={`Administrar ${member.nickname}`}>•••</summary><div>
-    {member.participation==='approved'&&<button className="secondary" disabled={disabled} onClick={()=>{void rooms.command({action:'deactivate',targetId:member.id});}}>Desativar {member.nickname}</button>}
-    {member.connected&&member.participation==='approved'&&<><button className="secondary" disabled={disabled} onClick={()=>{void rooms.command({action:'set-cohost',targetId:room.cohostId===member.id?null:member.id});}}>{room.cohostId===member.id?'Remover coanfitrião':'Nomear coanfitrião'}</button><button className="secondary" disabled={disabled} onClick={()=>setConfirm('transfer-host')}>Transferir anfitrião</button></>}
-    <button className="secondary danger" disabled={disabled} onClick={()=>setConfirm('kick')}>Expulsar {member.nickname}</button>
-  </div></details>{confirm&&<Modal title={confirm==='kick'?`Expulsar ${member.nickname}?`:`Transferir para ${member.nickname}?`} onClose={()=>setConfirm(null)}><p>{confirm==='kick'?'A participação atual será encerrada como desistência. Esta sessão ficará bloqueada na sala até você liberá-la.':'Essa pessoa receberá o controle da sala e as mãos dos personagens. Você continuará vendo apenas sua própria mão humana.'}</p><button disabled={disabled} onClick={()=>{const action=confirm;setConfirm(null);void rooms.command(action==='kick'?{action,targetId:member.id}:{action,targetId:member.id,expectedRoomRevision:room.revision});}}>Confirmar {confirm==='kick'?'expulsão':'transferência'}</button></Modal>}</>;
+  const [panel, setPanel] = useState<'menu'|'kick'|'transfer-host'|null>(null);
+  if (room.hostId !== rooms.participantId || member.id === room.hostId) return null;
+  const title = panel === 'kick' ? 'Expulsar ' + member.nickname + '?' : panel === 'transfer-host'
+    ? 'Transferir para ' + member.nickname + '?' : 'Administrar ' + member.nickname;
+  const close = () => setPanel(null);
+  function assignCohost() {
+    close();
+    void rooms.command({action:'set-cohost',targetId:room.cohostId===member.id ? null : member.id});
+  }
+  return <>
+    <button type="button" className="secondary participant-menu-trigger" aria-label={'Administrar ' + member.nickname}
+      aria-haspopup="dialog" onClick={() => setPanel('menu')}>•••</button>
+    {panel && <Modal title={title} onClose={close}>
+      <div className="participant-actions">
+        {panel === 'menu' ? <>
+          {member.participation === 'approved' && <button className="secondary" disabled={disabled} onClick={() => {
+            close(); void rooms.command({action:'deactivate',targetId:member.id});
+          }}>Desativar {member.nickname}</button>}
+          {member.connected && member.participation === 'approved' && <>
+            <button className="secondary" disabled={disabled} onClick={assignCohost}>{room.cohostId === member.id ? 'Remover coanfitrião' : 'Nomear coanfitrião'}</button>
+            <button className="secondary" disabled={disabled} onClick={() => setPanel('transfer-host')}>Transferir anfitrião</button>
+          </>}
+          <button className="secondary danger" disabled={disabled} onClick={() => setPanel('kick')}>Expulsar {member.nickname}</button>
+        </> : <>
+          <p>{panel === 'kick' ? 'A participação atual será encerrada como desistência. Esta sessão ficará bloqueada na sala até você liberá-la.'
+            : 'Essa pessoa receberá o controle da sala e dos personagens do anfitrião.'}</p>
+          <button disabled={disabled} onClick={() => {
+            close();
+            void rooms.command(panel === 'kick' ? {action:panel,targetId:member.id}
+              : {action:panel,targetId:member.id,expectedRoomRevision:room.revision});
+          }}>Confirmar {panel === 'kick' ? 'expulsão' : 'transferência'}</button>
+          <button className="secondary" onClick={() => setPanel('menu')}>Voltar às opções</button>
+        </>}
+      </div>
+    </Modal>}
+  </>;
 }
+
 export function RoomAdministration({room,rooms,disabled}:{room:Room;rooms:RoomsModel;disabled:boolean}) {
   const host=room.members.find(p=>p.id===room.hostId);const cohost=room.members.find(p=>p.id===room.cohostId);
   return <div className="room-administration">

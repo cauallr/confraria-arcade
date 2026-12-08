@@ -8,7 +8,28 @@ function saved() {
   try {const p=JSON.parse(localStorage.getItem(key)??'null') as {enabled?:unknown;volume?:unknown}|null;return {enabled:p?.enabled!==false,volume:typeof p?.volume==='number'&&Number.isFinite(p.volume)?Math.max(0,Math.min(1,p.volume)):.45};}
   catch{return {enabled:true,volume:.45};}
 }
-const notes:Record<SoundCue,number[]>={deal:[380,460,540],draw:[450],play:[600],stand:[220,300],pass:[280],announce:[660,880,1320],reverse:[700,420,700],skip:[720,360],penalty:[220,180],withdraw:[330,165],win:[523,659,784,1047],loss:[392,330,262],finish:[440,660],cancel:[240,160],turn:[660,880],double:[480,720],split:[540,810],invalid:[160,125],shuffle:[300,360,280],color:[520,780,1040],gold:[1200,1600],reveal:[360,540]};
+const notes:Record<SoundCue,number[]>={deal:[380,460,540],draw:[450],play:[600],stand:[220,300],pass:[280],announce:[660,880,1320],reverse:[700,420,700],skip:[720,360],penalty:[220,180],withdraw:[330,165],win:[523,659,784,1047],loss:[392,330,262],finish:[440,660],cancel:[240,160],turn:[660,880],double:[480,720],split:[540,810],invalid:[160,125],shuffle:[300,360,280],color:[520,780,1040],gold:[1200,1600],reveal:[360,540],
+  'bingo-roll':[138,162,125,207,171], 'bingo-ball':[184,588,930], 'bingo-mark':[280,760], 'bingo-erase':[410,245],
+  'bingo-paper':[270,390], 'bingo-claim':[440,659,880], 'bingo-line':[392,523,659,784], 'bingo-win':[392,523,659,784,1047,1319],
+  'poker-deal':[225,320,418], 'poker-fold':[380,205], 'poker-check':[210,255], 'poker-call':[510,730,450], 'poker-bet':[295,590,890,1170], 'poker-win':[330,440,554,660,880,1108], 'poker-pot':[612,495,385],
+};
+const bingoProfiles: Partial<Record<SoundCue, { wave: OscillatorType; step: number; length: number; gain: number; noise?: [number, number] }>> = {
+  'bingo-roll': { wave: 'triangle', step: .082, length: .065, gain: .16, noise: [.48, 1080] },
+  'bingo-ball': { wave: 'triangle', step: .049, length: .19, gain: .23, noise: [.12, 860] },
+  'bingo-mark': { wave: 'triangle', step: .019, length: .065, gain: .19, noise: [.075, 2300] },
+  'bingo-erase': { wave: 'sine', step: .032, length: .06, gain: .14, noise: [.11, 2700] },
+  'bingo-paper': { wave: 'sine', step: .026, length: .05, gain: .11, noise: [.16, 2070] },
+  'bingo-claim': { wave: 'triangle', step: .087, length: .26, gain: .22 },
+  'bingo-line': { wave: 'sine', step: .08, length: .23, gain: .25 },
+  'bingo-win': { wave: 'triangle', step: .086, length: .35, gain: .24 },
+  'poker-deal': { wave: 'sine', step: .054, length: .08, gain: .14, noise: [.22, 1850] },
+  'poker-fold': { wave: 'sine', step: .055, length: .09, gain: .22, noise: [.13, 1100] },
+  'poker-check': { wave: 'triangle', step: .08, length: .046, gain: .22 },
+  'poker-call': { wave: 'triangle', step: .029, length: .09, gain: .23, noise: [.14, 2730] },
+  'poker-bet': { wave: 'triangle', step: .043, length: .14, gain: .27, noise: [.28, 3110] },
+  'poker-pot': { wave: 'triangle', step: .037, length: .085, gain: .16, noise: [.17, 2300] },
+  'poker-win': { wave: 'sine', step: .088, length: .38, gain: .30 },
+};
 export function useSoundEffects(room:Room|null,viewerId:string|null,connected:boolean) {
   const [settings,setSettings]=useState(saved);const [unavailable,setUnavailable]=useState(false);
   const context=useRef<AudioContext|null>(null);const gain=useRef<GainNode|null>(null);const previous=useRef<Room|null>(null);
@@ -29,23 +50,42 @@ export function useSoundEffects(room:Room|null,viewerId:string|null,connected:bo
     const ctx=context.current;const output=gain.current;
     if(!ctx||!output||ctx.state!=='running'||!settingsRef.current.enabled||document.hidden) return;
     const start=ctx.currentTime+delay;
-    // Short synthesized foley: filtered paper noise plus a distinct restrained cue.
-    if(['draw','play','deal','split','double','withdraw','shuffle','reveal'].includes(cue)) {
-      const buffer=ctx.createBuffer(1,Math.floor(ctx.sampleRate*.09),ctx.sampleRate);const samples=buffer.getChannelData(0);
-      for(let i=0;i<samples.length;i++) samples[i]=(Math.random()*2-1)*(1-i/samples.length)*.35;
-      const noise=ctx.createBufferSource();noise.buffer=buffer;const filter=ctx.createBiquadFilter();filter.type='bandpass';filter.frequency.value=1800;noise.connect(filter);filter.connect(output);noise.start(start);noise.stop(start+.1);
+    const profile = bingoProfiles[cue];
+    // The Bingo drum uses a longer, pulsing layer of filtered mechanical noise.
+    if (profile?.noise || ['draw','play','deal','split','double','withdraw','shuffle','reveal'].includes(cue)) {
+      const [seconds, frequency] = profile?.noise ?? [.09, 1800];
+      const buffer = ctx.createBuffer(1, Math.floor(ctx.sampleRate * seconds), ctx.sampleRate);
+      const samples = buffer.getChannelData(0);
+      for (let i = 0; i < samples.length; i++) {
+        const pulse = cue === 'bingo-roll' ? .5 + .5 * Math.abs(Math.sin(i * 72 / ctx.sampleRate)) : 1;
+        samples[i] = (Math.random() * 2 - 1) * (1 - i / samples.length) * .35 * pulse;
+      }
+      const noise = ctx.createBufferSource();
+      noise.buffer = buffer;
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.value = frequency;
+      noise.connect(filter); filter.connect(output); noise.start(start);
     }
-    for(const [i,frequency] of notes[cue].entries()) {
-      const at=start+i*.065;const oscillator=ctx.createOscillator();const envelope=ctx.createGain();oscillator.type='sine';oscillator.frequency.setValueAtTime(frequency,at);oscillator.frequency.exponentialRampToValueAtTime(frequency*.8,at+.11);
-      envelope.gain.setValueAtTime(.001,at);envelope.gain.exponentialRampToValueAtTime(.3,at+.006);envelope.gain.exponentialRampToValueAtTime(.001,at+.14);
-      oscillator.connect(envelope);envelope.connect(output);oscillator.start(at);oscillator.stop(at+.15);
+    for (const [i, frequency] of notes[cue].entries()) {
+      const at = start + i * (profile?.step ?? .065);
+      const duration = profile?.length ?? .14;
+      const oscillator = ctx.createOscillator();
+      const envelope = ctx.createGain();
+      oscillator.type = profile?.wave ?? 'sine';
+      oscillator.frequency.setValueAtTime(frequency, at);
+      oscillator.frequency.exponentialRampToValueAtTime(frequency * (cue === 'bingo-roll' || cue === 'bingo-ball' ? .61 : .8), at + (profile ? duration * .78 : .11));
+      envelope.gain.setValueAtTime(.001, at);
+      envelope.gain.exponentialRampToValueAtTime(profile?.gain ?? .3, at + .006);
+      envelope.gain.exponentialRampToValueAtTime(.001, at + duration);
+      oscillator.connect(envelope); envelope.connect(output); oscillator.start(at); oscillator.stop(at + duration + .01);
     }
   },[]);
   useEffect(()=>{const listener=(e:Event)=>{const cue=(e as CustomEvent<SoundCue>).detail;if(cue in notes) play(cue);};window.addEventListener('confrade:effect',listener);return()=>window.removeEventListener('confrade:effect',listener);},[play]);
   useEffect(()=>{
     if(!connected){previous.current=null;return;}
     const before=previous.current;previous.current=room;
-    if(room?.round||room?.discard)return; // Match sounds are synchronized by TableMotion.
+    if(room?.round||room?.discard||room?.bingo||room?.poker)return; // Match sounds are synchronized by TableMotion.
     soundEvents(before,room,viewerId).slice(0,8).forEach((cue,index)=>play(cue,index*.1));
   },[room,viewerId,play,connected]);
   return {enabled:settings.enabled,volume:settings.volume,unavailable,toggle:()=>setSettings(p=>({...p,enabled:!p.enabled})),setVolume:(volume:number)=>setSettings(p=>({...p,volume})),play};

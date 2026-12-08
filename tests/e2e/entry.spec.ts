@@ -1,7 +1,8 @@
 import {test,expect} from '@playwright/test';
-test('catálogo sem apelido e dez anúncios sem abrir salas indisponíveis',async({page})=>{
-  await page.goto('/');await expect(page.getByTestId('connection-status')).toHaveText('Conectado');await expect(page.getByRole('textbox',{name:'Seu apelido'})).toHaveCount(0);await expect(page.getByTestId('coming-soon-game')).toHaveCount(10);
-  for(const title of ['Aposta de cavalo','Ludo','Poker','Bingo','Quebra-cabeça','Gartic','Truco','Tiro ao alvo','Arco e flecha','Queda de braço']) {const card=page.getByTestId('coming-soon-game').filter({has:page.getByRole('heading',{name:title,exact:true})});await expect(card).toContainText('Em breve');await expect(card.getByRole('button')).toBeDisabled();}
+test('catálogo sem apelido e oito anúncios sem abrir salas indisponíveis',async({page})=>{
+  await page.goto('/');await expect(page.getByTestId('connection-status')).toHaveText('Conectado');await expect(page.getByRole('textbox',{name:'Seu apelido'})).toHaveCount(0);await expect(page.getByTestId('coming-soon-game')).toHaveCount(8);
+  for(const title of ['Aposta de cavalo','Ludo','Quebra-cabeça','Gartic','Truco','Tiro ao alvo','Arco e flecha','Queda de braço']) {const card=page.getByTestId('coming-soon-game').filter({has:page.getByRole('heading',{name:title,exact:true})});await expect(card).toContainText('Em breve');await expect(card.getByRole('button')).toBeDisabled();}
+  await expect(page.getByRole('button',{name:'Jogar Bingo',exact:true})).toBeEnabled();
   await expect(page.getByText('Inspirado em UNO.',{exact:false})).toBeVisible();await page.getByRole('button',{name:'Jogar 21',exact:true}).click();await expect(page.getByRole('dialog',{name:'Criar sala de 21'})).toBeVisible();await expect(page.getByRole('button',{name:'Criar sala',exact:true})).toBeInViewport({ratio:1});await page.getByRole('textbox',{name:'Seu apelido'}).fill('Confrade');await page.getByRole('button',{name:'Criar sala',exact:true}).click();await expect(page.getByTestId('selected-game')).toHaveText('Jogo selecionado: 21');
 });
 test('convite exige confirmar apelido mesmo com nome salvo no navegador',async({page:host,browser,baseURL})=>{

@@ -25,6 +25,24 @@ test('competitivo personalizável termina entre dois clientes, sem apostas',asyn
   } finally {await context.close();}
 });
 
+test('o anfitrião define a meta de pontos e o 21 encerra ao alcançá-la', async ({page}) => {
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await create(page);
+  await addNpc(page,'Guarda');
+  await page.getByRole('tab',{name:'Jogo e regras'}).click();
+  await page.getByRole('combobox',{name:'Preset do 21'}).selectOption('competitive');
+  await page.getByRole('combobox',{name:'Encerrar por',exact:true}).selectOption('target');
+  await page.getByRole('spinbutton',{name:'Meta de pontos do 21'}).fill('2');
+  await apply(page);
+  await page.getByRole('button',{name:'Iniciar partida',exact:true}).click();
+  const stand = page.getByRole('button',{name:'Parar',exact:true});
+  await stand.click();
+  await expect(page.getByTestId('blackjack-hand-banner')).toContainText('Guarda');
+  await stand.click();
+  await expect(page.getByTestId('match-status')).toContainText('Vencedor: Mestre');
+  await expect(page.getByRole('button',{name:'Voltar ao lobby',exact:true})).toBeVisible();
+});
+
 test('gold individual, dividir, dobrar e alternar personagem controlado pelo anfitrião',async({page},testInfo)=>{
   await create(page);await addNpc(page,'Ferreiro');await settings(page,'gold');await page.getByRole('combobox',{name:'Modalidade',exact:true}).selectOption('competitive');await page.getByRole('spinbutton',{name:'Quantidade de rodadas',exact:true}).fill('1');await page.getByRole('checkbox',{name:'Permitir dobrar',exact:false}).check();await page.getByRole('checkbox',{name:'Permitir dividir pares',exact:false}).check();await apply(page);
   await expect(page.getByRole('spinbutton',{name:'Gold inicial de Mestre',exact:true})).toHaveValue('');

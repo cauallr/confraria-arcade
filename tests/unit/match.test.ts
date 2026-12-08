@@ -27,6 +27,17 @@ describe('21 completo: resultados, saldos e múltiplas mãos',()=>{
     expect(s.phase).toBe('finished');expect(s.completedRounds).toBe(2);expect(s.players.map(p=>p.points)).toEqual([14,14]);expect(s.winnerIds).toHaveLength(2);
     expect(()=>nextMatchRound(s,randomUUID(),createDeck())).toThrow('MATCH_FINISHED');
   });
+  it('encerra por meta de pontos ao concluir a primeira rodada que alcança a meta',()=>{
+    const config={mode:'competitive',ending:'target',targetPoints:4} as const;
+    const first=finish(start(config,['10','10','K','8']));
+    expect(first.players.map(p=>p.points)).toEqual([2,0]);
+    expect(first.phase).toBe('active');
+    const second=finish(nextMatchRound(first,randomUUID(),orderedDeck(['10','10','K','8'])));
+    expect(second.players.map(p=>p.points)).toEqual([4,0]);
+    expect(second.phase).toBe('finished');
+    expect(second.endReason).toBe('target');
+    expect(second.winnerIds).toEqual([roster[0]!.id]);
+  });
   it('gold usa saldo informado, paga 3:2 exato e não reinicia a próxima rodada',()=>{
     let s=start({scoring:'gold'},['A','9','K','8'],1);
     expect(s.players[0]!.gold).toBe(1030);expect(s.completedRounds).toBe(1);

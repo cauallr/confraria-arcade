@@ -132,8 +132,11 @@ describe('salas multiplayer com sockets reais', () => {
   });
   it('valida o catálogo no servidor e não reaplica seleção repetida', async () => {
     const host = await connect(); await create(host);
-    const malformed = { action: 'select-game' as const, gameId: 'poker' as 'discard' };
-    expect(await send(host, malformed)).toMatchObject({ ok: false, code: 'INVALID_PAYLOAD' });
+    const unavailable = { action: 'select-game' as const, gameId: 'ludo' as 'discard' };
+    expect(await send(host, unavailable)).toMatchObject({ ok: false, code: 'INVALID_PAYLOAD' });
+    expect(await send(host, { action: 'select-game', gameId: 'poker' })).toMatchObject({
+      ok: true, room: { selectedGameId: 'poker' },
+    });
     const requestId = randomUUID();
     const first = await send(host, { action: 'select-game', gameId: 'twenty-one' }, requestId);
     expect(await send(host, { action: 'select-game', gameId: 'twenty-one' }, requestId)).toEqual(first);

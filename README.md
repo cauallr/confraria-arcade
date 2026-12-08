@@ -1,6 +1,12 @@
 # CONFRARIA ARCADE
 
-Plataforma de minijogos multiplayer, com entrada por apelido e cadastro opcional, com universo medieval. **21 e Última Runa disponíveis:** salas compartilhadas, configurações no lobby, personagens manuais do anfitrião, mãos privadas e mesa 2.5D em viewport completo, com lateral retrátil, distribuição animada e efeitos sonoros. O 21 permite jogar livre, por pontos ou com gold informado por personagem. Última Runa é nosso descarte autoral inspirado em UNO, com partida única/campeonato. Aposta de cavalo, Ludo, Poker, Bingo, Quebra-cabeça, Gartic, Truco, Tiro ao alvo, Arco e flecha e Queda de braço aparecem apenas como Em breve.
+Plataforma de minijogos multiplayer, com entrada por apelido e cadastro opcional, com universo medieval. **21 e Última Runa disponíveis:** salas compartilhadas, configurações no lobby, personagens manuais do anfitrião, mãos privadas e mesa 2.5D em viewport completo, com lateral retrátil, distribuição animada e efeitos sonoros. O 21 permite jogar livre, por pontos ou com gold informado por personagem. Última Runa é nosso descarte autoral inspirado em UNO, com partida única/campeonato.
+
+**Bingo** tem um salão 2.5D para 1 a 10 jogadores, sorteio sincronizado e disputas de quina e cartela cheia. Em Jogo e regras, o anfitrião escolhe os prêmios da rodada, as cartelas por participante, a visibilidade, os avisos de marcação e o ritmo do sorteio. A marcação é manual para jogadores. O anfitrião pode habilitar a marcação automática por NPC e continua fazendo os pedidos de Bingo por ele.
+
+**Poker** tem uma mesa em tela cheia com Dante, o crupiê. Em **Jogo e regras**, selecione Texas Hold’em sem limite entre 2 a 10 participantes ou Casino Hold’em contra a banca para 1 a 10. Cada assento começa com 200 PO virtuais. O anfitrião pode ajustar os blinds ou a entrada, o tempo, o limite de mãos e o saldo individual em **Detalhes**, inclusive para quem vai entrar na próxima mão. Use **Jogadores** para selecionar participantes e adicionar personagens manuais. A mesa mostra as ações válidas de cada turno, e o botão **Regras** explica os pagamentos e a ordem das mãos.
+
+Aposta de cavalo, Ludo, Quebra-cabeça, Gartic, Truco, Tiro ao alvo, Arco e flecha e Queda de braço aparecem como Em breve.
 
 ## Cartas e resultados do 21
 
@@ -37,7 +43,7 @@ O diagnóstico fica recolhido em **Conexão e acesso pela rede**, para não ocup
 4. A mesa abre automaticamente para todos, ocupando a página inteira. No 21, use **Pedir carta** ou **Parar**. Na Última Runa, clique numa carta destacada ou use **Comprar carta**. Não é necessário abrir uma prévia para iniciar.
 5. **Detalhes** abre a barra lateral com placar, participantes, administração, regras e efeitos sonoros; **Recolher detalhes** devolve todo o espaço à mesa. Os controles de jogada ficam dentro da cena, próximos à sua mão, sem uma barra de rodapé separada do jogo.
 6. **Tela cheia** também oculta as barras do navegador quando a API estiver disponível. A mesa já preenche o viewport mesmo se o navegador negar essa opção. Escape ou **Sair da tela cheia** sai do modo nativo.
-7. No 21 básico, **Nova rodada** inicia diretamente com o grupo elegível. Partidas com placar/campeonato usam **Próxima rodada**, preservando pontos. Após terminar/encerrar a partida, **Voltar ao lobby** mantém código e membros para alterar jogo, regras e participantes.
+7. Ao terminar uma rodada ou partida, a próxima começa após sete segundos se houver participantes elegíveis. O anfitrião pode pausar a mesa ou a contagem. O placar é preservado entre rodadas do mesmo campeonato. **Voltar ao lobby** mantém código e membros para alterar jogo, regras e participantes.
 
 No 21, o preset **Livre, sem apostas** preserva o jogo básico. A banca para em todo 17; blackjack inicial tem precedência sobre 21 de mais cartas. Desconectar/sair durante rodada é desistência. A sucessão e a administração seguem a política da E7 descrita abaixo. Regras completas em `docs/BLACKJACK_RULES.md`.
 
@@ -57,7 +63,7 @@ Esvaziar a mão vence a rodada. No campeonato, soma os valores restantes dos riv
 
 No lobby, abra **Jogo e regras** e escolha um preset. **Livre, sem apostas** não exige gold; **Por pontos** também não aposta; **Gold dos personagens** usa o saldo informado para cada personagem; **Competitivo por pontos** compara jogadores, sem banca. Use **Aplicar regras** para sincronizar a escolha.
 
-Em **Personalizar regras**, o anfitrião pode ajustar modalidade, pontuação por vitória/blackjack/empate, encerramento (manual, rodadas ou eliminação), vidas, quantidade de rodadas, tempo por mão, banca manual/automática e permitir dobrar/dividir. As opções têm explicações curtas. Configurações são congeladas ao iniciar; convidados apenas consultam.
+Em **Jogo e regras**, o anfitrião escolhe quantas rodadas jogar ou define uma meta de pontos. A meta vale no modo por pontos e é conferida ao concluir cada rodada. Em **Personalizar regras**, é possível ajustar modalidade, pontos por vitória, blackjack e empate, vidas, tempo por mão, banca manual ou automática, dobrar e dividir. As opções têm explicações curtas. Configurações são congeladas ao iniciar; convidados apenas consultam.
 
 Para interpretar personagens, abra **Personagens do anfitrião** na aba **Jogadores**, informe o nome e use **Adicionar personagem**. Cada personagem ocupa uma vaga real e é controlado manualmente, sem IA. Marque quem joga, somando humanos e personagens, até o limite da mesa. Anfitrião pode jogar sua própria mão ou apenas controlar personagens.
 

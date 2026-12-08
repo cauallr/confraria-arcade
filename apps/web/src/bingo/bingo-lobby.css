@@ -1,0 +1,79 @@
+.game-card.poker { background: radial-gradient(ellipse at 7% 5%, #8739506d, transparent 73%), #2c1929; border-color: #d7996970; }
+.game-card.poker .availability { color: #f2c689; }
+.game-emblem.poker { background: linear-gradient(145deg, #89344e, #3c192f 75%); border-color: #e4b56a; color: #f2d091; box-shadow: 0 6px 0 #291721, inset 0 0 0 4px #efbe7336; }
+
+/* The Bingo card and emblem appear before the table opens. */
+.game-card.bingo {
+  border-color: #b5975566;
+  background: radial-gradient(ellipse at 8% 5%, #2f645a70, transparent 76%), #142a2d;
+}
+.game-card.bingo .availability { color: #a4dbbe; }
+.game-emblem.bingo {
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 45% 34%, #396c58, #143132 76%);
+  border-color: #be985d;
+  overflow: hidden;
+}
+.game-emblem.bingo img { display: block; width: 92%; height: 92%; object-fit: contain; }
+.bingo-lobby-rules { margin-bottom: 22px; padding-bottom: 18px; border-bottom: 1px solid #afbb923b; }
+.bingo-lobby-rules .lobby-rules {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: 8px 12px;
+  max-width: none;
+  margin-top: 10px;
+}
+.bingo-lobby-rules .lobby-rules label { max-width: none; min-width: 0; }
+.bingo-lobby-rules .lobby-rules select { width: 100%; font-size: .86rem; }
+.bingo-room-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 14px 0 0;
+  padding: 10px 12px;
+  border: 1px solid #afbb9263;
+  border-radius: 8px;
+  color: #edf1db;
+}
+.bingo-room-options legend { padding: 0 4px; color: #edf1db; }
+.bingo-room-options label, .bingo-assignments .bingo-npc-auto {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font: .82rem/1.35 system-ui, sans-serif;
+}
+.bingo-room-options input[type="checkbox"], .bingo-assignments .bingo-npc-auto input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: #93cfa8;
+}
+.bingo-room-options p { flex-basis: 100%; margin: 0; color: #bac9d3; font: .77rem/1.35 system-ui, sans-serif; }
+.bingo-assignments .bingo-npc-auto { color: #e6cc9e; font-size: .71rem; }
+.bingo-loading { padding: 2rem; color: #fff0cf; font: 1rem/1.4 system-ui, sans-serif; }
+.bingo-assignments {
+  margin-top: 19px;
+  padding: 14px;
+  border: 1px solid #afbb9263;
+  border-radius: 12px;
+  background: #243b3552;
+}
+.bingo-assignments h3 { margin: 0 0 9px; }
+.bingo-assignments ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 7px; margin: 0; padding: 0; list-style: none; }
+.bingo-assignments li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  min-height: 46px;
+  color: #eef0da;
+  border: 1px solid #a9d0b537;
+  border-radius: 7px;
+  background: #182b29d6;
+  font: .82rem/1.2 system-ui, sans-serif;
+}
+.bingo-assignments li > span:nth-child(2) { display: grid; flex: 1; gap: 3px; min-width: 0; overflow-wrap: anywhere; }
+.bingo-assignments li small { width: fit-content; font-size: .62rem; letter-spacing: .08em; color: #e6cc9e; }
+.bingo-assignments .player-avatar { flex: 0 0 27px; width: 27px; height: 27px; font-size: .66rem; }
+.bingo-assignments li select { min-height: 32px; width: min(114px, 42%); padding: 3px; font-size: .77rem; }

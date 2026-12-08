@@ -1,5 +1,5 @@
 import type {Room} from '@confrade/shared';
-export type SoundCue='deal'|'draw'|'play'|'stand'|'pass'|'announce'|'reverse'|'skip'|'penalty'|'withdraw'|'win'|'loss'|'finish'|'cancel'|'turn'|'double'|'split'|'invalid'|'shuffle'|'color'|'gold'|'reveal';
+export type SoundCue='deal'|'draw'|'play'|'stand'|'pass'|'announce'|'reverse'|'skip'|'penalty'|'withdraw'|'win'|'loss'|'finish'|'cancel'|'turn'|'double'|'split'|'invalid'|'shuffle'|'color'|'gold'|'reveal'|'bingo-roll'|'bingo-ball'|'bingo-mark'|'bingo-claim'|'bingo-win'|'bingo-paper'|'bingo-erase'|'bingo-line'|'poker-deal'|'poker-fold'|'poker-check'|'poker-call'|'poker-bet'|'poker-win'|'poker-pot';
 /** Compare public snapshots only. Joining/restoring a room never replays its history. */
 export function soundEvents(before:Room|null,after:Room|null,viewerId:string|null):SoundCue[] {
   if(!before||!after||before.id!==after.id) return [];

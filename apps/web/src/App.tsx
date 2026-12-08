@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import {PlayerProfile} from './profile/PlayerProfile.js';
 import { useFoundation } from './useFoundation.js';
 import { useRooms } from './useRooms.js';
@@ -6,6 +7,9 @@ import { HomeEntry } from './HomeEntry.js';
 import { BlackjackTable } from './game/BlackjackTable.js';
 import {DiscardTable} from './game/DiscardTable.js';
 import {SoundButton,useSoundEffects} from './audio/useSoundEffects.js';
+
+const PokerTable = lazy(() => import('./poker/PokerTable.js'));
+const BingoTable = lazy(() => import('./bingo/BingoTable.js'));
 
 const labels = { connecting: 'Conectando…', connected: 'Conectado', disconnected: 'Desconectado' };
 
@@ -23,7 +27,11 @@ export function App() {
   const { status, ping, network, testConnection,connectionNotice,retryConnection } = useFoundation(rooms.bindSocket);
   const sound = useSoundEffects(rooms.room,rooms.participantId,status==='connected');
   const game = rooms.room?.round;
-  return <>{connectionNotice&&!rooms.replaced&&<div className="game-connection-notice" data-testid="connection-notice" data-state={connectionNotice.kind} role={connectionNotice.kind==='lost'?'alert':'status'}>{connectionNotice.text}{connectionNotice.kind==='lost'&&<button className="secondary" onClick={retryConnection}>Tentar novamente</button>}</div>}{rooms.room?.discard?<DiscardTable key={rooms.room.id} room={rooms.room} rooms={rooms} connected={status==='connected'} lanUrls={network.urls} sound={sound}/>:rooms.room && game ? <BlackjackTable key={rooms.room.id} room={rooms.room} rooms={rooms} connected={status === 'connected'} lanUrls={network.urls} sound={sound}/> : <div className="shell">
+  return <>{connectionNotice&&!rooms.replaced&&<div className="game-connection-notice" data-testid="connection-notice" data-state={connectionNotice.kind} role={connectionNotice.kind==='lost'?'alert':'status'}>{(rooms.room?.bingo || rooms.room?.poker) && connectionNotice.kind==='back' ? 'Conexão restabelecida. A mesa foi sincronizada.' : connectionNotice.text}{connectionNotice.kind==='lost'&&<button className="secondary" onClick={retryConnection}>Tentar novamente</button>}</div>}{rooms.room?.poker ? <Suspense fallback={<main className="bingo-loading" role="status">Preparando a mesa de Poker…</main>}>
+    <PokerTable key={rooms.room.poker.id} room={rooms.room} poker={rooms.room.poker} rooms={rooms} connected={status === 'connected'} lanUrls={network.urls} sound={sound}/>
+  </Suspense> : rooms.room?.bingo ? <Suspense fallback={<main className="bingo-loading" role="status">Preparando a mesa de Bingo…</main>}>
+    <BingoTable key={rooms.room.bingo.id} room={rooms.room} round={rooms.room.bingo} rooms={rooms} connected={status === 'connected'} lanUrls={network.urls} sound={sound}/>
+  </Suspense> : rooms.room?.discard?<DiscardTable key={rooms.room.id} room={rooms.room} rooms={rooms} connected={status==='connected'} lanUrls={network.urls} sound={sound}/>:rooms.room && game ? <BlackjackTable key={rooms.room.id} room={rooms.room} rooms={rooms} connected={status === 'connected'} lanUrls={network.urls} sound={sound}/> : <div className="shell">
     <header className="site-header">
       <a className="brand" href="/" aria-label="CONFRARIA ARCADE, início"><span className="brand-mark">C<span>✦</span></span><span>CONFRARIA <b>ARCADE</b></span></a>
       <div className="site-tools"><span className={`badge ${status}`} role="status" data-testid="connection-status"><i aria-hidden="true"/>{labels[status]}</span><SoundButton sound={sound}/><PlayerProfile/></div>

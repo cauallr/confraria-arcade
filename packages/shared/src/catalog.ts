@@ -1,21 +1,20 @@
 import { z } from 'zod';
 
-export const gameIdSchema = z.enum(['twenty-one', 'discard']);
+export const gameIdSchema = z.enum(['twenty-one', 'discard', 'bingo', 'poker']);
 export type GameId = z.infer<typeof gameIdSchema>;
 export interface CatalogGame {
   id: GameId; title: string; subtitle: string; description: string;
-  playerLabel: string; maxPlayers: number; delivery: 4 | 6; available: boolean;
+  playerLabel: string; maxPlayers: number; delivery?: 4 | 6; available: boolean;
 }
-// Discovery metadata only. Game rules and runtime modules arrive in E4/E6.
 export const GAME_CATALOG: readonly CatalogGame[] = [
   { id: 'twenty-one', title: '21', subtitle: 'Entre a sorte e a ousadia', description: 'Blackjack contra o dealer: peça cartas, pare na hora certa e tente chegar perto de 21.', playerLabel: '1 a 10 jogadores', maxPlayers: 10, delivery: 4, available: true },
   { id: 'discard', title: 'Última Runa', subtitle: 'Inspirado em UNO. Com alma de confraria.', description: 'Cores, números e reviravoltas em nosso jogo autoral de descarte inspirado em UNO.', playerLabel: '2 a 10 jogadores', maxPlayers: 10, delivery: 6, available: true },
+  { id: 'bingo', title: 'Bingo', subtitle: 'A próxima bola pode ser a sua.', description: 'Marque sua cartela a cada sorteio. Complete uma linha, depois dispute a cartela cheia.', playerLabel: '1 a 10 jogadores', maxPlayers: 10, available: true },
+  { id: 'poker', title: 'Poker', subtitle: 'Aposte em PO e leia a mesa.', description: 'Texas Hold’em entre jogadores ou Casino Hold’em contra o crupiê da Confraria.', playerLabel: '1 a 10 jogadores', maxPlayers: 10, available: true },
 ];
 export const COMING_SOON_GAMES = [
   { id:'horse-racing',title:'Aposta de cavalo',symbol:'♞',subtitle:'Escolha seu favorito. Torça até a chegada.' },
   { id:'ludo',title:'Ludo',symbol:'⚄',subtitle:'Dados, caminhos e encontros pelo tabuleiro.' },
-  { id:'poker',title:'Poker',symbol:'♠',subtitle:'Leitura de mesa e mãos memoráveis.' },
-  { id:'bingo',title:'Bingo',symbol:'▦',subtitle:'Uma cartela. Muitas possibilidades.' },
   { id:'gartic',title:'Gartic',symbol:'✎',subtitle:'Desenhos, palpites e risadas entre amigos.' },
   { id:'truco',title:'Truco',symbol:'♣',subtitle:'Blefes, cartas e desafios na confraria.' },
   { id:'target-shooting',title:'Tiro ao alvo',symbol:'◎',subtitle:'Mire com calma. Acerte no centro.' },

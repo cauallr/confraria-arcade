@@ -21,9 +21,10 @@ function harness() {
   return {sessions,repository,service,host,connect,send,room,join,tick,disconnect:(s:Session)=>service.disconnect(s,s.socketId)};
 }
 describe('E7: presença, sucessão e segredos',()=>{
-  it('expirar a última mão limpa o prazo e não reagenda uma partida já concluída',()=>{
+  it('expirar a última mão encerra a partida e aguarda sete segundos para uma nova',()=>{
     const h=harness();h.send(h.host,{action:'configure-game',settings:{...BASIC_CONFIG,scoring:'points',ending:'rounds',rounds:1,turnSeconds:15},expectedRoomRevision:h.room().revision});h.send(h.host,{action:'start-round',playerIds:[h.host.id],expectedRoomRevision:h.room().revision});
-    expect(h.service.deadline(h.room().code)).not.toBeNull();h.tick(15_000);expect(h.room().match?.phase).toBe('finished');expect(h.service.deadline(h.room().code)).toBeNull();const revision=h.room().revision;h.tick(1000);expect(h.room().revision).toBe(revision);
+    expect(h.service.deadline(h.room().code)).not.toBeNull();h.tick(15_000);expect(h.room().match?.phase).toBe('finished');expect(h.service.deadline(h.room().code)?.key).toMatch(/^next:/);const revision=h.room().revision;h.tick(6999);expect(h.room().revision).toBe(revision);
+    const finished=h.room().match!.id;h.tick(1);expect(h.room().match?.id).not.toBe(finished);expect(h.room().match?.phase).toBe('active');
   });
   it('marca ausência exatamente após 30 s, transfere após 60 s e dá prioridade ao coanfitrião',()=>{
     const h=harness();const oldest=h.join('Mais antigo');const cohost=h.join('Coanfitrião');h.send(h.host,{action:'set-cohost',targetId:cohost.id});h.disconnect(h.host);

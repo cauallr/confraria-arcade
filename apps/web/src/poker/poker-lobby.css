@@ -1,0 +1,12 @@
+.poker-lobby-rules { padding: 14px 15px; margin-bottom: 20px; background: #361d2b88; border: 1px solid #d2996c51; border-radius: 12px; }
+.poker-lobby-rules fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.poker-lobby-rules legend, .poker-lobby-rules h3 { color: #f2d1a4; font: 600 1.3rem Georgia, serif; }
+.poker-lobby-settings, .poker-funds { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 196px), 1fr)); gap: 10px 13px; }
+.poker-lobby-settings { margin-top: 12px; }
+.poker-lobby-settings label { min-width: 0; }
+.poker-lobby-settings :is(input, select) { width: 100%; }
+.poker-lobby-rules .poker-fund-input { display: flex; min-width: 0; align-items: center; justify-content: space-between; gap: 6px; padding: 8px; border-radius: 7px; border: 1px solid #d2996c50; margin: 0; background: #171625; }
+.poker-fund-input strong { min-width: 0; overflow-wrap: anywhere; }
+.poker-fund-input > span { display: flex; align-items: center; gap: 5px; white-space: nowrap; }
+.poker-fund-input input { width: 86px; min-height: 33px; padding: 4px 7px; }
+.poker-fund-input small { color: #f0c580; }

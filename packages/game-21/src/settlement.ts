@@ -5,7 +5,7 @@ import type { MatchHand, MatchState } from './match-types.js';
 export function eligible(state:MatchState) { return state.players.filter(p=>!p.withdrawn && !p.eliminated && (state.config.scoring!=='gold'||p.gold>=state.config.stake)); }
 export function closeMatch(state:MatchState, reason:string) {
   state.phase='finished'; state.endReason=reason;
-  const candidates=reason==='elimination' ? state.players.filter(p=>!p.eliminated&&!p.withdrawn) : state.players;
+  const candidates=reason==='elimination'||reason==='target' ? state.players.filter(p=>!p.eliminated&&!p.withdrawn) : state.players;
   const value=(p:MatchState['players'][number])=>state.config.scoring==='gold'?p.gold:p.points;
   const highest=Math.max(...candidates.map(value));
   state.winnerIds=state.config.scoring==='free'?[]:candidates.filter(p=>value(p)===highest).map(p=>p.id);
@@ -13,6 +13,7 @@ export function closeMatch(state:MatchState, reason:string) {
 export function checkEnd(state:MatchState) {
   const available=eligible(state);
   if(state.config.ending==='rounds' && state.completedRounds>=state.config.rounds) closeMatch(state,'rounds');
+  else if(state.config.ending==='target' && state.players.some(p=>!p.withdrawn&&p.points>=state.config.targetPoints)) closeMatch(state,'target');
   else if(state.config.ending==='elimination' && available.length<=(state.players.length>1?1:0)) closeMatch(state,'elimination');
   else if(available.length<(state.config.mode==='competitive'?2:1)) closeMatch(state,'insufficient-players');
 }

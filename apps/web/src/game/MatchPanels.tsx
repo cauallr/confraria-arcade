@@ -3,10 +3,10 @@ import { useEffect, useState } from 'react';
 import type { PublicMatch } from '@confrade/shared';
 import type {CSSProperties} from 'react';
 
-export function TurnClock({deadline,duration=0}:{deadline:number|null;duration?:number}) {
+export function TurnClock({deadline,duration=0,frozenAt=null}:{deadline:number|null;duration?:number;frozenAt?:number|null}) {
   const [now,setNow]=useState(Date.now);
-  useEffect(()=>{if(!deadline) return;const timer=setInterval(()=>setNow(Date.now()),250);return ()=>clearInterval(timer);},[deadline]);
-  const seconds=deadline?Math.max(0,Math.ceil((deadline-now)/1000)):0;
+  useEffect(()=>{if(!deadline||frozenAt!==null) return;const timer=setInterval(()=>setNow(Date.now()),250);return ()=>clearInterval(timer);},[deadline,frozenAt]);
+  const seconds=deadline?Math.max(0,Math.ceil((deadline-(frozenAt??now))/1000)):0;
   return deadline?<span className="turn-clock" role="timer" data-urgent={seconds<=5} style={{'--time-left':Math.min(100,seconds/Math.max(1,duration||seconds)*100)+'%'} as CSSProperties} aria-label="Tempo da mão">{seconds}s</span>:null;
 }
 export function MatchScoreboard({match}:{match:PublicMatch}) {
@@ -14,5 +14,5 @@ export function MatchScoreboard({match}:{match:PublicMatch}) {
 }
 export function MatchStatus({match}:{match:PublicMatch}) {
   const names=match.players.filter(p=>match.winnerIds.includes(p.id)).map(p=>p.nickname).join(', ');
-  return <span className="match-status" data-testid="match-status">{match.phase==='finished'?`Partida encerrada${names?` · ${match.winnerIds.length>1?'Empate final':'Vencedor'}: ${names}`:''}`:match.config.ending==='rounds'?`${match.completedRounds} de ${match.config.rounds} rodadas concluídas`:match.config.ending==='elimination'?'Partida por eliminação':'Encerramento pelo anfitrião'}</span>;
+  return <span className="match-status" data-testid="match-status">{match.phase==='finished'?`Partida encerrada${names?` · ${match.winnerIds.length>1?'Empate final':'Vencedor'}: ${names}`:''}`:match.config.ending==='rounds'?`${match.completedRounds} de ${match.config.rounds} rodadas concluídas`:match.config.ending==='target'?`Meta ${match.config.targetPoints} pontos`:match.config.ending==='elimination'?'Partida por eliminação':'Encerramento pelo anfitrião'}</span>;
 }

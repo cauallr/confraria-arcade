@@ -6,7 +6,17 @@ export * from './catalog.js';
 export * from './blackjack.js';
 export * from './match.js';
 export * from './discard.js';
-import type { GameView } from './blackjack.js';
+export * from './bingo.js';
+export * from './poker.js';
+import { gameViewSchema as baseGameViewSchema } from './blackjack.js';
+import { bingoTicketsSchema } from './bingo.js';
+import { pokerViewSchema } from './poker.js';
+
+export const gameViewSchema = baseGameViewSchema.extend({
+  bingo: z.object({ roundId: z.uuid(), tickets: bingoTicketsSchema }).strict().optional(),
+  poker: pokerViewSchema.optional(),
+});
+export type GameView = z.infer<typeof gameViewSchema>;
 
 export const pingRequestSchema = z.object({ requestId: z.uuid() }).strict();
 export const pingResponseSchema = z.discriminatedUnion('ok', [
