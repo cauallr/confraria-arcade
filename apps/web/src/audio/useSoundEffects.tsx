@@ -9,11 +9,12 @@ function saved() {
   catch{return {enabled:true,volume:.45};}
 }
 const notes:Record<SoundCue,number[]>={deal:[380,460,540],draw:[450],play:[600],stand:[220,300],pass:[280],announce:[660,880,1320],reverse:[700,420,700],skip:[720,360],penalty:[220,180],withdraw:[330,165],win:[523,659,784,1047],loss:[392,330,262],finish:[440,660],cancel:[240,160],turn:[660,880],double:[480,720],split:[540,810],invalid:[160,125],shuffle:[300,360,280],color:[520,780,1040],gold:[1200,1600],reveal:[360,540],
-  'bingo-roll':[138,162,125,207,171], 'bingo-ball':[184,588,930], 'bingo-mark':[280,760], 'bingo-erase':[410,245],
+  'bingo-match':[715,955,1200], 'bingo-roll':[138,162,125,207,171], 'bingo-ball':[184,588,930], 'bingo-mark':[280,760], 'bingo-erase':[410,245],
   'bingo-paper':[270,390], 'bingo-claim':[440,659,880], 'bingo-line':[392,523,659,784], 'bingo-win':[392,523,659,784,1047,1319],
   'poker-deal':[225,320,418], 'poker-fold':[380,205], 'poker-check':[210,255], 'poker-call':[510,730,450], 'poker-bet':[295,590,890,1170], 'poker-win':[330,440,554,660,880,1108], 'poker-pot':[612,495,385],
 };
 const bingoProfiles: Partial<Record<SoundCue, { wave: OscillatorType; step: number; length: number; gain: number; noise?: [number, number] }>> = {
+  'bingo-match': { wave:'sine',step:.065,length:.14,gain:.23 },
   'bingo-roll': { wave: 'triangle', step: .082, length: .065, gain: .16, noise: [.48, 1080] },
   'bingo-ball': { wave: 'triangle', step: .049, length: .19, gain: .23, noise: [.12, 860] },
   'bingo-mark': { wave: 'triangle', step: .019, length: .065, gain: .19, noise: [.075, 2300] },

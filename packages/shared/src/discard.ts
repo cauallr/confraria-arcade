@@ -5,14 +5,14 @@ export const runeCardSchema=z.object({id:z.string().min(1).max(24),color:runeCol
 export type RuneColor=z.infer<typeof runeColorSchema>;
 export type RuneCard=z.infer<typeof runeCardSchema>;
 export const RUNE_COLORS:readonly RuneColor[]=['ember','tide','moss','amethyst'];
-export const RUNE_COLOR_NAMES:Record<RuneColor,string>={ember:'Brasa',tide:'Maré',moss:'Musgo',amethyst:'Ametista'};
+export const RUNE_COLOR_NAMES:Record<RuneColor,string>={ember:'Vermelho',tide:'Azul',moss:'Verde',amethyst:'Roxo'};
 export const RUNE_VALUE_NAMES:Record<RuneCard['value'],string>={'0':'0','1':'1','2':'2','3':'3','4':'4','5':'5','6':'6','7':'7','8':'8','9':'9',skip:'Salto',reverse:'Retorno','draw-two':'+2',wild:'Coringa','wild-four':'+4'};
 export const discardConfigSchema=z.object({
   mode:z.enum(['single','championship']),ending:z.enum(['rounds','target']),rounds:z.number().int().min(1).max(50),targetPoints:z.number().int().min(50).max(1000),
-  stacking:z.enum(['off','same','mixed']),voluntaryDraw:z.boolean(),announceRequired:z.boolean(),missedPenalty:z.number().int().min(0).max(4),turnSeconds:z.union([z.literal(0),z.number().int().min(15).max(300)]),
+  stacking:z.enum(['off','same','mixed']),voluntaryDraw:z.boolean(),announceRequired:z.boolean(),missedPenalty:z.number().int().min(0).max(4),turnSeconds:z.union([z.literal(0),z.number().int().min(5).max(300)]),
 }).strict();
 export type DiscardConfig=z.infer<typeof discardConfigSchema>;
-export const BASIC_DISCARD_CONFIG:DiscardConfig={mode:'single',ending:'rounds',rounds:5,targetPoints:200,stacking:'off',voluntaryDraw:true,announceRequired:true,missedPenalty:2,turnSeconds:0};
+export const BASIC_DISCARD_CONFIG:DiscardConfig={mode:'single',ending:'rounds',rounds:5,targetPoints:200,stacking:'off',voluntaryDraw:true,announceRequired:true,missedPenalty:2,turnSeconds:7};
 export const DISCARD_PRESETS:Record<string,{title:string;config:DiscardConfig}>={
   simple:{title:'Partida única',config:BASIC_DISCARD_CONFIG},
   championship:{title:'Campeonato por pontos',config:{...BASIC_DISCARD_CONFIG,mode:'championship',ending:'target'}},

@@ -2,6 +2,15 @@
 
 Este arquivo serve como ponto de partida para trabalhar em um próximo jogo no mesmo projeto. A solicitação do usuário para um jogo novo deve definir seu escopo; este arquivo não autoriza iniciar outra entrega.
 
+## Estado para o próximo chat
+
+- Jogos disponíveis na versão local: 21, Última Runa, Bingo e Poker. Os próximos dois jogos serão definidos pelo usuário no novo chat.
+- Abra a mesma pasta `confrade-arcade`. Os ajustes de usabilidade e de PO posteriores ao commit `02d2ba0` estão no diretório de trabalho.
+- O lobby usa **Jogo e regras** para escolher o jogo, configurar as regras e ajustar lugares e PO. Durante uma partida, o menu compartilhado **Detalhes** cuida da sala, dos espectadores e do saldo.
+- O saldo de PO acompanha os jogadores entre os jogos da mesma sala. **Detalhes → Ajustar PO** permite repor saldo durante o jogo. Assim que houver saldo suficiente, a próxima rodada volta à contagem de 7 segundos. No Poker com PO, ajustes de jogadores sentados durante uma mão são aplicados ao fim dela.
+- Os testes de navegador para o menu compartilhado e a reposição de saldo estão em `tests/e2e/table-usability.spec.ts` e `tests/e2e/table-funds.spec.ts`.
+- O serviço no Render foi pausado a pedido do usuário. A publicação depende de autorização no novo chat.
+
 ## Antes de alterar o projeto
 
 1. Trabalhar apenas dentro da pasta `confrade-arcade`. Ler `docs/PRD.md`, `docs/ROADMAP.md`, `docs/PROGRESS.md`, `docs/PENDING_DECISIONS.md` e as regras do jogo afetado.

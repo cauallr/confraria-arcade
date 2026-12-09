@@ -17,7 +17,7 @@ export const BASIC_POKER_SETTINGS: PokerSettings = {
   mode: 'table', smallBlind: 5, bigBlind: 10, ante: 10, turnSeconds: 30, handLimit: 0, payout: 'standard',
 };
 export const DEFAULT_POKER_PO = 200;
-export const POKER_CHIP_COLLECTION_MS = 2100;
+export const POKER_CHIP_COLLECTION_MS = 1600;
 export const pokerChipsSchema = chips.max(1_000_000_000);
 export const pokerMoveSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('fold') }).strict(),
@@ -48,6 +48,7 @@ export const publicPokerSchema = z.object({
   players: z.array(pokerSeatSchema).min(1).max(10), pot: chips,
   winnerIds: z.array(z.uuid()).max(10), endReason: z.enum(['limit', 'players', 'manual']).nullable(),
   deadline: z.number().nullable(), serverTime: z.number(),
+  lastAction:z.object({id:z.number().int().positive(),playerId:z.uuid(),type:z.enum(['fold','check','call','bet','raise']),amount:chips,total:chips}).strict().optional(),
   event: z.object({
     type: z.enum(['deal','fold','check','call','bet','raise','result']),
     playerId: z.uuid().nullable(), amount: chips,
@@ -55,7 +56,7 @@ export const publicPokerSchema = z.object({
 }).strict();
 export const pokerViewSchema = z.object({
   handId: z.uuid(),
-  hands: z.array(z.object({ playerId: z.uuid(), cards: z.array(cardSchema).max(2), actions: actionsSchema.nullable(), handName: z.string().nullable().optional() }).strict()).max(10),
+  hands: z.array(z.object({ playerId: z.uuid(), cards: z.array(cardSchema).max(2), actions: actionsSchema.nullable(), handName: z.string().nullable().optional(), combination: z.object({name:z.string(),cards:z.array(cardSchema).max(5)}).optional() }).strict()).max(10),
 }).strict();
 export type PublicPoker = z.infer<typeof publicPokerSchema>;
 export type PokerView = z.infer<typeof pokerViewSchema>;

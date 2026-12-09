@@ -52,8 +52,8 @@ function initialize(state:MatchState, id:string, deck:readonly Card[]) {
   for(const p of roster) if(state.config.scoring==='gold') p.gold-=state.config.stake;
   try {
     for(let deal=0;deal<2;deal++) { for(const p of state.round.players) p.hands[0]!.cards.push(draw(state)); if(state.config.mode==='bank') state.round.dealer.push(draw(state)); }
-    for(const p of state.round.players) { const hand=p.hands[0]!; hand.natural=score(hand.cards).blackjack; if(hand.natural) hand.status='blackjack'; }
-    if(state.config.mode==='bank'&&score(state.round.dealer).blackjack) settle(state); else advance(state);
+    for(const p of state.round.players) { const hand=p.hands[0]!; hand.natural=score(hand.cards).blackjack; if(hand.natural&&!state.config.manualTwentyOne) hand.status='blackjack'; }
+    if(!state.config.manualTwentyOne&&state.config.mode==='bank'&&score(state.round.dealer).blackjack) settle(state); else advance(state);
   } catch(error) { if(!(error instanceof EmptyDeck)) throw error; cancelRound(state,'O baralho acabou. Rodada cancelada e valores devolvidos.'); }
 }
 export function createMatch(id:string, config:MatchConfig, roster:readonly MatchRoster[], roundId:string, deck:readonly Card[]):MatchState {
@@ -62,16 +62,24 @@ export function createMatch(id:string, config:MatchConfig, roster:readonly Match
   const state={ id,phase:'active',config:matchConfigSchema.parse(config),players:roster.map(p=>({...p,initialGold:p.gold,points:0,lives:config.lives,eliminated:false,withdrawn:false})),completedRounds:0,winnerIds:[],endReason:null } as unknown as MatchState;
   initialize(state,roundId,deck); return state;
 }
-export function nextMatchRound(state:MatchState, roundId:string, deck:readonly Card[]):MatchState {
+export function nextMatchRound(state:MatchState, roundId:string, deck:readonly Card[], entrants:readonly MatchRoster[]=[]):MatchState {
   if(state.phase!=='active') throw new MatchError('MATCH_FINISHED');
   if(state.round.phase!=='finished') throw new MatchError('ILLEGAL_MOVE');
-  const next=structuredClone(state); checkEnd(next); if(next.phase==='active') initialize(next,roundId,deck); return next;
+  const next=structuredClone(state);
+  for(const entrant of entrants) {
+    next.players=next.players.filter(player=>player.id!==entrant.id);
+    next.players.push({...entrant,initialGold:entrant.gold,points:0,lives:next.config.lives,eliminated:false,withdrawn:false});
+  }
+  checkEnd(next);
+  if(next.phase==='active') initialize(next,roundId,deck);
+  return next;
 }
 export function legalMoves(state:MatchState, playerId:string, handIndex:number):MatchMove[] {
   const round=state.round; const player=round.players.find(p=>p.id===playerId); const hand=player?.hands[handIndex];
   if(state.phase!=='active'||round.phase!=='playing'||round.stage!=='players'||round.currentPlayerId!==playerId||round.currentHandIndex!==handIndex||hand?.status!=='playing') return [];
   const account=state.players.find(p=>p.id===playerId)!;
   const funded=state.config.scoring!=='gold'||account.gold>=hand.stake;
+  if(state.config.manualTwentyOne&&score(hand.cards).total===21) return ['stand'];
   const moves:MatchMove[]=['hit','stand'];
   if(hand.cards.length===2&&funded&&!hand.splitAces) {
     if(state.config.double) moves.push('double');
@@ -93,11 +101,11 @@ export function moveMatch(state:MatchState, playerId:string, move:MatchMove):Mat
       const second=newHand(hand.stake); second.cards=[hand.cards.pop()!]; hand.natural=false;
       player.hands.push(second); hand.cards.push(draw(next)); second.cards.push(draw(next));
       if(hand.cards[0]!.rank==='A') { hand.splitAces=true; second.splitAces=true; hand.status='stood'; second.status='stood'; }
-      else for(const h of player.hands) if(score(h.cards).total===21) h.status='stood';
+      else for(const h of player.hands) if(!next.config.manualTwentyOne&&score(h.cards).total===21) h.status='stood';
     } else {
       if(move==='double') { if(next.config.scoring==='gold') account.gold-=hand.stake; hand.stake*=2; hand.multiplier=2; }
       hand.cards.push(draw(next)); const total=score(hand.cards).total;
-      if(total>21) hand.status='bust'; else if(total===21||move==='double') hand.status='stood';
+      if(total>21) hand.status='bust'; else if(total===21&&!next.config.manualTwentyOne||move==='double') hand.status='stood';
     }
     next.round.revision+=1; next.round.turn+=1; advance(next,playerId);
   });

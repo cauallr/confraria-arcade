@@ -29,11 +29,13 @@ test('dez jogadores ficam nas bordas, sem assentos sobre o centro do feltro', as
         return { x: (rect.x+rect.width/2-area.x)/area.width, left:rect.left-area.left,right:rect.right-area.left,top:rect.top-area.top,bottom:rect.bottom-area.top };
       });
       const viewer = stage.querySelector('[data-testid="viewer-seat"]')!.getBoundingClientRect();
-      return { width:area.width,height:area.height,seats,viewerX:(viewer.x+viewer.width/2-area.x)/area.width,viewerY:(viewer.y+viewer.height/2-area.y)/area.height, perspective:getComputedStyle(stage.querySelector('[data-testid="table-surface"]')!).transform };
+      const cards=stage.querySelector('.own-cards')!.getBoundingClientRect();
+      const handBesideViewer=viewer.right<cards.left&&cards.left-viewer.right<60&&viewer.bottom>cards.top&&viewer.top<cards.bottom;
+      return {width:area.width,height:area.height,seats,handBesideViewer,perspective:getComputedStyle(stage.querySelector('[data-testid="table-surface"]')!).transform};
     });
     expect(layout.seats.every((seat) => seat.x<.26 || seat.x>.74)).toBe(true);
     expect(layout.seats.every((seat) => seat.left>=0 && seat.right<=layout.width && seat.top>=0 && seat.bottom<=layout.height)).toBe(true);
-    if(!isMobile){expect(layout.viewerY).toBeGreaterThan(.75);}
+    if(!isMobile){expect(layout.handBesideViewer).toBe(true);}
     else {await expect(page.getByTestId('viewer-seat')).toBeInViewport({ratio:1});}
     const controls=await page.getByTestId('game-controls').boundingBox();const hand=await page.getByTestId('own-hand').boundingBox();expect(hand!.y+hand!.height).toBeLessThanOrEqual(controls!.y);
     expect(layout.perspective).toMatch(/^matrix3d/);
@@ -45,5 +47,3 @@ test('dez jogadores ficam nas bordas, sem assentos sobre o centro do feltro', as
     }
   } finally { clients.forEach((client)=>client.disconnect()); }
 });
-
-

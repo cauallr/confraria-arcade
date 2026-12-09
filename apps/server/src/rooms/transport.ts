@@ -1,6 +1,6 @@
 import {securityLimitsSchema,WindowLimiter} from '../security.ts';
 import type {SecurityLimits} from '../security.ts';
-import { roomCommandSchema } from '@confrade/shared';
+import { roomCommandSchema, tableMessageInputSchema } from '@confrade/shared';
 import type { ClientToServerEvents, ServerToClientEvents } from '@confrade/shared';
 import type { Server } from 'socket.io';
 import { MemorySessionStore } from '../sessions/store.ts';
@@ -9,7 +9,7 @@ import { RoomService } from './service.ts';
 import type { Card,RuneCard } from '@confrade/shared';
 
 export function registerRooms(io: Server<ClientToServerEvents, ServerToClientEvents>, options: { limits?:Partial<SecurityLimits>; deckFactory?: () => Card[];now?:()=>number;discardDeckFactory?:(players:number)=>RuneCard[] } = {}) {
-  const limits=securityLimitsSchema.parse(options.limits??{});const sourceRates=new WindowLimiter();const socketRates=new WindowLimiter(Date.now,limits.maxConnections);
+  const limits=securityLimitsSchema.parse(options.limits??{});const sourceRates=new WindowLimiter();const tableRates=new WindowLimiter(Date.now,limits.maxConnections);const socketRates=new WindowLimiter(Date.now,limits.maxConnections);
   const sessions = new MemorySessionStore();
   io.use((socket,next)=>{
     const ip=socket.handshake.address;
@@ -101,7 +101,16 @@ export function registerRooms(io: Server<ClientToServerEvents, ServerToClientEve
         acknowledge({ ok: false, requestId: parsed.data.requestId, code: 'INTERNAL_ERROR' });
       }
     });
-    socket.on('disconnect', () => { socketRates.forget(socket.id);rooms.disconnect(session, socket.id); publish(session.roomCode); });
+    socket.on('table:message',(payload,ack)=>{
+      if(typeof ack!=='function') return;
+      const parsed=tableMessageInputSchema.safeParse(payload);
+      const code=session.roomCode;
+      if(!parsed.success||!code||!tableRates.allow(socket.id,6,8000)){ack(false);return;}
+      const message=rooms.tableMessage(session,socket.id,parsed.data);
+      if(message) io.to(channel(code)).emit('table:message',message);
+      ack(!!message);
+    });
+    socket.on('disconnect', () => { tableRates.forget(socket.id);socketRates.forget(socket.id);rooms.disconnect(session, socket.id); publish(session.roomCode); });
   });
   return {avatar:(id:string)=>rooms.avatar(id),close:()=>{closed=true;for(const timer of timers.values()) clearTimeout(timer);timers.clear();}};
 }

@@ -31,18 +31,34 @@ export function comparePoker(a: PokerRank, b: PokerRank) {
   return 0;
 }
 
-export function rankPoker(cards: Card[]) {
-  let best: PokerRank | undefined;
+export function bestPokerHand(cards: Card[]) {
+  let best: {rank:PokerRank; cards:Card[]} | undefined;
   for (let a = 0; a < cards.length - 4; a++)
     for (let b = a + 1; b < cards.length - 3; b++)
       for (let c = b + 1; c < cards.length - 2; c++)
         for (let d = c + 1; d < cards.length - 1; d++)
           for (let e = d + 1; e < cards.length; e++) {
-            const rank = five([cards[a]!, cards[b]!, cards[c]!, cards[d]!, cards[e]!]);
-            if (!best || comparePoker(rank, best) > 0) best = rank;
+            const candidate = [cards[a]!, cards[b]!, cards[c]!, cards[d]!, cards[e]!];
+            const rank = five(candidate);
+            if (!best || comparePoker(rank, best.rank) > 0) best = {rank,cards:candidate};
           }
   if (!best) throw new Error('Poker requires five cards to rank a hand');
   return best;
+}
+
+export function rankPoker(cards: Card[]) { return bestPokerHand(cards).rank; }
+
+export function privatePokerCombination(cards:Card[], board:Card[]) {
+  if (board.length===0&&cards.length===2) return cards[0]!.rank===cards[1]!.rank ? {name:'Um par',cards}
+    : {name:'Carta alta',cards:[ranks.indexOf(cards[0]!.rank)>ranks.indexOf(cards[1]!.rank)?cards[0]!:cards[1]!]};
+  if (cards.length+board.length<5) return undefined;
+  const best=bestPokerHand([...cards,...board]);
+  const need=[1,2,4,3,5,5,5,4,5][best.rank.category]!;
+  const ordered=best.cards.map(card=>({card,rank:ranks.indexOf(card.rank)})).sort((a,b)=>{
+    const weight=(value:number)=>best.cards.filter(c=>ranks.indexOf(c.rank)===value).length;
+    return weight(b.rank)-weight(a.rank)||b.rank-a.rank;
+  });
+  return {name:best.rank.name,cards:ordered.slice(0,need).map(entry=>entry.card)};
 }
 
 export function anteMultiplier(rank: PokerRank) {

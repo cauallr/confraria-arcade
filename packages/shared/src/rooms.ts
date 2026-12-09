@@ -8,12 +8,14 @@ import {discardConfigSchema,discardMoveSchema,publicDiscardMatchSchema} from './
 import { pokerChipsSchema, pokerMoveSchema, pokerSettingsSchema, publicPokerSchema } from './poker.js';
 import { bingoBallSchema, bingoCardCountSchema, bingoPrizeSchema, bingoSettingsSchema, publicBingoSchema } from './bingo.js';
 
+import {fullNameSchema, tableSettingsSchema} from './table.js';
+
 export const ROOM_CAPACITY = 20;
 export const nicknameSchema = z.string().trim().min(1).max(24).refine((value) => !/[\p{Cc}\p{Cf}]/u.test(value), 'Apelido inválido');
 export const roomCodeSchema = z.string().trim().toUpperCase().regex(/^[A-HJ-NP-Z2-9]{8}$/);
 export const sessionTokenSchema = z.string().regex(/^[a-f0-9]{64}$/);
 export const memberSchema = z.object({
-  id: z.uuid(), nickname: nicknameSchema, avatarId:avatarIdSchema.nullable().default(null), connected: z.boolean(),
+  id: z.uuid(), nickname: nicknameSchema, fullName:fullNameSchema.optional(), avatarId:avatarIdSchema.nullable().default(null), connected: z.boolean(),
   participation: z.enum(['approved', 'spectator']), request: z.enum(['pending', 'approved', 'rejected']),
   joinedAt: z.iso.datetime(), disconnectedAt:z.number().nonnegative().nullable(), absent:z.boolean(),
 }).strict();
@@ -22,32 +24,44 @@ export const roomSchema = z.object({
   capacity: z.literal(ROOM_CAPACITY), members: z.array(memberSchema).max(ROOM_CAPACITY), selectedGameId: gameIdSchema.nullable(), round: publicRoundSchema.nullable(), maxPlayers: z.number().int().min(1).max(10),
   settings:matchConfigSchema, npcs:z.array(npcSchema).max(10), characterGold:z.record(z.string(),z.number().int().nonnegative()), match:publicMatchSchema.nullable(),
   discardSettings:discardConfigSchema,discard:publicDiscardMatchSchema.nullable(),
+  seatQueue: z.array(z.uuid()).optional(), seatIncoming: z.array(z.uuid()).optional(),
+  tableSettings: tableSettingsSchema.optional(), po: z.record(z.uuid(),z.number().int().nonnegative()).optional(),
+  tablePot: z.object({ amount:z.number().int().nonnegative(), settled:z.boolean(), winners:z.array(z.uuid()).max(10) }).strict().optional(),
+  decisionAt: z.number().nullable().optional(), openingMoves:z.boolean().optional(),
   flow: z.object({ serverTime: z.number(), nextAt: z.number().nullable(), pausedAt: z.number().nullable(), waiting: z.boolean() }).strict().optional(),
   pokerSettings: pokerSettingsSchema.optional(), pokerFunds: z.record(z.uuid(), z.number().int().nonnegative()).optional(), poker: publicPokerSchema.nullable().optional(),
   pokerParticipants: z.array(z.uuid()).max(ROOM_CAPACITY + 10).optional(), pokerQueue: z.array(z.uuid()).max(ROOM_CAPACITY).optional(), pokerIncoming: z.array(z.uuid()).max(10).optional(), pokerAdjustments: z.record(z.uuid(), z.number().int()).optional(),
   bingoSettings: bingoSettingsSchema.optional(), bingoCardCounts: z.record(z.uuid(), bingoCardCountSchema).optional(), bingoAutoNpcs: z.array(z.uuid()).max(10).optional(), bingo: publicBingoSchema.nullable().optional(),
 }).strict();
 const commandId = { requestId: z.uuid() };
-export const rulePreferencesSchema=z.object({settings:matchConfigSchema,discardSettings:discardConfigSchema,maxPlayers:z.number().int().min(1).max(10),pokerSettings:pokerSettingsSchema.optional()}).strict();
+export const rulePreferencesSchema=z.object({settings:matchConfigSchema,discardSettings:discardConfigSchema,maxPlayers:z.number().int().min(1).max(10),pokerSettings:pokerSettingsSchema.optional(),tableSettings:tableSettingsSchema.optional()}).strict();
 export type RulePreferences=z.infer<typeof rulePreferencesSchema>;
+const poDeltaSchema=z.number().int().min(-1_000_000_000).max(1_000_000_000).refine(value=>value!==0);
+
 export const roomCommandSchema = z.discriminatedUnion('action', [
-  z.object({ ...commandId, action: z.literal('create'), nickname: nicknameSchema,avatarData:avatarDataSchema.optional(), gameId:gameIdSchema.optional(),preferences:rulePreferencesSchema.optional() }).strict(),
+  z.object({ ...commandId, action: z.literal('create'), nickname: nicknameSchema,avatarData:avatarDataSchema.nullable().optional(), fullName:fullNameSchema.optional(), gameId:gameIdSchema.optional(),preferences:rulePreferencesSchema.optional() }).strict(),
   z.object({...commandId,action:z.literal('set-cohost'),targetId:z.uuid().nullable()}).strict(),
   z.object({...commandId,action:z.literal('transfer-host'),targetId:z.uuid(),expectedRoomRevision:z.number().int().positive()}).strict(),
   z.object({...commandId,action:z.literal('kick'),targetId:z.uuid()}).strict(),
   z.object({...commandId,action:z.literal('unblock'),targetId:z.uuid()}).strict(),
   z.object({...commandId,action:z.literal('deactivate'),targetId:z.uuid()}).strict(),
   z.object({...commandId,action:z.literal('switch-game'),gameId:gameIdSchema,confirmEnd:z.literal(true),expectedRoomRevision:z.number().int().positive()}).strict(),
-  z.object({ ...commandId, action: z.literal('join'), nickname: nicknameSchema,avatarData:avatarDataSchema.optional(), code: roomCodeSchema }).strict(),
+  z.object({ ...commandId, action: z.literal('join'), nickname: nicknameSchema,avatarData:avatarDataSchema.nullable().optional(), fullName:fullNameSchema.optional(), code: roomCodeSchema }).strict(),
   z.object({ ...commandId, action: z.literal('decide'), targetId: z.uuid(), approve: z.boolean() }).strict(),
   z.object({...commandId,action:z.literal('withdraw')}).strict(),
   z.object({ ...commandId, action: z.literal('leave') }).strict(),
   z.object({ ...commandId, action: z.literal('close') }).strict(),
   z.object({ ...commandId, action: z.literal('return-lobby') }).strict(),
   z.object({ ...commandId, action: z.literal('pause-table'), paused: z.boolean() }).strict(),
+  z.object({ ...commandId, action: z.literal('seat-next'), playerId:z.uuid() }).strict(),
   z.object({ ...commandId, action: z.literal('poker-seat-next'), playerId:z.uuid() }).strict(),
-  z.object({ ...commandId, action: z.literal('poker-adjust'), playerId:z.uuid(), delta:z.number().int().min(-1_000_000_000).max(1_000_000_000).refine(value=>value!==0) }).strict(),
+  z.object({ ...commandId, action: z.literal('poker-adjust'), playerId:z.uuid(), delta:poDeltaSchema }).strict(),
+  z.object({ ...commandId, action: z.literal('adjust-table-po'), playerId:z.uuid(), delta:poDeltaSchema }).strict(),
   z.object({ ...commandId, action: z.literal('poker-show'), playerId:z.uuid(), handId:z.uuid() }).strict(),
+  z.object({ ...commandId, action: z.literal('configure-shared-table'), settings: tableSettingsSchema }).strict(),
+  z.object({ ...commandId, action: z.literal('fund-table'), playerId: z.uuid(), amount: pokerChipsSchema }).strict(),
+  z.object({ ...commandId, action: z.literal('game-intent'), playerId:z.uuid(), roundId:z.uuid(), move:z.enum(['hit','stand']) }).strict(),
+  z.object({ ...commandId, action: z.literal('game-show'), playerId:z.uuid(), roundId:z.uuid() }).strict(),
   z.object({ ...commandId, action: z.literal('configure-table'), maxPlayers: z.number().int().min(1).max(10) }).strict(),
   z.object({ ...commandId, action:z.literal('configure-game'), settings:matchConfigSchema, expectedRoomRevision:z.number().int().positive() }).strict(),
   z.object({...commandId,action:z.literal('configure-discard'),settings:discardConfigSchema,expectedRoomRevision:z.number().int().positive()}).strict(),
@@ -72,7 +86,7 @@ export const roomCommandSchema = z.discriminatedUnion('action', [
   z.object({ ...commandId, action: z.literal('start-round'), playerIds: z.array(z.uuid()).min(1).max(10).refine((ids) => new Set(ids).size === ids.length), expectedRoomRevision: z.number().int().positive() }).strict(),
   z.object({ ...commandId, action: z.literal('game-action'), move: z.enum(['hit', 'stand','double','split']), playerId:z.uuid().optional(), roundId: z.uuid(), expectedRevision: z.number().int().positive() }).strict(),
 ]);
-export const roomErrorSchema = z.enum(['SERVER_BUSY', 'ROOM_BLOCKED', 'INVALID_PAYLOAD', 'ROOM_NOT_FOUND', 'ROOM_FULL', 'ALREADY_IN_ROOM', 'NOT_IN_ROOM', 'FORBIDDEN', 'MEMBER_NOT_FOUND', 'REQUEST_NOT_PENDING', 'HOST_MUST_CLOSE', 'SESSION_REPLACED', 'RATE_LIMITED', 'COMMAND_CONFLICT', 'INTERNAL_ERROR', 'ROUND_IN_PROGRESS', 'GAME_NOT_AVAILABLE', 'INVALID_ROSTER', 'STALE_STATE', 'NOT_YOUR_TURN', 'NOT_A_PLAYER', 'ROUND_NOT_PLAYING','MATCH_IN_PROGRESS','MATCH_FINISHED','ILLEGAL_MOVE','INSUFFICIENT_GOLD','GOLD_REQUIRED', 'BINGO_INCOMPLETE', 'BINGO_PAUSED', 'BINGO_NOT_DRAWN', 'BINGO_SUBMITTED', 'BINGO_NPC_AUTOMATIC', 'POKER_FUNDS', 'TABLE_PAUSED']);
+export const roomErrorSchema = z.enum(['SERVER_BUSY', 'ROOM_BLOCKED', 'INVALID_PAYLOAD', 'ROOM_NOT_FOUND', 'ROOM_FULL', 'ALREADY_IN_ROOM', 'NOT_IN_ROOM', 'FORBIDDEN', 'MEMBER_NOT_FOUND', 'REQUEST_NOT_PENDING', 'HOST_MUST_CLOSE', 'SESSION_REPLACED', 'RATE_LIMITED', 'COMMAND_CONFLICT', 'INTERNAL_ERROR', 'ROUND_IN_PROGRESS', 'GAME_NOT_AVAILABLE', 'INVALID_ROSTER', 'STALE_STATE', 'NOT_YOUR_TURN', 'NOT_A_PLAYER', 'ROUND_NOT_PLAYING','MATCH_IN_PROGRESS','MATCH_FINISHED','ILLEGAL_MOVE','INSUFFICIENT_GOLD','GOLD_REQUIRED', 'DUPLICATE_21_WAGER', 'BINGO_INCOMPLETE', 'BINGO_PAUSED', 'BINGO_NOT_DRAWN', 'BINGO_SUBMITTED', 'BINGO_NPC_AUTOMATIC', 'POKER_FUNDS', 'TABLE_PAUSED']);
 export const roomResponseSchema = z.discriminatedUnion('ok', [
   z.object({ ok: z.literal(true), requestId: z.uuid(), room: roomSchema.nullable() }).strict(),
   z.object({ ok: z.literal(false), requestId: z.string(), code: roomErrorSchema }).strict(),
@@ -99,6 +113,7 @@ export const roomErrorMessages: Record<RoomErrorCode, string> = {
   ROOM_BLOCKED:'Sua sessão está bloqueada nesta sala. O anfitrião precisa liberá-la antes de um novo pedido de entrada.',
   MATCH_IN_PROGRESS:'Encerre a partida antes de mudar regras ou participantes.', MATCH_FINISHED:'A partida terminou. Volte ao lobby para começar outra.',
   ILLEGAL_MOVE:'Esta ação não está disponível para a mão atual.', INSUFFICIENT_GOLD:'Gold insuficiente para esta ação ou entrada.', GOLD_REQUIRED:'Informe no lobby o gold de cada personagem selecionado.',
+  DUPLICATE_21_WAGER:'Para apostar os PO da sala no 21, escolha o modo Livre ou Por pontos.',
   ROUND_IN_PROGRESS: 'A rodada está em andamento. Aguarde o resultado para iniciar outra ou trocar o jogo.',
   GAME_NOT_AVAILABLE: 'Este jogo ainda não está disponível. Escolha uma mesa disponível no lobby.',
   INVALID_ROSTER: 'Escolha de 1 a 10 participantes conectados e aprovados.',

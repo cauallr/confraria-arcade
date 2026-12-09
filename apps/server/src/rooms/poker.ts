@@ -192,6 +192,8 @@ export function actPoker(state: PokerState, id: string, move: PokerMove, now: nu
     event(state, actions.wager.raise ? 'raise' : 'bet', id, risk(seat, move.total - seat.wager));
     state.currentBet = move.total;
   } else return false;
+  const {type,amount}=state.event;
+  if(type!=='deal'&&type!=='result')state.lastAction={id:state.revision+1,playerId:id,type,amount,total:state.currentBet};
   seat.actedAt = state.currentBet;
   state.revision++;
   if (state.event.amount && collectMs) {
@@ -208,6 +210,7 @@ function drawBoard(state: PokerState, count: number) {
 }
 
 export function nextPokerHand(state: PokerState, deck: Card[], now: number, slower = false) {
+  delete state.lastAction;
   const players = funded(state);
   const button = orderedFrom(state, state.buttonId).find(seat => players.includes(seat))!;
   const order = orderedFrom(state, button.id).filter(seat => players.includes(seat));
@@ -353,6 +356,7 @@ export function publicPoker(state: PokerState, serverTime: number): PublicPoker 
     id, handId, revision, number, settings, buttonId, smallId, bigId, actorId, phase, street,
     board, houseQualified, winnerIds, endReason, deadline, event, serverTime,
     pot: players.reduce((sum, seat) => sum + seat.invested, 0),
+    ...(state.lastAction?{lastAction:state.lastAction}:{}),
     dealer: showdown ? dealer : [],
     players: players.map(seat => {
       const { id, nickname, kind, stack, invested, wager, payout, folded, withdrawn, cards, handName, outcome } = seat;

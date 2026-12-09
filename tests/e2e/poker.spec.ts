@@ -6,7 +6,12 @@ async function create(page: Page) {
   await page.getByRole('button', { name: 'Jogar Poker', exact: true }).click();
   await page.getByRole('textbox', { name: 'Seu apelido' }).fill('Aurora');
   await page.getByRole('button', { name: 'Criar sala', exact: true }).click();
-  return page.getByTestId('room-code').innerText();
+  const code=await page.getByTestId('room-code').innerText();
+  await page.getByRole('tab',{name:'Jogo e regras'}).click();
+  await page.getByLabel('Ordem dos assentos').selectOption('manual');
+  await page.getByRole('button',{name:'Aplicar lugares e apostas'}).click();
+  await page.getByRole('tab',{name:'Jogadores'}).click();
+  return code;
 }
 
 async function fund(page: Page, nickname: string, amount = '200') {
@@ -29,7 +34,9 @@ test('paga o Casino Hold’em com PO, recebe turn e river e encerra no limite', 
   await expect(page.locator('.poker-board .poker-card')).toHaveCount(3);
   await page.getByRole('button',{name:'Pagar 20 PO',exact:true}).click();
   await expect(page.locator('.poker-board .poker-card')).toHaveCount(5);
+  await page.getByRole('button',{name:'Detalhes',exact:true}).click();
   await expect(page.getByRole('button',{name:'Voltar ao lobby',exact:true})).toBeVisible();
+  await page.getByRole('button',{name:'Recolher detalhes',exact:true}).click();
   await expect(page.getByRole('timer',{name:'Tempo até a próxima partida'})).toBeVisible();
   await page.getByRole('button',{name:'Pausar espera',exact:true}).click();
   await expect(page.getByRole('timer',{name:'Tempo até a próxima partida'})).toContainText('Espera pausada');
@@ -51,6 +58,7 @@ test('aposta, paga e passa em ordem de assento entre dois navegadores', async ({
     await page.getByRole('button',{name:'Aumentar',exact:true}).click();
     await expect(page.getByRole('spinbutton',{name:/Total nesta etapa/})).toHaveValue('20');
     await page.getByRole('button',{name:'Aumentar para 20 PO',exact:true}).click();
+    await expect(guest.locator('.poker-bet-callout')).toContainText('Aposta aumentada');
     await expect(guest.getByRole('group',{name:'Ações de Poker'})).toBeVisible();
     await expect(guest.locator('.poker-seat[data-viewer="true"]')).toContainText('110 PO');
     await expect(guest.locator('.poker-board .poker-card')).toHaveCount(0);
@@ -58,10 +66,13 @@ test('aposta, paga e passa em ordem de assento entre dois navegadores', async ({
     await guest.getByRole('button',{name:'Pagar 10 PO',exact:true}).click();
     await expect(page.locator('.poker-board .poker-card')).toHaveCount(3);
     await guest.getByRole('button',{name:'Passar',exact:true}).click();
+    await expect(page.locator('.poker-action-cue[data-action=check]')).toContainText('Passou');
+    await expect(page.locator('.poker-double-tap i')).toHaveCount(2);
     await page.getByRole('button',{name:'Apostar',exact:true}).click();
     await page.getByRole('button',{name:'Adicionar 5 PO',exact:true}).click();
     await page.getByRole('button',{name:'Apostar 15 PO',exact:true}).click();
     await guest.getByRole('button',{name:'Fold',exact:true}).click();
+    await expect(page.locator('.poker-action-cue[data-action=fold]')).toContainText('Fold');
     await expect(page.getByRole('timer',{name:'Tempo até a próxima partida'})).toBeVisible();
     await expect(page.locator('.poker-dock-status')).toContainText('Pote para Aurora');
   } finally { await context.close(); }

@@ -27,9 +27,9 @@ test('o anfitrião atribui cartelas individuais e controla NPCs no salão', asyn
   await expect(cards.getByRole('heading', { name: 'Cartelas de Monge' })).toBeAttached();
   if (testInfo.project.name === 'desktop') {
     await page.getByRole('button', { name: 'Lado a lado', exact: true }).click();
-    await expect(cards.locator('.bingo-ticket:visible')).toHaveCount(2);
+    await expect(cards.locator('.bingo-ticket:visible')).toHaveCount(3);
     await cards.getByRole('button', { name: 'Cartela 3', exact: true }).click();
-    await expect(cards.locator('.bingo-ticket:visible')).toHaveCount(1);
+    await expect(cards.locator('.bingo-ticket:visible')).toHaveCount(3);
     await page.getByRole('button', { name: 'Lado a lado', exact: true }).click();
   }
   await page.getByRole('button', { name: 'Ver jogador Barda', exact: true }).click();

@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react';
 import type { PublicBingo, Room } from '@confrade/shared';
 import { PlayerAvatar } from '../profile/PlayerAvatar.js';
-import { TablePlayer } from '../game/TablePlayer.js';
+import { TableIdentity } from '../game/TableSocial.js';
 
 const places = [
   { x: 23, y: 77, scale: 1.12 }, { x: 77, y: 77, scale: 1.12 },
@@ -37,7 +37,7 @@ export function BingoAudience({ room, round, viewer, onInspect }: {
             aria-label={(round.publicTickets ? 'Ver cartelas de ' : 'Ver jogador ') + player.nickname}>
             <span className="bingo-seat-scenery" aria-hidden="true" />
             <span className="bingo-seat-avatar">
-              <TablePlayer index={index} facing={place.x < 50 ? 'right' : 'left'} />
+              <TableIdentity id={player.id} nickname={player.nickname} interactive={false} index={index} facing={place.x < 50 ? 'right' : 'left'} />
               {won || claiming ? <i className="bingo-seat-star" aria-label={claiming ? 'Pediu Bingo' : 'Tem prêmio'}>✦</i> : null}
             </span>
             <span className="bingo-seat-tag"><strong>{player.nickname}</strong>{state && <small>{state}</small>}</span>

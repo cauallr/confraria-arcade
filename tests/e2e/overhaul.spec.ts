@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test';
+import {useFixedTable} from './table-fixtures.js';
 import {createRuna,addRuneNpc} from './runa-helpers.js';
 
 for(const game of ['21','Última Runa'])for(const players of [2,4,10])test(`${game}: composição com ${players} participantes em desktop e paisagem estreita`,async({page},info)=>{
@@ -26,11 +27,13 @@ test('mesa de taverna mantém ações válidas disponíveis durante a troca de N
   await createRuna(page);await addRuneNpc(page,'Ferreiro');await addRuneNpc(page,'Guarda');await page.getByRole('button',{name:'Iniciar partida',exact:true}).click();
   await expect(page.locator('.tavern-runa')).toBeVisible();await expect(page.getByTestId('master-hand')).toHaveCount(3);await expect(page.getByRole('button',{name:'Comprar carta',exact:true})).toBeEnabled();
   const invalid=page.locator('.rune-hand-card.invalid-card:enabled').first();await invalid.click();await expect(page.locator('.card-feedback')).toContainText('Combine');await expect(page.locator('.rune-hand-card')).toHaveCount(7);
-  await page.getByRole('button',{name:'Jogar Coringa',exact:true}).click();await page.getByRole('button',{name:'Brasa',exact:true}).click();await expect(page.getByTestId('controlled-hand-banner')).toContainText('Você joga como Ferreiro');await expect(page.getByRole('button',{name:'Comprar carta',exact:true})).toBeEnabled();await expect(page.getByTestId('hand-recap')).toContainText('Mestre');
+  await page.getByRole('button',{name:'Jogar Coringa',exact:true}).click();await page.getByRole('button',{name:'Vermelho',exact:true}).click();await expect(page.getByTestId('controlled-hand-banner')).toContainText('Você joga como Ferreiro');await expect(page.getByRole('button',{name:'Comprar carta',exact:true})).toBeEnabled();await expect(page.getByTestId('hand-recap')).toHaveCount(0);
   await page.screenshot({path:info.outputPath('tavern-runa.png')});expect(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth)).toBe(false);
 });
 
-test('21 apresenta compra e resultado anterior sem congelar a próxima mão',async({page},info)=>{
+test.beforeEach(async({page})=>{await useFixedTable(page);});
+
+test('21 apresenta compra sem congelar a próxima mão',async({page},info)=>{
   await page.goto('/');await page.getByRole('button',{name:'Jogar 21',exact:true}).click();await page.getByRole('textbox',{name:'Seu apelido'}).fill('Mestre');await page.getByRole('button',{name:'Criar sala',exact:true}).click();await addRuneNpc(page,'Ferreiro');await page.getByRole('tab',{name:'Jogo e regras'}).click();await page.getByRole('combobox',{name:'Preset do 21'}).selectOption('competitive');await page.getByRole('button',{name:'Aplicar regras',exact:true}).click();await page.getByRole('tab',{name:'Jogadores',exact:false}).click();await page.getByRole('button',{name:'Iniciar partida',exact:true}).click();
-  await expect(page.getByTestId('own-hand')).toContainText('Seu total: 20');await page.getByRole('button',{name:'Pedir carta',exact:true}).click();await expect(page.getByTestId('blackjack-hand-banner')).toContainText('Você joga como Ferreiro');await expect(page.getByRole('button',{name:'Parar',exact:true})).toBeEnabled();await expect(page.getByTestId('hand-recap')).toContainText('27 · Estourou');await page.screenshot({path:info.outputPath('tavern-21.png')});
+  await expect(page.getByTestId('own-hand')).toContainText('Seu total: 20');await page.getByRole('button',{name:'Pedir carta',exact:true}).click();await expect(page.getByTestId('blackjack-hand-banner')).toContainText('Você joga como Ferreiro');await expect(page.getByRole('button',{name:'Parar',exact:true})).toBeEnabled();await expect(page.getByTestId('hand-recap')).toHaveCount(0);await page.screenshot({path:info.outputPath('tavern-21.png')});
 });

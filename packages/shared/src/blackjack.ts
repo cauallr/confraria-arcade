@@ -10,7 +10,7 @@ export const publicRoundSchema = z.object({
   currentPlayerId: z.uuid().nullable(),
   turn:z.number().int().positive().optional(),
   handsRevealed:z.boolean().optional(),
-  players: z.array(z.object({ id: z.uuid(), nickname: z.string(), cardCount: z.number().int().nonnegative(), status: handStatusSchema, result: handResultSchema.nullable(),hands:z.array(z.object({cards:z.array(cardSchema),hiddenCount:z.number().int().nonnegative().optional(),total:z.number().int().nullable(),blackjack:z.boolean().nullable(),status:handStatusSchema,result:handResultSchema.nullable()}).strict()).max(2).optional() }).strict()).min(1).max(10),
+  players: z.array(z.object({ id: z.uuid(), nickname: z.string(), cardCount: z.number().int().nonnegative(), status: handStatusSchema, result: handResultSchema.nullable(),hands:z.array(z.object({cards:z.array(cardSchema),hiddenCount:z.number().int().nonnegative().optional(),hiddenFirst:z.boolean().optional(),total:z.number().int().nullable(),blackjack:z.boolean().nullable(),status:handStatusSchema,result:handResultSchema.nullable()}).strict()).max(2).optional() }).strict()).min(1).max(10),
   dealer: z.object({ cards: z.array(cardSchema), hiddenCount: z.number().int().nonnegative(), total: z.number().int().nullable(), blackjack: z.boolean().nullable() }).strict(),
   stage:z.enum(['players','dealer']).optional(), currentHandIndex:z.number().int().min(0).max(1).optional(),
   dealerActions:z.array(z.enum(['reveal','hit','stand'])).optional(), cancelled:z.string().nullable().optional(),

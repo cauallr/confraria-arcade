@@ -1,9 +1,8 @@
 import { useCallback, useRef, useState } from 'react';
-import { gameViewSchema, roomClosedSchema, roomErrorMessages, roomResponseSchema, roomSchema, sessionReadySchema } from '@confrade/shared';
-import type { GameView, Room, RoomInput } from '@confrade/shared';
+import { BASIC_CONFIG,BASIC_DISCARD_CONFIG,DEFAULT_TABLE_SETTINGS,TABLE_21_DEFAULTS,tableMessageSchema,gameViewSchema, roomClosedSchema, roomErrorMessages, roomResponseSchema, roomSchema, sessionReadySchema } from '@confrade/shared';
+import type { GameView, Room, RoomInput, TableMessage, TableMessageInput } from '@confrade/shared';
 import type { ArcadeSocket } from './connection.js';
 import { createRequestId } from './connection.js';
-import {readLocalProfile} from './profile/localProfile.js';
 import {readRulePreferences,saveRulePreferences} from './rulePreferences.js';
 import { saveNickname, saveSessionToken } from './sessionStorage.js';
 
@@ -19,6 +18,7 @@ export function useRooms() {
   const [room, setRoom] = useState<Room | null>(null);
   const [gameView, setGameView] = useState<GameView | null>(null);
   const [participantId, setParticipantId] = useState<string | null>(null);
+  const [tableMessages,setTableMessages]=useState<TableMessage[]>([]);
   const [busy, setBusy] = useState(false);
   const [pendingBingoMarks, setPendingBingoMarks] = useState<ReadonlySet<string>>(() => new Set());
   const [error, setError] = useState<string | null>(null);
@@ -73,6 +73,8 @@ export function useRooms() {
         return parsed.data;
       });
     }
+    function tableMessage(payload:unknown){const parsed=tableMessageSchema.safeParse(payload);if(parsed.success)setTableMessages(before=>[...before.slice(-15),parsed.data]);}
+    socket.on('table:message',tableMessage);
     socket.on('session:ready', ready);
     socket.on('room:state', state);
     socket.on('room:closed', closed);socket.on('room:removed',removed);
@@ -84,7 +86,7 @@ export function useRooms() {
       socket.off('session:ready', ready); socket.off('room:state', state);
       socket.off('room:closed', closed);socket.off('room:removed',removed); socket.off('session:replaced', sessionReplaced);
       socket.off('disconnect', disconnected); socketRef.current = null;
-      socket.off('game:state', gameState);
+      socket.off('game:state', gameState);socket.off('table:message',tableMessage);
     };
   }, [acceptRoom]);
 
@@ -102,23 +104,29 @@ export function useRooms() {
     setError(null); setNotice(null);
     const current = generation.current;
     const requestId = createRequestId();
-    const preferences=input.action==='create'?readRulePreferences():undefined;
-    const portrait=input.action==='create'||input.action==='join'?readLocalProfile()?.portrait:null;
+    const stored=input.action==='create'?readRulePreferences():undefined;
+    const preferences=input.action==='create'?{
+      settings:stored?.settings.manualTwentyOne!==undefined?stored.settings:{...(stored?.settings??{...BASIC_CONFIG,cardVisibility:'open' as const}),...TABLE_21_DEFAULTS,...(stored?.settings.turnSeconds?{turnSeconds:stored.settings.turnSeconds}:{})},
+      discardSettings:stored?.discardSettings??BASIC_DISCARD_CONFIG,maxPlayers:stored?.maxPlayers??10,
+      tableSettings:stored?.tableSettings??DEFAULT_TABLE_SETTINGS,
+      ...(stored?.pokerSettings?{pokerSettings:stored.pokerSettings}:{}),
+    }:undefined;
     try {
-      const result = roomResponseSchema.parse(await socket.timeout(5000).emitWithAck('room:command', { ...input,...(preferences?{preferences}:{}),...(portrait?{avatarData:portrait}:{}), requestId }));
+      const result = roomResponseSchema.parse(await socket.timeout(5000).emitWithAck('room:command', { ...input,...(preferences?{preferences}:{}),requestId }));
       if (current !== generation.current) return;
       if (result.requestId !== requestId) throw new Error('Response mismatch');
       if (!result.ok) { setError(roomErrorMessages[result.code]); return; }
       acceptRoom(result.room);
       if(input.action==='game-action'&&(input.move==='double'||input.move==='split')) window.dispatchEvent(new CustomEvent('confrade:effect',{detail:input.move}));
-      if(result.room?.hostId===participantId&&['configure-game','configure-discard','configure-table','configure-poker'].includes(input.action)) {
-        if(!saveRulePreferences({...readRulePreferences(),settings:result.room.settings,discardSettings:result.room.discardSettings,maxPlayers:result.room.maxPlayers,...(result.room.pokerSettings ? {pokerSettings:result.room.pokerSettings} : {})})) setStorageWarning(true);
+      if(result.room?.hostId===participantId&&['configure-game','configure-discard','configure-table','configure-poker','configure-shared-table'].includes(input.action)) {
+        if(!saveRulePreferences({...readRulePreferences(),settings:result.room.settings,discardSettings:result.room.discardSettings,maxPlayers:result.room.maxPlayers,...(result.room.tableSettings?{tableSettings:result.room.tableSettings}:{}),...(result.room.pokerSettings ? {pokerSettings:result.room.pokerSettings} : {})})) setStorageWarning(true);
       }
       if ('nickname' in input) saveNickname(input.nickname.trim());
       if (!result.room) {
         history.replaceState(null, '', '/');
         setNotice(input.action === 'close' ? 'Sala encerrada para todos.' : 'Você saiu da sala.');
       }
+      return true;
     } catch {
       if (current === generation.current) setError('Não foi possível confirmar a ação. Confira a conexão antes de tentar novamente.');
     } finally {
@@ -133,6 +141,10 @@ export function useRooms() {
       }
     }
   }, [acceptRoom,participantId]);
+  const sendTableMessage=useCallback(async (message:TableMessageInput)=>{
+    const socket=socketRef.current;if(!socket?.connected)return false;
+    try{return await socket.timeout(2500).emitWithAck('table:message',message)===true;}catch{return false;}
+  },[]);
   const privateAuthorized=room&&gameView?.roomId===room.id&&gameView.roomRevision===room.revision;
   const hand = privateAuthorized && room?.round && gameView?.roomId === room.id && gameView.round?.id === room.round.id && gameView.round.revision === room.round.revision ? gameView.hand : null;
   const controlledHands=privateAuthorized&&room?.round&&gameView?.roomId===room.id&&gameView.round?.id===room.round.id&&gameView.round.revision===room.round.revision?gameView.controlledHands??[]:[];
@@ -149,5 +161,6 @@ export function useRooms() {
       .map(hand => privateAuthorized ? hand : { ...hand, actions: null })
     : [];
   const administration=privateAuthorized&&room?.hostId===participantId?gameView?.administration:null;
-  return { room, hand, controlledHands, discardHands, bingoTickets,pokerHands,pendingBingoMarks,administration,participantId, busy, error, notice, replaced, storageWarning, bindSocket, command };
+  const intents=privateAuthorized?gameView?.intents:undefined;
+  return { room, tableMessages,sendTableMessage,intents,hand, controlledHands, discardHands, bingoTickets,pokerHands,pendingBingoMarks,administration,participantId, busy, error, notice, replaced, storageWarning, bindSocket, command };
 }

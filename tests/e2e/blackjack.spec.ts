@@ -1,7 +1,8 @@
 import { test, expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
+import {useFixedTable} from './table-fixtures.js';
 
-async function create(page: Page) {
+async function create(page: Page) {await useFixedTable(page);
   await page.goto('/'); await expect(page.getByTestId('connection-status')).toHaveText('Conectado');
   await page.getByRole('button', { name: 'Jogar 21', exact: true }).click(); await page.getByRole('textbox', { name: 'Seu apelido' }).fill('Mestre'); await page.getByRole('button', { name: 'Criar sala', exact: true }).click();
   return (await page.getByTestId('room-code').innerText()).trim();
@@ -34,9 +35,11 @@ test('dois clientes jogam, mesa ocupa a tela toda e detalhes são retráteis', a
     await host.getByRole('button', { name: 'Pedir carta', exact: true }).click();
     await expect(guest.getByTestId('turn-status')).toHaveText('Sua vez');
     await guest.getByRole('button', { name: 'Parar', exact: true }).click();
+    await expect(host.getByTestId('own-hand')).toContainText('Seu total: 21');
+    await host.getByRole('button', { name: 'Parar', exact: true }).click();
     await expect(host.getByTestId('turn-status')).toHaveText('Vitória'); await expect(guest.getByTestId('turn-status')).toHaveText('Derrota');
     await expect(spectator.getByTestId('turn-status')).toHaveText('Rodada concluída');
-    await host.getByRole('button', { name: 'Nova rodada', exact: true }).click();
+    await host.getByRole('button', { name: 'Próxima rodada', exact: true }).click();
     await expect(host.getByRole('dialog', { name: 'Nova rodada', exact: true })).toHaveCount(0);
     await expect(host.getByText(`Contra a banca · Rodada 2 · Sala ${code}`, { exact: true })).toBeVisible();
     expect(await host.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);

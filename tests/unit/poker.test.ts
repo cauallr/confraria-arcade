@@ -138,7 +138,7 @@ describe('Poker da Confraria', () => {
     const game=room().poker!;
     const fold = {action:'poker-action',handId:game.handId,expectedRevision:game.revision,playerId:host.id,move:{type:'fold'}} as const;
     expect(send(host,fold)).toMatchObject({ok:false,code:'TABLE_PAUSED'});
-    expect(send(host,{action:'poker-adjust',playerId:host.id,delta:40}).ok).toBe(true);
+    expect(send(host,{action:'adjust-table-po',playerId:host.id,delta:40}).ok).toBe(true);
     expect(room().poker?.players[0]?.stack).toBe(190);
     expect(send(host,{action:'poker-adjust',playerId:host.id,delta:-5}).ok).toBe(true);
     expect(room().pokerAdjustments).toEqual({[host.id]:35});
@@ -164,6 +164,35 @@ describe('Poker da Confraria', () => {
     expect(room().poker?.players.map(seat=>[seat.id,seat.stack])).toEqual([[host.id,215],[guest.id,190]]);
     expect(room().pokerQueue).toEqual([]);
     expect(service.gameView(guest)?.poker?.hands.map(hand=>hand.playerId)).toEqual([guest.id]);
+  });
+
+  it('reagenda o Poker quando a recarga cobre a próxima entrada',()=>{
+    let now=1000;
+    const sessions=new MemorySessionStore();
+    const service=new RoomService(new MemoryRoomRepository(),sessions,{now:()=>now,codeGenerator:()=> 'ABCDEFGH'});
+    const host=sessions.connect(undefined,'host').session;
+    const send=(input:RoomInput)=>service.execute(host,host.socketId,{...input,requestId:randomUUID()}).response;
+    const room=()=>service.snapshot('ABCDEFGH')!;
+    function advance() {
+      const deadline=service.deadline(room().code)!;
+      now=deadline.at;
+      expect(service.expire(room().code,deadline.key)).toBe(true);
+    }
+    expect(send({action:'create',nickname:'Dália',gameId:'poker'}).ok).toBe(true);
+    expect(send({action:'configure-poker',settings:{...BASIC_POKER_SETTINGS,mode:'house'},expectedRoomRevision:room().revision}).ok).toBe(true);
+    expect(send({action:'fund-table',playerId:host.id,amount:30}).ok).toBe(true);
+    expect(send({action:'start-round',playerIds:[host.id],expectedRoomRevision:room().revision}).ok).toBe(true);
+    advance();
+    const hand=room().poker!;
+    expect(send({action:'poker-action',handId:hand.handId,expectedRevision:hand.revision,playerId:host.id,move:{type:'fold'}}).ok).toBe(true);
+    expect(room().flow).toMatchObject({waiting:true,nextAt:null});
+    expect(room().poker?.players[0]?.stack).toBe(20);
+    expect(send({action:'adjust-table-po',playerId:host.id,delta:10}).ok).toBe(true);
+    expect(room().flow).toMatchObject({waiting:false,nextAt:now+7000});
+    expect(room().po?.[host.id]).toBe(30);
+    advance();
+    expect(room().poker).toMatchObject({phase:'opening',number:2});
+    expect(room().poker?.players[0]?.stack).toBe(20);
   });
 
   it('o serviço aceita o saldo padrão, rejeita saldo explícito sem fichas e protege cartas privadas', () => {

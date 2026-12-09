@@ -64,9 +64,9 @@ test('salão 2.5D mostra jogadores, cartelas configuráveis e espectadores', asy
     await page.getByRole('button', { name: 'Silenciar efeitos sonoros' }).click();
     await expect(page.getByRole('button', { name: 'Ativar efeitos sonoros' })).toBeVisible();
 
-    await page.getByRole('button', { name: 'Opções da sala', exact: true }).click();
-    await page.getByRole('button', { name: 'Encerrar rodada', exact: true }).click();
-    await page.getByRole('button', { name: 'Confirmar encerramento' }).click();
+    await page.getByRole('button', { name: 'Detalhes', exact: true }).click();
+    await page.getByRole('button', { name: 'Encerrar partida', exact: true }).click();
+    await page.getByRole('button', { name: 'Confirmar encerramento da partida' }).click();
     await expect(guest.getByRole('heading', { name: 'Fim da rodada' })).toBeVisible();
     await page.getByRole('button', { name: 'Voltar ao lobby', exact: true }).click();
     await expect(page.getByTestId('selected-game')).toHaveText('Jogo selecionado: Bingo');

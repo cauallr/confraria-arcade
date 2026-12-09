@@ -18,3 +18,4 @@ import './mvp.css';
 
 import './profile/profile.css';
 import './game/tavern-scene.css';
+import './game/table-ux.css';

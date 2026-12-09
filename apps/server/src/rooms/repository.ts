@@ -1,4 +1,4 @@
-import type { GameId, Member, MatchConfig,DiscardConfig } from '@confrade/shared';
+import type { GameId, Member, MatchConfig,DiscardConfig, TableSettings } from '@confrade/shared';
 import type { BlackjackState, MatchState } from '@confrade/game-21';
 import type {DiscardState} from '@confrade/game-uno';
 
@@ -6,7 +6,7 @@ import type { BingoCardCount, BingoSettings, PokerSettings } from '@confrade/sha
 import type { BingoRound } from './bingo.ts';
 import type { PokerState } from './poker.ts';
 
-export interface StoredRoom { id: string; code: string; hostId: string; cohostId:string|null; blocked:Map<string,{id:string;nickname:string}>; revision: number; members: Map<string, Member>; selectedGameId: GameId | null; round: BlackjackState | null; maxPlayers: number; settings:MatchConfig; npcs:Map<string,{id:string;nickname:string;controllerId:string}>; characterGold:Record<string,number>; match:MatchState|null; turnKey:string|null; turnDeadline:number|null;discardSettings:DiscardConfig;discard:DiscardState|null; bingoSettings?: BingoSettings; bingoCardCounts?: Record<string, BingoCardCount>; bingoAutoNpcs?: Set<string>; bingo?: BingoRound | null; poker?: PokerState | null; pokerSettings?: PokerSettings; pokerFunds?: Record<string, number>; pokerQueue?: string[]; pokerAdjustments?: Record<string, number>; roster?: string[]; nextAt?: number | null; pausedAt?: number | null; flowSample?: { revision: number; serverTime: number } }
+export interface StoredRoom { id: string; code: string; hostId: string; cohostId:string|null; blocked:Map<string,{id:string;nickname:string}>; revision: number; members: Map<string, Member>; selectedGameId: GameId | null; round: BlackjackState | null; maxPlayers: number; settings:MatchConfig; npcs:Map<string,{id:string;nickname:string;controllerId:string}>; characterGold:Record<string,number>; match:MatchState|null; turnKey:string|null; turnDeadline:number|null;discardSettings:DiscardConfig;discard:DiscardState|null; bingoSettings?: BingoSettings; bingoCardCounts?: Record<string, BingoCardCount>; bingoAutoNpcs?: Set<string>; bingo?: BingoRound | null; poker?: PokerState | null; pokerSettings?: PokerSettings; pokerFunds?: Record<string, number>; seatQueue?: string[]; pokerAdjustments?: Record<string, number>; roster?: string[]; nextAt?: number | null; pausedAt?: number | null; flowSample?: { revision: number; serverTime: number }; tableSettings?: TableSettings; tablePot?: {key:string; amount:number; stake:number; ids:string[]; settled:boolean; winners:string[]}; decisionAt?:number|null; openingMoveAt?:number|null; decisions?:Map<string,'hit'|'stand'>; shownHands?:Set<string> }
 export interface RoomRepository {
   size():number;
   get(code: string): StoredRoom | undefined;

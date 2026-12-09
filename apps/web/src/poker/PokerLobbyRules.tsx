@@ -1,28 +1,12 @@
 import { useState } from 'react';
-import { BASIC_POKER_SETTINGS, DEFAULT_POKER_PO, pokerChipsSchema, pokerSettingsSchema } from '@confrade/shared';
+import { BASIC_POKER_SETTINGS, pokerSettingsSchema } from '@confrade/shared';
 import type { PokerSettings, Room } from '@confrade/shared';
 import type { RoomsModel } from '../rooms/types.js';
 import './poker-lobby.css';
 
-function PokerFunds({ id, nickname, amount, rooms, disabled }: {
-  id: string; nickname: string; amount: number | undefined; rooms: RoomsModel; disabled: boolean;
-}) {
-  const [value, setValue] = useState(String(amount ?? DEFAULT_POKER_PO));
-  function save() {
-    const parsed = pokerChipsSchema.safeParse(value === '' ? NaN : Number(value));
-    if (parsed.success && parsed.data !== (amount ?? DEFAULT_POKER_PO)) void rooms.command({ action: 'fund-poker', playerId: id, amount: parsed.data });
-  }
-  return <label className="poker-fund-input"><strong>{nickname}</strong><span>
-    <input type="number" min="0" max="1000000000" inputMode="numeric" aria-label={'PO de ' + nickname}
-      value={value} placeholder="Definir" disabled={disabled} onChange={event => setValue(event.target.value)} onBlur={save}
-      onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); event.currentTarget.blur(); } }} /><small>PO</small>
-  </span></label>;
-}
-
 export default function PokerLobbyRules({ room, rooms, host, disabled }: { room: Room; rooms: RoomsModel; host: boolean; disabled: boolean }) {
   const applied = room.pokerSettings ?? BASIC_POKER_SETTINGS;
   const [settings, setSettings] = useState<PokerSettings>(applied);
-  const seats = [...room.members.filter(member => member.participation === 'approved'), ...room.npcs];
   const house = settings.mode === 'house';
   const changed = JSON.stringify(settings) !== JSON.stringify(applied);
   const valid = pokerSettingsSchema.safeParse(settings).success;
@@ -61,10 +45,5 @@ export default function PokerLobbyRules({ room, rooms, host, disabled }: { room:
         {!valid && <p role="alert">Confira os valores, o tempo e a ordem dos blinds.</p>}
       </fieldset>
     </form>
-    <h3>PO iniciais por assento</h3>
-    <p className="settings-help">Todos começam com 200 PO virtuais. Ajuste os valores individuais se a mesa de RPG pedir.</p>
-    <div className="poker-funds">{seats.map(seat => <PokerFunds
-      key={seat.id + ':' + (room.pokerFunds?.[seat.id] ?? '')} nickname={seat.nickname} id={seat.id}
-      rooms={rooms} amount={room.pokerFunds?.[seat.id]} disabled={disabled || !host} />)}</div>
-  </section>;
+    </section>;
 }

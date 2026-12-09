@@ -1,0 +1,146 @@
+/* Shared table controls use the same drawer and placement in every game. */
+.game-sidebar.table-details,
+.tavern-game.master-hands-open.details-open .game-sidebar.table-details {
+  position: fixed;
+  inset: 60px 0 0 auto;
+  width: min(370px, 92vw);
+  max-width: none;
+  max-height: none;
+  height: auto;
+  box-sizing: border-box;
+  z-index: 85;
+  overflow: auto;
+  isolation: isolate;
+  margin: 0;
+  padding: 0 16px 20px;
+  border-left: 1px solid #a68a61;
+  background: #192120;
+  color: #f3e6cd;
+  scrollbar-gutter: stable;
+}
+.game-sidebar.table-details .details-heading {
+  margin: 0 -16px 10px;
+  padding: 10px 16px;
+  background: #1f2a27;
+  border-color: #b097674e;
+}
+.game-sidebar.table-details .details-heading h2 {
+  color: #f6dfad;
+  font: 600 1.26rem Georgia, serif;
+  margin: 0;
+}
+.game-sidebar.table-details button {white-space:normal;overflow-wrap:anywhere}
+.game-sidebar.table-details .details-card {background:#10191880;border-color:#d2b27b39;}
+.game-sidebar.table-details .details-card > summary {color:#f6e5c4;}
+.game-sidebar.table-details .details-card .members-list p {color:#bdc8bf;}
+.game-sidebar.table-details .management-actions {margin-top:8px;}
+.details-room-code {display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.details-room-code button {font-size:.75rem;min-height:34px;padding:5px 9px;}
+.details-room-code strong {font-variant-numeric:tabular-nums;color:#f8d78f;}
+.queued-seat {display:block;color:#b9f1cf;}
+.table-menu-trigger {white-space:nowrap;}
+body:has(.game-sidebar.table-details) .table-chat {visibility:hidden;}
+.table-menu-trigger .request-count {margin-left:4px;}
+.details-open .game-body {grid-template-columns:minmax(0,1fr);}
+
+.tavern-game.blackjack-screen {z-index:auto;isolation:isolate;}
+
+.table-pause-overlay {
+  position:fixed;
+  z-index:78;
+  inset:0;
+  display:grid;
+  place-items:center;
+  text-align:center;
+  pointer-events:none;
+  background:rgb(5 5 8 / 70%);
+  animation:table-pause-fade .24s ease-out both;
+}
+.table-pause-overlay > div {display:grid;justify-items:center;gap:14px;}
+.table-pause-overlay p {margin:0;color:#fff1d1;font:600 clamp(1.65rem,6vw,3.25rem)/1.1 Georgia,serif;text-shadow:0 3px 22px #000;}
+.table-pause-overlay button {margin:0;pointer-events:auto;background:#263533;border-color:#d5b374;color:#fff1cd;}
+@keyframes table-pause-fade {from{opacity:0}to{opacity:1}}
+.table-seat-waiting {position:fixed;z-index:23;left:50%;top:71px;translate:-50%;padding:6px 12px;border:1px solid #9fd1b659;border-radius:9px;background:#142a21ed;color:#c8f2ac;font-size:.82rem;max-width:84vw;text-align:center;}
+
+.score-dock {position:fixed;z-index:27;left:0;top:clamp(76px,23vh,180px);display:grid;justify-items:start;font-family:system-ui,sans-serif;}
+.score-dock-tab {min-height:34px;border-radius:0 8px 8px 0;color:#fff2ce;padding:5px 9px;gap:8px;background:#202925ee;border-color:#b79e69}
+.score-dock-tab span {font-size:1.05rem;}
+.score-dock-panel {width:min(246px,66vw);max-height:48dvh;overflow:auto;background:rgb(9 14 13 / 50%);backdrop-filter:blur(5px);border:1px solid #c6a96760;border-left:0;border-radius:0 9px 9px 0;box-shadow:4px 6px 18px #05080935;color:#fff3d9;}
+.score-dock-panel .match-scoreboard {margin:0;padding:9px;border:0;background:none;box-shadow:none}
+.score-dock-panel .match-scoreboard :is(ul,ol) {list-style:none;display:grid;padding:0;margin:6px 0 0;gap:4px}
+.score-dock-panel .match-scoreboard li {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 5px;margin:0;padding:6px 4px;border:0;border-top:1px solid #a99a694c;background:none;font-size:.76rem;overflow-wrap:anywhere}
+.score-dock-panel .match-scoreboard li small {grid-column:1/-1;}
+.score-dock-panel .match-scoreboard h3 {font-size:.82rem;margin:0 0 4px;}
+.score-dock-panel .match-scoreboard p {font-size:.69rem;margin:0}
+.score-dock-panel .match-scoreboard li[aria-current] strong {color:#fff1a0;}
+
+.tavern-game .hand-row {display:flex;justify-content:center;align-items:center;gap:clamp(6px,1.1vw,18px);min-width:0;padding-inline:5px;}
+.tavern-game .hand-row .hand-side-seat {
+  position:relative;inset:auto;flex:0 0 auto;max-width:clamp(54px,14vw,168px);
+  gap:6px;padding:4px 5px;text-align:left;transform-origin:center;
+}
+.tavern-game .hand-side-seat>div {display:grid;min-width:0;gap:2px;}
+.tavern-game .hand-side-seat>div>strong {display:grid;gap:2px;min-width:0;font-size:.74rem;overflow-wrap:anywhere;}
+.tavern-game .hand-side-seat>div>span:not(.turn-clock) {display:none;}
+.tavern-game .hand-side-seat small {margin:0;color:#f6dfab;}
+.tavern-game .hand-row .rune-cards {min-width:0;max-width:100%;}
+.tavern-game .game-brand .match-status {padding:0;margin:0;color:#e8cc97;white-space:nowrap;}
+.runa-screen .rune-live-action {color:#e9d7ae;font-size:.68rem;text-align:center;}
+.runa-screen .rune-direction-orbit {inset:-31px;border-width:3px;}
+.runa-screen .rune-direction-orbit i {font-size:1.68rem;text-shadow:0 1px #19111c,0 0 3px currentColor;}
+.table-identity[data-table-active=true] {scale:1.26;transition:scale .22s ease;}
+.tavern-game .table-seat.active-turn {transform:translate(-50%,-50%) scale(1.16);}
+.tavern-game .viewer-seat.active-turn {scale:1.17;}
+
+.lobby-settings-nav {display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;}
+.lobby-settings-nav button {min-height:34px;padding:5px 10px;}
+.lobby-config-section {display:grid;gap:9px;padding:clamp(12px,2vw,20px);margin:0 0 12px;border:1px solid #c5aa7345;border-radius:12px;background:#171b1ebd;scroll-margin-top:16px;}
+.lobby-config-section > h3 {margin:0;color:#f4ddb6;}
+.lobby-config-section .lobby-game-options {margin:0;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;}
+.lobby-config-section .lobby-game-option {gap:10px;padding:10px;}
+.lobby-config-section .lobby-game-option .game-emblem {width:34px;height:42px;flex-shrink:0;}
+.lobby-config-section .lobby-game-option .game-emblem>span {font-size:1.35rem;}
+.lobby-config-section .lobby-game-option>span {gap:4px;}
+.lobby-config-section .lobby-game-option strong {font-size:.96rem;}
+.lobby-config-section .lobby-game-option small {font-size:.72rem;}
+.simple-lobby[data-panel=settings] .lobby-launchbar {
+  position:sticky;bottom:0;z-index:3;padding:8px 12px;background:#172139f7;border-radius:10px;
+  border:1px solid #97b6d044;box-shadow:0 0 22px #080d1dcc;
+}
+.simple-lobby[data-panel=settings] .lobby-launchbar .lobby-start-button {min-width:155px;padding:9px 14px;}
+@media(max-width:720px){.lobby-config-section .lobby-game-options{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:450px){.simple-lobby[data-panel=settings] .lobby-launchbar{gap:6px}.simple-lobby[data-panel=settings] .lobby-launchbar span{display:none;}}
+
+.lobby-seats-config > label {width:min(240px,100%);}
+.lobby-config-section .shared-table-settings {border:0;padding:0;}
+.lobby-config-section :is(.game-settings,.poker-lobby-rules,.bingo-lobby-rules) {margin:0;}
+.lobby-config-section :is(form,.bingo-lobby-rules,.poker-lobby-rules) > :is(button,footer) {justify-self:end;}
+
+@media(max-width:1050px),(max-height:650px) {
+  .game-sidebar.table-details,.tavern-game.master-hands-open.details-open .game-sidebar.table-details {top:46px;}
+  .tavern-game .game-brand {display:grid;gap:2px;min-width:0;flex-shrink:1}
+  .tavern-game .game-brand .match-status {max-width:28vw;overflow:hidden;text-overflow:ellipsis;}
+  .runa-screen .rune-direction-orbit {inset:-24px;}
+  .runa-screen .rune-direction-orbit i {font-size:1.38rem;}
+}
+@media(max-height:515px) {
+  .tavern-game .hand-side-seat .seat-monogram {width:25px;height:25px}
+  .tavern-game .hand-side-seat {gap:4px}
+  .tavern-game .hand-side-seat>div>strong {font-size:.63rem}
+  .runa-screen .rune-live-action {font-size:.58rem;}
+}
+@media(prefers-reduced-motion:reduce) {
+  .tavern-game.blackjack-screen {z-index:auto;isolation:isolate;}
+
+.table-pause-overlay {animation:none;}
+  .table-identity[data-table-active=true] {transition:none;}
+}
+
+.table-funds form {display:grid;gap:8px;margin-top:10px;}
+.table-funds label {display:grid;gap:5px;}
+.table-funds :is(select,input) {width:100%;min-width:0;}
+.table-funds .table-funds-balance {display:flex;justify-content:space-between;gap:8px;margin:0;overflow-wrap:anywhere;}
+.table-funds-balance strong {color:#f8d78f;white-space:nowrap;}
+.table-funds small {color:#bdc8bf;}
+.table-funds .table-funds-actions {grid-template-columns:repeat(2,minmax(0,1fr));margin-top:0;}
+.table-funds form p[role=status] {margin:0;color:#b9f1cf;}

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type {TableMessage,TableMessageInput} from './table.js';
 import type { Room, RoomCommand, RoomResponse, SessionReady } from './rooms.js';
 export * from './rooms.js';
 export * from './avatar.js';
@@ -8,6 +9,7 @@ export * from './match.js';
 export * from './discard.js';
 export * from './bingo.js';
 export * from './poker.js';
+export * from './table.js';
 import { gameViewSchema as baseGameViewSchema } from './blackjack.js';
 import { bingoTicketsSchema } from './bingo.js';
 import { pokerViewSchema } from './poker.js';
@@ -15,6 +17,7 @@ import { pokerViewSchema } from './poker.js';
 export const gameViewSchema = baseGameViewSchema.extend({
   bingo: z.object({ roundId: z.uuid(), tickets: bingoTicketsSchema }).strict().optional(),
   poker: pokerViewSchema.optional(),
+  intents: z.record(z.uuid(),z.enum(['hit','stand'])).optional(),
 });
 export type GameView = z.infer<typeof gameViewSchema>;
 
@@ -29,10 +32,12 @@ export type PingRequest = z.infer<typeof pingRequestSchema>;
 export type PingResponse = z.infer<typeof pingResponseSchema>;
 export type ServerInfo = z.infer<typeof serverInfoSchema>;
 export interface ClientToServerEvents {
+  'table:message': (message:TableMessageInput, acknowledge:(ok:boolean)=>void)=>void;
   'room:command': (payload: RoomCommand, acknowledge: (response: RoomResponse) => void) => void;
   'foundation:ping': (payload: PingRequest, acknowledge: (response: PingResponse) => void) => void;
 }
 export interface ServerToClientEvents {
+  'table:message': (message:TableMessage)=>void;
   'game:state': (view: GameView) => void;
   'session:ready': (info: SessionReady) => void;
   'session:replaced': () => void;

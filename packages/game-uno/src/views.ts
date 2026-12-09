@@ -10,6 +10,6 @@ export function privateDiscard(state:DiscardState,viewerId:string):PrivateDiscar
     const hand=r.players.find(h=>h.id===p.id);if(!hand) return [];
     const turn=state.phase==='active'&&r.phase==='playing'&&currentHand(state).id===p.id;
     const playableIds=turn?hand.cards.filter(c=>legalRune(state,hand,c)).map(c=>c.id):[];
-    return [{playerId:p.id,nickname:p.nickname,kind:p.kind,cards:hand.cards.map(c=>({...c})),playableIds,canDraw:turn&&!r.hasDrawn&&(r.pendingDraw>0||state.config.voluntaryDraw||playableIds.length===0),canPass:turn&&r.hasDrawn&&r.pendingDraw===0,canAnnounce:turn&&hand.cards.length===2&&!hand.announced}];
+    return [{playerId:p.id,nickname:p.nickname,kind:p.kind,cards:hand.cards.map(c=>({...c})),playableIds,canDraw:turn&&!r.hasDrawn&&(r.pendingDraw>0||state.config.voluntaryDraw||playableIds.length===0),canPass:turn&&r.hasDrawn&&r.pendingDraw===0,canAnnounce:turn&&hand.cards.length===2&&!hand.announced&&playableIds.length>0}];
   });
 }

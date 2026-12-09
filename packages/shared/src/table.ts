@@ -1,0 +1,27 @@
+import { z } from 'zod';
+
+export const tableGameSchema = z.enum(['twenty-one', 'discard', 'bingo', 'poker']);
+export const tableBetSchema = z.object({ enabled: z.boolean(), amount: z.number().int().min(0).max(10_000) }).strict();
+export const tableSettingsSchema = z.object({
+  order: z.enum(['shuffle', 'manual']),
+  bets: z.record(tableGameSchema, tableBetSchema),
+}).strict();
+export type TableSettings = z.infer<typeof tableSettingsSchema>;
+const free = { enabled: false, amount: 10 };
+export const DEFAULT_TABLE_SETTINGS: TableSettings = {
+  order: 'shuffle',
+  bets: { 'twenty-one': {...free}, discard: {...free}, bingo: {...free}, poker: { enabled: true, amount: 0 } },
+};
+export const DEFAULT_TABLE_PO = 200;
+export const fullNameSchema = z.string().trim().min(1).max(70).refine(value => !/[\p{Cc}\p{Cf}]/u.test(value));
+export const tableMessageInputSchema = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('text'), text: z.string().trim().min(1).max(120).refine(value => !/[\p{Cc}\p{Cf}]/u.test(value)) }).strict(),
+  z.object({ kind: z.literal('reaction'), reaction: z.enum(['sad','angry','heart','like','cry','laugh']) }).strict(),
+  z.object({ kind: z.literal('throw'), reaction: z.enum(['tomato','kiss','like']), targetId: z.uuid() }).strict(),
+]);
+export const tableMessageSchema = z.object({
+  id: z.uuid(), roomId: z.uuid(), playerId: z.uuid(), message: tableMessageInputSchema,
+}).strict();
+export type TableMessageInput = z.infer<typeof tableMessageInputSchema>;
+export type TableMessage = z.infer<typeof tableMessageSchema>;
+export type TableGame = z.infer<typeof tableGameSchema>;

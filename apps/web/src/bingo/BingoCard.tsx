@@ -1,5 +1,5 @@
 import { BINGO_LETTERS, bingoLetter, bingoLineTargets, bingoProgress, hasBingo } from '@confrade/shared';
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import type { BingoSettings, BingoTicket, PublicBingo } from '@confrade/shared';
 import { bingoMarkKey } from '../useRooms.js';
 
@@ -73,8 +73,7 @@ type BingoCardsProps = {
 export function BingoCards({ tickets, ticket, round, heading, controller, pending, connected, disabled, pair, autoMark, onLayout, onSelect, onMark, onClaim }: BingoCardsProps) {
   const called = new Set(round.drawn);
   const latest = round.drawn.at(-1);
-  const firstOfPair = Math.floor((ticket.number - 1) / 2) * 2;
-  const visible = pair ? tickets.slice(firstOfPair, firstOfPair + 2) : [ticket];
+  const visible = pair ? tickets : [ticket];
   const canClaim = round.phase === 'drawing' || round.phase === 'claiming';
   return <section className="bingo-card-bank" aria-labelledby="bingo-card-title">
     <div className="bingo-bank-heading">
@@ -101,7 +100,7 @@ export function BingoCards({ tickets, ticket, round, heading, controller, pendin
         </button>
       </div>}
     </div>
-    <div className="bingo-card-pair">
+    <div className="bingo-card-pair" style={{'--ticket-count':visible.length} as CSSProperties}>
       {visible.map(card => {
         const primary = card.id === ticket.id;
         const submitted = round.claimants.some(claim => claim.ticketId === card.id);

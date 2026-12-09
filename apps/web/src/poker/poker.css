@@ -172,7 +172,7 @@ main.poker-main { position: relative; width: 100%; max-width: none; padding: 0 0
   gap: 3px;
   white-space: nowrap;
   pointer-events: none;
-  animation: poker-chip-flight 2.1s linear both;
+  animation: poker-chip-flight 1.6s linear both;
 }
 .poker-chip-flight > b {
   padding: 2px 5px;
@@ -397,4 +397,63 @@ main.poker-main { position: relative; width: 100%; max-width: none; padding: 0 0
 @media(prefers-reduced-motion: reduce) {
   .poker-room *, .poker-room *::before, .poker-room *::after { animation: none !important; transition: none !important; }
   .poker-chip-flight, .poker-deal-flights, .poker-award-flight { display: none; }
+}
+
+.poker-card[data-highlighted=true] {outline:2px solid #fff2a1;outline-offset:-1px;box-shadow:0 0 12px #ffd55e8f;}
+.poker-private-combination {padding:2px 7px;border-radius:8px;background:#23321bf2;border:1px solid #e9c36a;color:#fff3a2!important;}
+.poker-combinations {position:fixed;z-index:16;right:10px;top:64px;width:min(290px,calc(100vw - 20px));max-height:calc(100dvh - 163px);overflow:auto;padding:9px;border:1px solid #ddb375;border-radius:11px;background:#191823f8;box-shadow:0 8px 28px #06060abb;color:#fff1d6;}
+.poker-combinations header {display:flex;justify-content:space-between;align-items:center;}
+.poker-combinations ol {padding-left:23px;margin:7px 0 0;}
+.poker-combinations li {padding:6px 0;border-top:1px solid #e7bd7650;}
+.poker-combinations li>small {display:block;color:#e4d4c4;}
+.poker-examples {display:flex;gap:4px;margin:3px 0;}
+.poker-examples i {background:#fff3d6;color:#222139;font:700 .78rem/1.2 Georgia,serif;border-radius:3px;padding:3px 4px;}
+.poker-examples i[data-red=true] {color:#a52e41;}
+
+.poker-personal-meta {
+  position:absolute;left:calc(100% + 9px);top:50%;translate:0 -50%;
+  min-width:max-content;justify-items:start;text-align:left;
+}
+.poker-personal-meta strong {display:grid;gap:2px;max-width:115px;overflow-wrap:anywhere;}
+.poker-personal-meta .poker-you {font:700 .63rem/1 system-ui,sans-serif;text-transform:uppercase;color:#ffe2a0;}
+.poker-seat {transition:scale .24s ease,filter .24s ease;}
+.poker-seat[data-active=true] {scale:1.12;filter:drop-shadow(0 0 10px #ffce4e6b);}
+.poker-seat[data-active=true] .poker-seat-plate {border-color:#ffe183;background:#302a27;}
+.poker-action-cue {
+  position:absolute;left:50%;bottom:calc(100% + 6px);translate:-50% 0;z-index:11;
+  display:flex;align-items:center;gap:3px;min-width:max-content;padding:3px 7px;border-radius:7px;
+  background:#253b33;color:#d5ffdf;border:1px solid #a1daba;font:700 clamp(.63rem,1.1vw,.83rem)/1.2 system-ui,sans-serif;
+  box-shadow:0 4px 12px #05070a88;
+  animation:poker-action-label 2.2s ease both;pointer-events:none;
+}
+.poker-action-cue[data-action=check] {background:#173a35;color:#a7ffe0;}
+.poker-action-cue[data-action=fold] {background:#51252f;color:#fff0ec;border-color:#f39b9b;}
+.poker-seat:has(.poker-action-cue[data-action=fold]) .poker-seat-portrait::after {
+  content:'';position:absolute;inset:-8%;border-radius:50%;
+  background:radial-gradient(circle,#ff4d5d40,transparent 70%);box-shadow:0 0 20px #fa465c9c;
+  animation:poker-fold-light 1.35s ease-out both;pointer-events:none;
+}
+.poker-double-tap {display:inline-block;position:relative;font-size:1.2rem;animation:poker-two-taps 1s .08s both;}
+.poker-double-tap i {position:absolute;inset:2px;border:1px solid #aeffd7;border-radius:50%;animation:poker-tap-ring .52s .30s both;}
+.poker-double-tap i:last-child {animation-delay:.61s;}
+.poker-bet-callout {
+  position:absolute;left:50%;top:51%;translate:-50% -50%;z-index:13;pointer-events:none;
+  display:grid;gap:4px;justify-items:center;min-width:max-content;padding:8px 15px;
+  border:1px solid #ffe08d;border-radius:11px;background:#2a2117f2;color:#ffe798;box-shadow:0 0 27px #ffcc666b;
+  font:700 clamp(.85rem,2vw,1.22rem) Georgia,serif;
+  animation:poker-bet-caption 1.55s ease both;
+}
+.poker-bet-callout span {font:750 clamp(.73rem,1.7vw,1.01rem) system-ui,sans-serif;color:#fff3d1;}
+@keyframes poker-action-label {0%,100%{opacity:0}12%,68%{opacity:1}0%{transform:translateY(4px)}100%{transform:translateY(-5px)}}
+@keyframes poker-fold-light {0%,35%,70%,100%{opacity:0}18%,52%{opacity:1}}
+@keyframes poker-two-taps {0%,38%,67%,100%{transform:translateY(-4px) rotate(-18deg)}24%,54%{transform:translateY(3px) rotate(9deg)}}
+@keyframes poker-tap-ring {0%{scale:.7;opacity:1}100%{scale:1.8;opacity:0}}
+@keyframes poker-bet-caption {0%{opacity:0;scale:.8}16%,72%{opacity:1;scale:1}100%{opacity:0;scale:.96}}
+@media(prefers-reduced-motion:reduce) {
+  .poker-seat {transition:none;}
+  .poker-action-cue,.poker-bet-callout {animation:poker-cue-fade 1.8s linear both;}
+  .poker-seat:has(.poker-action-cue[data-action=fold]) .poker-seat-portrait::after {animation:poker-cue-fade 1.3s linear both;}
+  .poker-double-tap,.poker-double-tap i {animation:none;}
+  .poker-double-tap i {display:none;}
+  @keyframes poker-cue-fade {0%,83%{opacity:1}100%{opacity:0}}
 }

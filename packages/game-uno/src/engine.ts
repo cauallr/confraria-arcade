@@ -48,7 +48,7 @@ export function actDiscard(state:DiscardState,actorId:string,move:DiscardMove,ra
   if(currentHand(state).id!==actorId) throw new DiscardError('NOT_YOUR_TURN');
   const next=structuredClone(state);const r=next.round;const hand=currentHand(next);
   if(move.type==='announce') {
-    if(hand.cards.length!==2||hand.announced) throw new DiscardError('ILLEGAL_MOVE');hand.announced=true;recordRuneEvent(r,{kind:'announce',playerId:hand.id});r.lastEvent=`${hand.nickname} anunciou: última carta!`;
+    if(hand.cards.length!==2||hand.announced||!hand.cards.some(card=>legalRune(next,hand,card))) throw new DiscardError('ILLEGAL_MOVE');hand.announced=true;recordRuneEvent(r,{kind:'announce',playerId:hand.id});r.lastEvent=`${hand.nickname} anunciou: última carta!`;
   } else if(move.type==='pass') {
     if(!r.hasDrawn||r.pendingDraw>0) throw new DiscardError('ILLEGAL_MOVE');recordRuneEvent(r,{kind:'pass',playerId:hand.id});r.lastEvent=`${hand.nickname} passou.`;advance(next);
   } else if(move.type==='draw') {
@@ -79,10 +79,10 @@ export function actDiscard(state:DiscardState,actorId:string,move:DiscardMove,ra
   }
   r.revision+=1;return next;
 }
-export function forceDiscardTurn(state:DiscardState,random:RuneRandom):DiscardState {
+export function forceDiscardTurn(state:DiscardState,random:RuneRandom,timedOut=false):DiscardState {
   if(state.round.phase!=='playing') throw new DiscardError('ROUND_NOT_PLAYING');
   const next=structuredClone(state);const r=next.round;const hand=currentHand(next);
-  const count=r.pendingDraw||(!r.hasDrawn?1:0);const drawn=drawCards(next,hand,count,random);r.pendingDraw=0;r.lastDrawValue=null;r.lastEvent=`${hand.nickname} comprou ${drawn.length} cartas e passou por intervenção ou prazo.`;recordRuneEvent(r,{kind:'pass',playerId:hand.id});advance(next);r.revision+=1;return next;
+  const count=r.pendingDraw||(!timedOut&&!r.hasDrawn?1:0);const drawn=drawCards(next,hand,count,random);r.pendingDraw=0;r.lastDrawValue=null;r.lastEvent=drawn.length?`${hand.nickname} comprou ${drawn.length} cartas e passou.`:`${hand.nickname} passou por tempo esgotado.`;recordRuneEvent(r,{kind:'pass',playerId:hand.id});advance(next);r.revision+=1;return next;
 }
 export function withdrawDiscard(state:DiscardState,id:string):DiscardState {
   if(state.phase!=='active') return state;
