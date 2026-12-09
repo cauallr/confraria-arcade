@@ -44,6 +44,40 @@ test('perfil, chat, tomate e combinação privada na mesa de Poker',async({page,
   }finally{await context.close();}
 });
 
+for(const game of ['21','Última Runa','Bingo','Poker']) {
+  test(game+' envia frases e emotes pelo próprio personagem',async({page:host,browser,baseURL})=>{
+    const context=await browser.newContext();
+    try{
+      const code=await create(host,game);
+      const guest=await context.newPage();
+      await guest.goto(baseURL+'/?room='+code);
+      await guest.getByRole('textbox',{name:'Seu apelido'}).fill('Lia');
+      await guest.getByRole('button',{name:'Entrar na sala',exact:true}).click();
+      await host.getByRole('button',{name:'Aprovar Lia',exact:true}).click();
+      await host.getByRole('button',{name:'Iniciar partida',exact:true}).click();
+
+      const ownCharacter=host.getByRole('button',{name:game==='Bingo'?/Ver (jogador|cartelas de) Aurora/:'Perfil de Aurora'});
+      const ownMenu=host.getByRole('dialog',{name:game==='Bingo'?'Aurora':'Minhas reações',exact:true});
+      await ownCharacter.click();
+      const phrases=ownMenu.getByRole('group',{name:'Frases rápidas'});
+      for(const phrase of ['TE PEGUEI','DROGA','SAFADO','GANHEI','HAHA']) {
+        await expect(phrases.getByRole('button',{name:phrase,exact:true})).toBeVisible();
+      }
+      await phrases.getByRole('button',{name:'TE PEGUEI',exact:true}).click();
+      await expect(ownMenu).toHaveCount(0);
+      await expect(guest.locator('.table-bubble[data-quick=true]')).toHaveText('TE PEGUEI');
+
+      await ownCharacter.click();
+      const emotes=ownMenu.getByRole('group',{name:'Emotes'});
+      await expect(emotes.getByRole('button',{name:'Tristeza',exact:true})).toBeVisible();
+      await expect(emotes.getByRole('button',{name:'Raiva',exact:true})).toBeVisible();
+      await emotes.getByRole('button',{name:'Feliz',exact:true}).click();
+      await expect(host.locator('.table-bubble[data-text=false]')).toHaveText('😄');
+      await expect(guest.locator('.table-bubble[data-text=false]')).toHaveText('😄');
+    }finally{await context.close();}
+  });
+}
+
 test('configura ordem manual, 7 segundos e reorganiza as cartas sem jogá-las',async({page})=>{
   await create(page,'Última Runa');
   await page.getByText('Personagens do anfitrião',{exact:true}).click();

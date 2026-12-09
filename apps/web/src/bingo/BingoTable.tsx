@@ -8,7 +8,7 @@ import hall from '../assets/bingo-hall.webp';
 import { PlayerAvatar } from '../profile/PlayerAvatar.js';
 import { TableDetails,TableMenuButton } from '../game/TableDetails.js';
 import { TableFlowStatus, TablePauseButton } from '../game/TableFlow.js';
-import { TargetReactions } from '../game/TableSocial.js';
+import { OwnTableReactions, TargetReactions } from '../game/TableSocial.js';
 import type { RoomLobbyProps } from '../rooms/types.js';
 import { Modal } from '../ui/Modal.js';
 import { BingoAudience } from './BingoAudience.js';
@@ -233,6 +233,8 @@ export default function BingoTable({ room, round, rooms, connected, lanUrls, sou
           setModal(null);
         }}>Controlar NPC</button>}
       </div>
+      {connected&&inspectedPlayer.id===rooms.participantId&&!inspectedPlayer.withdrawn&&
+        <OwnTableReactions onSend={rooms.sendTableMessage} onSent={()=>setModal(null)}/>}
       {visibleTickets ? <div className="bingo-visitor-cards">{visibleTickets.map(card => <section key={card.id}>
         <h3>Cartela {card.number}</h3><BingoTicketGrid ticket={card} />
       </section>)}</div> : <p className="modal-copy">As cartelas desta rodada são privadas.</p>}
