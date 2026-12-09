@@ -41,9 +41,9 @@ test('o anfitrião repõe PO pelo menu da mesa e o 21 retoma sem voltar ao lobby
 
     await host.getByRole('button',{name:'Detalhes',exact:true}).click();
     const details=host.getByRole('complementary',{name:'Detalhes da mesa'});
-    await details.getByLabel('Jogador para ajustar PO').selectOption({label:'Lia'});
+    await details.getByRole('combobox',{name:/^Jogador para ajustar PO/}).selectOption({label:'Lia'});
     await expect(details.locator('.table-funds-balance')).toContainText('0 PO');
-    await details.getByLabel('Quantidade de PO').fill('30');
+    await details.getByLabel('Quantidade de PO',{exact:true}).fill('30');
     await details.getByRole('button',{name:'Adicionar PO',exact:true}).click();
     await expect(details.locator('.table-funds-balance')).toContainText('30 PO');
     await expect(host.getByRole('timer',{name:'Tempo até a próxima partida'})).toBeVisible();

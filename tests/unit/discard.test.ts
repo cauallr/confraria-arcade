@@ -101,3 +101,40 @@ describe('vitória, campeonato e privacidade',()=>{
     for(const count of [1,11])expect(()=>createDiscard({id:randomUUID(),roundId:randomUUID(),settings:BASIC_DISCARD_CONFIG,deck:createRuneDeck()},Array.from({length:count},()=>({id:randomUUID(),nickname:'Pessoa',kind:'human',controllerId:randomUUID()})))).toThrow('INVALID_ROSTER');
   });
 });
+
+const allFast={sequence:true,identical:true,extraDraw:true};
+describe('Última Runa Fast',()=>{
+  it('usa as quantidades e raridades configuradas e mantém o baralho clássico disponível',()=>{
+    const deck=createRuneDeck({...BASIC_DISCARD_CONFIG,fast:allFast});
+    expect(deck).toHaveLength(134);
+    const counts=['draw-two','wild-four','wild-six','wild-eight','wild-ten'].map(value=>deck.filter(card=>card.value===value).length);
+    expect(counts).toEqual([20,12,3,2,1]);
+    expect(createRuneDeck({...BASIC_DISCARD_CONFIG,fast:{...allFast,extraDraw:false}})).toHaveLength(108);
+  });
+
+  it('baixa uma sequência multicolorida em um turno e permite anunciar antes de ficar com uma carta',()=>{
+    const state=runeScenario([['ember:3','tide:4','moss:5','amethyst:7'],['tide:2']],'ember:9',{fast:allFast});
+    const hand=state.round.players[0]!.cards;
+    const ids=hand.slice(0,3).map(card=>card.id);
+    expect(()=>act(state,{type:'combo',cardIds:[ids[0]!,ids[2]!]})).toThrow('ILLEGAL_MOVE');
+    expect(()=>act(state,{type:'combo',cardIds:ids.slice().reverse()})).toThrow('ILLEGAL_MOVE');
+    const announced=act(state,{type:'announce',cardIds:ids});
+    const next=act(announced,{type:'combo',cardIds:ids});
+    expect(next.round.players[0]?.cards).toEqual(hand.slice(3));
+    expect(next.round.players[0]?.announced).toBe(true);
+    expect(next.round.color).toBe('moss');
+    expect(next.round.turn).toBe(state.round.turn+1);
+    expect(next.round.events.filter(event=>event.kind==='play')).toHaveLength(3);
+  });
+
+  it('valida combinações idênticas e acumula compras altas',()=>{
+    const state=runeScenario([['ember:draw-two','ember:draw-two','tide:1'],['wild-ten','tide:3'],['amethyst:5']],'ember:9',{fast:{...allFast,sequence:false},stacking:'mixed',announceRequired:false});
+    const [first,second]=state.round.players[0]!.cards;
+    expect(()=>act(state,{type:'combo',cardIds:[first!.id,first!.id]})).toThrow('ILLEGAL_MOVE');
+    const combined=act(state,{type:'combo',cardIds:[first!.id,second!.id]});
+    expect(combined.round.pendingDraw).toBe(4);
+    const ten=play(combined,0,'moss');
+    expect(ten.round.pendingDraw).toBe(14);
+    expect(act(ten,{type:'draw'}).round.players[2]!.cards).toHaveLength(15);
+  });
+});

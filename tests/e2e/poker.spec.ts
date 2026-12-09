@@ -8,7 +8,7 @@ async function create(page: Page) {
   await page.getByRole('button', { name: 'Criar sala', exact: true }).click();
   const code=await page.getByTestId('room-code').innerText();
   await page.getByRole('tab',{name:'Jogo e regras'}).click();
-  await page.getByLabel('Ordem dos assentos').selectOption('manual');
+  await page.getByRole('combobox',{name:/^Ordem dos assentos/}).selectOption('manual');
   await page.getByRole('button',{name:'Aplicar lugares e apostas'}).click();
   await page.getByRole('tab',{name:'Jogadores'}).click();
   return code;

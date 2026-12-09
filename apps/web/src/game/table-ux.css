@@ -86,8 +86,8 @@ body:has(.game-sidebar.table-details) .table-chat {visibility:hidden;}
 .tavern-game .hand-row .rune-cards {min-width:0;max-width:100%;}
 .tavern-game .game-brand .match-status {padding:0;margin:0;color:#e8cc97;white-space:nowrap;}
 .runa-screen .rune-live-action {color:#e9d7ae;font-size:.68rem;text-align:center;}
-.runa-screen .rune-direction-orbit {inset:-31px;border-width:3px;}
-.runa-screen .rune-direction-orbit i {font-size:1.68rem;text-shadow:0 1px #19111c,0 0 3px currentColor;}
+.runa-screen .rune-direction-orbit {inset:-46px;border-width:4px;}
+.runa-screen .rune-direction-orbit i {font-size:2.2rem;text-shadow:0 1px #19111c,0 0 3px currentColor;}
 .table-identity[data-table-active=true] {scale:1.26;transition:scale .22s ease;}
 .tavern-game .table-seat.active-turn {transform:translate(-50%,-50%) scale(1.16);}
 .tavern-game .viewer-seat.active-turn {scale:1.17;}
@@ -120,8 +120,8 @@ body:has(.game-sidebar.table-details) .table-chat {visibility:hidden;}
   .game-sidebar.table-details,.tavern-game.master-hands-open.details-open .game-sidebar.table-details {top:46px;}
   .tavern-game .game-brand {display:grid;gap:2px;min-width:0;flex-shrink:1}
   .tavern-game .game-brand .match-status {max-width:28vw;overflow:hidden;text-overflow:ellipsis;}
-  .runa-screen .rune-direction-orbit {inset:-24px;}
-  .runa-screen .rune-direction-orbit i {font-size:1.38rem;}
+  .runa-screen .rune-direction-orbit {inset:-33px;}
+  .runa-screen .rune-direction-orbit i {font-size:1.75rem;}
 }
 @media(max-height:515px) {
   .tavern-game .hand-side-seat .seat-monogram {width:25px;height:25px}
@@ -144,3 +144,17 @@ body:has(.game-sidebar.table-details) .table-chat {visibility:hidden;}
 .table-funds small {color:#bdc8bf;}
 .table-funds .table-funds-actions {grid-template-columns:repeat(2,minmax(0,1fr));margin-top:0;}
 .table-funds form p[role=status] {margin:0;color:#b9f1cf;}
+
+.runa-screen .seat-po {color:#ffe599;font-weight:800;font-size:clamp(.52rem,1vw,.74rem);line-height:1.1;white-space:nowrap;font-variant-numeric:tabular-nums;padding:2px 3px;background:#151c17;border-radius:4px;text-align:center;}
+.runa-screen .rune-viewer-portrait {display:grid;justify-items:center;gap:3px;}
+.runa-screen .table-seat[data-show-po] .seat-portrait .turn-clock {top:-8px;bottom:auto;right:-7px;}
+@media(max-width:1050px),(max-height:650px) {
+  .runa-screen .game-playfield[data-density=crowded] .table-seat[data-show-po] .seat-portrait {position:static;display:grid;justify-items:center;}
+  .runa-screen .game-playfield[data-density=crowded] .table-seat[data-show-po] .seat-monogram {display:grid;}
+  .runa-screen .game-playfield[data-density=crowded] .table-seat[data-show-po] .turn-clock {position:absolute;}
+}
+
+.rune-hand-card[data-combo-selected=true] {outline:3px solid #ffdc82;outline-offset:2px;translate:0 -9px;}
+.rune-combo-hint {color:#ffe599;font-size:.78rem;}
+
+@media(prefers-reduced-motion:reduce) {.runa-screen .rune-direction-orbit {animation:none;}}

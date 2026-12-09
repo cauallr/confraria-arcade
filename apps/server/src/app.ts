@@ -4,11 +4,11 @@ import { createServer } from 'node:http';
 import { Server } from 'socket.io';
 import sirv from 'sirv';
 import { pingRequestSchema } from '@confrade/shared';
-import type { Card, ClientToServerEvents, ServerToClientEvents,RuneCard } from '@confrade/shared';
+import type { DiscardConfig, Card, ClientToServerEvents, ServerToClientEvents,RuneCard } from '@confrade/shared';
 import { registerRooms } from './rooms/transport.ts';
 import {createAccountHttp} from './accounts/http.ts';
 
-export interface AppOptions { publicHttps?:boolean;accountDatabase?:string;secureAccountCookie?:boolean;limits?:Partial<SecurityLimits>;allowedOrigins?:string[]; lanUrls?: string[]; webDirectory?: string; deckFactory?: () => Card[];now?:()=>number;discardDeckFactory?:(players:number)=>RuneCard[] }
+export interface AppOptions { publicHttps?:boolean;accountDatabase?:string;secureAccountCookie?:boolean;limits?:Partial<SecurityLimits>;allowedOrigins?:string[]; lanUrls?: string[]; webDirectory?: string; deckFactory?: () => Card[];now?:()=>number;discardDeckFactory?:(players:number,settings:DiscardConfig)=>RuneCard[] }
 
 export function createArcadeServer(options: AppOptions = {}) {
   const accounts=createAccountHttp(options.accountDatabase,options.allowedOrigins,options.secureAccountCookie);

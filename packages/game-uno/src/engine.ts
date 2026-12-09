@@ -1,10 +1,19 @@
-import {discardConfigSchema,RUNE_COLORS} from '@confrade/shared';
+import {discardConfigSchema,RUNE_COLORS,RUNE_DRAW_VALUES,isRuneDraw,runeComboKind} from '@confrade/shared';
 import type {DiscardMove,RuneCard} from '@confrade/shared';
-import {runePoints} from './deck.js';
+import {createRuneDeck,runePoints} from './deck.js';
 import {advance,currentHand,drawCards,legalRune,nextIndex} from './rules.js';
 import {recordRuneEvent} from './events.js';
 import {DiscardError} from './types.js';
 import type {DiscardCreation,DiscardRoster,DiscardRound,DiscardState,RuneRandom} from './types.js';
+function validateDeck(settings:DiscardCreation['settings'],deck:readonly RuneCard[]) {
+  const expected=createRuneDeck(settings).length;
+  if(deck.length!==expected||new Set(deck.map(card=>card.id)).size!==expected) throw new Error('Baralho inválido');
+}
+function playableCombo(state:DiscardState,hand:ReturnType<typeof currentHand>,ids:readonly string[]):RuneCard[]|null {
+  const cards=ids.map(id=>hand.cards.find(card=>card.id===id));
+  if(!cards.every(card=>card!==undefined)||!cards[0]||!legalRune(state,hand,cards[0])||!runeComboKind(cards,state.config.fast)) return null;
+  return cards;
+}
 function makeRound(id:string,number:number,players:readonly DiscardRoster[],deck:readonly RuneCard[]):DiscardRound {
   const pile=deck.map(c=>({...c}));
   const hands=players.map(p=>({id:p.id,nickname:p.nickname,cards:[] as RuneCard[],announced:false,withdrawn:false}));
@@ -32,14 +41,14 @@ function finish(state:DiscardState,winnerId:string|null) {
 }
 export function createDiscard(config:DiscardCreation,players:readonly DiscardRoster[]):DiscardState {
   if(players.length<2||players.length>10||new Set(players.map(p=>p.id)).size!==players.length) throw new DiscardError('INVALID_ROSTER');
-  if(config.deck.length!==108||new Set(config.deck.map(c=>c.id)).size!==108) throw new Error('Baralho inválido');
   const settings=discardConfigSchema.parse(config.settings);
+  validateDeck(settings,config.deck);
   return {id:config.id,config:settings,phase:'active',players:players.map(p=>({...p,points:0,withdrawn:false})),round:makeRound(config.roundId,1,players,config.deck),completedRounds:0,winnerIds:[],endReason:null};
 }
 export function nextDiscardRound(state:DiscardState,id:string,deck:readonly RuneCard[]):DiscardState {
   if(state.phase!=='active') throw new DiscardError('MATCH_FINISHED');if(state.round.phase!=='finished') throw new DiscardError('ILLEGAL_MOVE');
   const players=state.players.filter(p=>!p.withdrawn);if(players.length<2) throw new DiscardError('INVALID_ROSTER');
-  if(deck.length!==108||new Set(deck.map(c=>c.id)).size!==108) throw new Error('Baralho inválido');
+  validateDeck(state.config,deck);
   const next=structuredClone(state);next.round=makeRound(id,state.round.number+1,players,deck);return next;
 }
 export function actDiscard(state:DiscardState,actorId:string,move:DiscardMove,random:RuneRandom):DiscardState {
@@ -48,7 +57,8 @@ export function actDiscard(state:DiscardState,actorId:string,move:DiscardMove,ra
   if(currentHand(state).id!==actorId) throw new DiscardError('NOT_YOUR_TURN');
   const next=structuredClone(state);const r=next.round;const hand=currentHand(next);
   if(move.type==='announce') {
-    if(hand.cards.length!==2||hand.announced||!hand.cards.some(card=>legalRune(next,hand,card))) throw new DiscardError('ILLEGAL_MOVE');hand.announced=true;recordRuneEvent(r,{kind:'announce',playerId:hand.id});r.lastEvent=`${hand.nickname} anunciou: última carta!`;
+    const canLeaveOne=move.cardIds?hand.cards.length-move.cardIds.length===1&&playableCombo(next,hand,move.cardIds):hand.cards.length===2&&hand.cards.some(card=>legalRune(next,hand,card));
+    if(hand.announced||!canLeaveOne) throw new DiscardError('ILLEGAL_MOVE');hand.announced=true;recordRuneEvent(r,{kind:'announce',playerId:hand.id});r.lastEvent=`${hand.nickname} anunciou: última carta!`;
   } else if(move.type==='pass') {
     if(!r.hasDrawn||r.pendingDraw>0) throw new DiscardError('ILLEGAL_MOVE');recordRuneEvent(r,{kind:'pass',playerId:hand.id});r.lastEvent=`${hand.nickname} passou.`;advance(next);
   } else if(move.type==='draw') {
@@ -60,21 +70,31 @@ export function actDiscard(state:DiscardState,actorId:string,move:DiscardMove,ra
       if(!hand.cards.some(card=>legalRune(next,hand,card))) advance(next);
     }
   } else {
-    const index=hand.cards.findIndex(c=>c.id===move.cardId);const card=hand.cards[index];
-    if(!card||!legalRune(next,hand,card)) throw new DiscardError('ILLEGAL_MOVE');
-    if(card.color===null?(!move.color||!RUNE_COLORS.includes(move.color)):move.color!==undefined) throw new DiscardError('ILLEGAL_MOVE');
-    hand.cards.splice(index,1);r.discardPile.push(card);r.color=card.color??move.color!;recordRuneEvent(r,{kind:'play',playerId:hand.id,card:{...card},...(card.color===null?{color:r.color}:{})});r.hasDrawn=false;r.drawnCardId=null;
+    const first=move.type==='play'?hand.cards.find(card=>card.id===move.cardId):undefined;
+    const cards=move.type==='combo'?playableCombo(next,hand,move.cardIds):first&&legalRune(next,hand,first)?[first]:null;
+    if(!cards) throw new DiscardError('ILLEGAL_MOVE');
+    const color=move.type==='play'?move.color:undefined;
+    const card=cards.at(-1)!;
+    if(card.color===null?(!color||!RUNE_COLORS.includes(color)):color!==undefined) throw new DiscardError('ILLEGAL_MOVE');
+    const played=new Set(cards.map(playedCard=>playedCard.id));
+    hand.cards=hand.cards.filter(held=>!played.has(held.id));
+    for(const playedCard of cards) {
+      r.discardPile.push(playedCard);
+      r.color=playedCard.color??color!;
+      recordRuneEvent(r,{kind:'play',playerId:hand.id,card:{...playedCard},...(playedCard.color===null?{color:r.color}:{})});
+    }
+    r.hasDrawn=false;r.drawnCardId=null;
     const announced=hand.announced;hand.announced=hand.cards.length===1&&announced;
-    r.lastEvent=`${hand.nickname} jogou uma carta.`;
+    r.lastEvent=hand.nickname+(cards.length===1?' jogou uma carta.':' combinou '+cards.length+' cartas.');
     if(hand.cards.length===1&&next.config.announceRequired&&!announced) {const penalty=drawCards(next,hand,next.config.missedPenalty,random);r.lastEvent=`${hand.nickname} esqueceu o anúncio e comprou ${penalty.length} cartas.`;}
-    if(card.value==='draw-two'||card.value==='wild-four') {r.pendingDraw+=card.value==='draw-two'?2:4;r.lastDrawValue=card.value;}
+    if(isRuneDraw(card.value)) {r.pendingDraw+=RUNE_DRAW_VALUES[card.value]*cards.length;r.lastDrawValue=card.value;}
     if(hand.cards.length===0) {
       if(r.pendingDraw) {drawCards(next,r.players[nextIndex(r)]!,r.pendingDraw,random);r.pendingDraw=0;r.lastDrawValue=null;}
       finish(next,hand.id);
-    } else if(card.value==='draw-two'||card.value==='wild-four') {
+    } else if(isRuneDraw(card.value)) {
       if(next.config.stacking==='off') {drawCards(next,r.players[nextIndex(r)]!,r.pendingDraw,random);r.pendingDraw=0;r.lastDrawValue=null;advance(next,2);}else advance(next);
-    } else if(card.value==='skip') advance(next,2);
-    else if(card.value==='reverse') {r.direction=r.direction===1?-1:1;advance(next,r.players.filter(p=>!p.withdrawn).length===2?2:1);}
+    } else if(card.value==='skip') advance(next,1+cards.length);
+    else if(card.value==='reverse'&&cards.length%2===1) {r.direction=r.direction===1?-1:1;advance(next,r.players.filter(p=>!p.withdrawn).length===2?2:1);}
     else advance(next);
   }
   r.revision+=1;return next;

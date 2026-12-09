@@ -6,9 +6,9 @@ import type { Server } from 'socket.io';
 import { MemorySessionStore } from '../sessions/store.ts';
 import { MemoryRoomRepository } from './repository.ts';
 import { RoomService } from './service.ts';
-import type { Card,RuneCard } from '@confrade/shared';
+import type { DiscardConfig, Card,RuneCard } from '@confrade/shared';
 
-export function registerRooms(io: Server<ClientToServerEvents, ServerToClientEvents>, options: { limits?:Partial<SecurityLimits>; deckFactory?: () => Card[];now?:()=>number;discardDeckFactory?:(players:number)=>RuneCard[] } = {}) {
+export function registerRooms(io: Server<ClientToServerEvents, ServerToClientEvents>, options: { limits?:Partial<SecurityLimits>; deckFactory?: () => Card[];now?:()=>number;discardDeckFactory?:(players:number,settings:DiscardConfig)=>RuneCard[] } = {}) {
   const limits=securityLimitsSchema.parse(options.limits??{});const sourceRates=new WindowLimiter();const tableRates=new WindowLimiter(Date.now,limits.maxConnections);const socketRates=new WindowLimiter(Date.now,limits.maxConnections);
   const sessions = new MemorySessionStore();
   io.use((socket,next)=>{

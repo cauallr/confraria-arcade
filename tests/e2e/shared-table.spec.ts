@@ -32,6 +32,9 @@ test('perfil, chat, tomate e combinação privada na mesa de Poker',async({page,
     await expect(profile).toContainText('Lia dos Pinheiros');
     await profile.getByRole('button',{name:/Jogar tomate/}).click();
     await expect(guest.locator('.table-impact[data-emote=tomato]')).toBeAttached();
+    await page.getByRole('button',{name:'Perfil de Lia'}).click();
+    await profile.getByRole('button',{name:/Aplausos/}).click();
+    await expect(guest.locator('.table-impact[data-emote=clap]')).toBeAttached();
     await guest.getByRole('button',{name:'Chat e reações',exact:true}).click();
     await guest.getByRole('textbox',{name:'Mensagem para a mesa'}).fill('Boa rodada!');
     await guest.getByRole('button',{name:'Enviar',exact:true}).click();
@@ -60,7 +63,7 @@ for(const game of ['21','Última Runa','Bingo','Poker']) {
       const ownMenu=host.getByRole('dialog',{name:game==='Bingo'?'Aurora':'Minhas reações',exact:true});
       await ownCharacter.click();
       const phrases=ownMenu.getByRole('group',{name:'Frases rápidas'});
-      for(const phrase of ['TE PEGUEI','DROGA','SAFADO','GANHEI','HAHA']) {
+      for(const phrase of ['TE PEGUEI','DROGA','SAFADO','GANHEI','HAHA','ACHEI FACIL']) {
         await expect(phrases.getByRole('button',{name:phrase,exact:true})).toBeVisible();
       }
       await phrases.getByRole('button',{name:'TE PEGUEI',exact:true}).click();
@@ -126,4 +129,55 @@ test('21 oferece pré-escolha de cinco segundos no fluxo padrão',async({page})=
   await plan.getByRole('button',{name:'Parar',exact:true}).click();
   await expect(plan.getByRole('button',{name:'Parar',exact:true})).toHaveAttribute('aria-pressed','true');
   await expect(page.getByTestId('turn-status')).toContainText(/Vitória|Empate|Derrota/,{timeout:9000});
+});
+
+async function trackTurnNotices(page:Page) {
+  await page.addInitScript(()=>{
+    const setValue=AudioParam.prototype.setValueAtTime;
+    AudioParam.prototype.setValueAtTime=function(value,time) {
+      if(value===1397) document.documentElement.dataset.turnNotices=String(Number(document.documentElement.dataset.turnNotices??0)+1);
+      return setValue.call(this,value,time);
+    };
+  });
+}
+
+test('Última Runa Fast combina em sequência, mostra PO e toca o aviso só para quem joga',async({page:host,browser,baseURL})=>{
+  const context=await browser.newContext();
+  try{
+    const guest=await context.newPage();
+    await Promise.all([trackTurnNotices(host),trackTurnNotices(guest)]);
+    const code=await create(host,'Última Runa');
+    await guest.goto(baseURL+'/?room='+code);
+    await guest.getByRole('textbox',{name:'Seu apelido'}).fill('Lia');
+    await guest.getByRole('button',{name:'Entrar na sala',exact:true}).click();
+    await host.getByRole('button',{name:'Aprovar Lia',exact:true}).click();
+    await host.getByRole('tab',{name:'Jogo e regras',exact:true}).click();
+    await host.getByLabel('Preset da Última Runa',{exact:true}).selectOption('fast');
+    await host.getByLabel('Ajuda: Sequências de qualquer cor',{exact:true}).click();
+    await expect(host.getByText('A primeira carta deve servir na mesa',{exact:false})).toBeVisible();
+    await host.getByRole('checkbox',{name:'Cartas iguais da mesma cor'}).uncheck();
+    await host.getByRole('button',{name:'Aplicar regras da Última Runa'}).click();
+    await expect(host.getByRole('checkbox',{name:'Cartas iguais da mesma cor'})).not.toBeChecked();
+    await host.getByRole('combobox',{name:'Ordem dos assentos'}).selectOption('manual');
+    await host.getByRole('checkbox',{name:'Apostar PO no Última Runa'}).check();
+    await host.getByRole('button',{name:'Aplicar lugares e apostas'}).click();
+    await host.getByRole('button',{name:'Iniciar partida',exact:true}).click();
+    await expect(host.getByTestId('viewer-seat').getByText('190 PO')).toBeVisible();
+    await expect(guest.getByTestId('player-seat').getByText('190 PO')).toBeVisible();
+    await expect(host.locator('html')).toHaveAttribute('data-turn-notices','1');
+    await expect(guest.locator('html')).not.toHaveAttribute('data-turn-notices','1');
+    await host.getByRole('button',{name:'Combinar cartas',exact:true}).click();
+    for(const name of ['1 de Vermelho','2 de Azul','3 de Verde']) await host.getByRole('button',{name:'Selecionar '+name,exact:true}).click();
+    await host.getByRole('button',{name:'Jogar 3 cartas',exact:true}).click();
+    await expect(guest.getByTestId('discard-turn')).toHaveText('Sua vez');
+    await expect(guest.getByTestId('rune-top')).toHaveAttribute('aria-label','Descarte: 3 de Verde');
+    await expect(guest.locator('html')).toHaveAttribute('data-turn-notices','1');
+    await expect(host.locator('html')).toHaveAttribute('data-turn-notices','1');
+    const toggle=host.getByRole('button',{name:'Chat e reações',exact:true});
+    await expect(toggle).toBeInViewport();
+    const box=await toggle.boundingBox();
+    const viewport=host.viewportSize()!;
+    expect(box!.x).toBeLessThan(50);
+    expect(viewport.height-box!.y-box!.height).toBeLessThan(35);
+  }finally{await context.close();}
 });

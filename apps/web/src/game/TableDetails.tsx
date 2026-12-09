@@ -1,3 +1,4 @@
+import {SettingHelp} from '../ui/SettingHelp.js';
 import {useState} from 'react';
 import type {ReactNode} from 'react';
 import {GAME_CATALOG} from '@confrade/shared';
@@ -81,9 +82,9 @@ export function TableDetails({room,rooms,disabled,sound,lanUrls,onClose,rules,pl
           <button className="secondary" disabled={disabled} onClick={()=>setConfirm('leave')}>Sair da sala</button>
         </>}
       </div>
-      {host&&<label>Trocar jogo e voltar ao lobby<select aria-label="Trocar jogo e voltar ao lobby" value="" disabled={disabled} onChange={event=>{
+      {host&&<SettingHelp name="Trocar jogo e voltar ao lobby" description="Encerra a mesa atual e abre o lobby com o jogo escolhido. A sala mantém os participantes e seus saldos de PO."><label>Trocar jogo e voltar ao lobby<select aria-label="Trocar jogo e voltar ao lobby" value="" disabled={disabled} onChange={event=>{
         setSwitching(event.target.value as GameId);setConfirm('switch');
-      }}><option value="" disabled>Escolher jogo…</option>{GAME_CATALOG.filter(game=>game.available).map(game=><option key={game.id} value={game.id}>{game.title}{game.id===room.selectedGameId?' · recomeçar':''}</option>)}</select></label>}
+      }}><option value="" disabled>Escolher jogo…</option>{GAME_CATALOG.filter(game=>game.available).map(game=><option key={game.id} value={game.id}>{game.title}{game.id===room.selectedGameId?' · recomeçar':''}</option>)}</select></label></SettingHelp>}
     </section>
     {rooms.error&&<p role="alert">{rooms.error}</p>}
     {invite&&<Modal title="Convide a confraria" onClose={()=>setInvite(false)}><InvitePanel code={room.code} lanUrls={lanUrls}/></Modal>}

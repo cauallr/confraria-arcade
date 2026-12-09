@@ -16,11 +16,13 @@ export const DEFAULT_TABLE_PO = 200;
 export const fullNameSchema = z.string().trim().min(1).max(70).refine(value => !/[\p{Cc}\p{Cf}]/u.test(value));
 export const TABLE_REACTIONS = ['sad','happy','angry','heart','like','cry','laugh','surprised'] as const;
 export type TableReaction = typeof TABLE_REACTIONS[number];
+export const TABLE_TARGET_REACTIONS = ['tomato','kiss','like','heart','laugh','cry','angry','surprised','clap','confetti','wink'] as const;
+export type TableTargetReaction = typeof TABLE_TARGET_REACTIONS[number];
 
 export const tableMessageInputSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('text'), text: z.string().trim().min(1).max(120).refine(value => !/[\p{Cc}\p{Cf}]/u.test(value)) }).strict(),
   z.object({ kind: z.literal('reaction'), reaction: z.enum(TABLE_REACTIONS) }).strict(),
-  z.object({ kind: z.literal('throw'), reaction: z.enum(['tomato','kiss','like']), targetId: z.uuid() }).strict(),
+  z.object({ kind: z.literal('throw'), reaction: z.enum(TABLE_TARGET_REACTIONS), targetId: z.uuid() }).strict(),
 ]);
 export const tableMessageSchema = z.object({
   id: z.uuid(), roomId: z.uuid(), playerId: z.uuid(), message: tableMessageInputSchema,

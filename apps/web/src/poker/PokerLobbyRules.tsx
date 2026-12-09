@@ -1,3 +1,4 @@
+import {SettingHelp} from '../ui/SettingHelp.js';
 import { useState } from 'react';
 import { BASIC_POKER_SETTINGS, pokerSettingsSchema } from '@confrade/shared';
 import type { PokerSettings, Room } from '@confrade/shared';
@@ -22,20 +23,20 @@ export default function PokerLobbyRules({ room, rooms, host, disabled }: { room:
       <fieldset disabled={disabled || !host}>
         <legend>Preparar o Poker</legend>
         <div className="poker-lobby-settings">
-          <label>Modalidade do Poker<select value={settings.mode} aria-label="Modalidade do Poker" onChange={event => exchange('mode', event.target.value as PokerSettings['mode'])}>
+          <SettingHelp name="Modalidade do Poker" description="No Texas Hold’em os jogadores disputam o pote entre si. No Casino Hold’em cada jogador compara a mão com a banca."><label>Modalidade do Poker<select value={settings.mode} aria-label="Modalidade do Poker" onChange={event => exchange('mode', event.target.value as PokerSettings['mode'])}>
             <option value="table">Entre jogadores · Texas Hold’em</option><option value="house">Contra a banca · Casino Hold’em</option>
-          </select></label>
+          </select></label></SettingHelp>
           {house ? <>
-            <label>Entrada por mão (PO)<input type="number" min={1} max={10000} value={settings.ante} onChange={event => exchange('ante', Number(event.target.value))}/></label>
-            <label>Pagamento da entrada<select value={settings.payout} onChange={event => exchange('payout', event.target.value as PokerSettings['payout'])}>
+            <SettingHelp name="Entrada por mão" description="A banca cobra essa aposta obrigatória no início de cada mão. Para continuar após o flop, o jogador paga mais duas vezes a entrada."><label>Entrada por mão (PO)<input type="number" min={1} max={10000} value={settings.ante} onChange={event => exchange('ante', Number(event.target.value))}/></label></SettingHelp>
+            <SettingHelp name="Pagamento da entrada" description="Por força da mão, combinações maiores pagam mais na aposta de entrada. Com Sempre 1 para 1, o lucro de uma entrada vencedora é igual à entrada."><label>Pagamento da entrada<select value={settings.payout} onChange={event => exchange('payout', event.target.value as PokerSettings['payout'])}>
               <option value="standard">Por força da mão</option><option value="even">Sempre 1 para 1</option>
-            </select></label>
+            </select></label></SettingHelp>
           </> : <>
-            <label>Blind pequeno (PO)<input type="number" min={1} max={10000} value={settings.smallBlind} onChange={event => exchange('smallBlind', Number(event.target.value))}/></label>
-            <label>Blind grande (PO)<input type="number" min={1} max={10000} value={settings.bigBlind} onChange={event => exchange('bigBlind', Number(event.target.value))}/></label>
+            <SettingHelp name="Blind pequeno" description="Aposta obrigatória menor lançada antes das cartas comunitárias. O assento responsável muda a cada mão."><label>Blind pequeno (PO)<input type="number" min={1} max={10000} value={settings.smallBlind} onChange={event => exchange('smallBlind', Number(event.target.value))}/></label></SettingHelp>
+            <SettingHelp name="Blind grande" description="Aposta obrigatória maior, lançada pelo assento depois do blind pequeno. Ela define o valor inicial a igualar ou aumentar."><label>Blind grande (PO)<input type="number" min={1} max={10000} value={settings.bigBlind} onChange={event => exchange('bigBlind', Number(event.target.value))}/></label></SettingHelp>
           </>}
-          <label>Tempo por turno (s)<input type="number" min={0} max={120} value={settings.turnSeconds} onChange={event => exchange('turnSeconds', Number(event.target.value))}/></label>
-          <label>Limite de mãos<input type="number" min={0} max={50} value={settings.handLimit} onChange={event => exchange('handLimit', Number(event.target.value))}/></label>
+          <SettingHelp name="Tempo por turno" description="Tempo para agir quando chega a vez. Use de 15 a 120 segundos ou 0 para desligar o relógio."><label>Tempo por turno (s)<input type="number" min={0} max={120} value={settings.turnSeconds} onChange={event => exchange('turnSeconds', Number(event.target.value))}/></label></SettingHelp>
+          <SettingHelp name="Limite de mãos" description="Número de mãos por partida antes de reiniciar a contagem com os saldos restantes. Zero mantém a contagem aberta."><label>Limite de mãos<input type="number" min={0} max={50} value={settings.handLimit} onChange={event => exchange('handLimit', Number(event.target.value))}/></label></SettingHelp>
         </div>
         <p className="settings-help">{house
           ? 'A banca abre o flop. Para continuar, pague duas vezes a entrada. Cada jogador compara sua mão com a do crupiê.'

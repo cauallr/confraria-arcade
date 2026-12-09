@@ -19,10 +19,10 @@ test('salão 2.5D mostra jogadores, cartelas configuráveis e espectadores', asy
     }
     await page.getByRole('button', { name: 'Aprovar Barda', exact: true }).click();
     await page.getByRole('tab', { name: 'Jogo e regras' }).click();
-    await page.getByLabel('Cartelas de Barda').selectOption('2');
-    await expect(page.getByLabel('Cartelas de Barda')).toHaveValue('2');
-    await page.getByLabel('Visibilidade das cartelas').selectOption('public');
-    await expect(page.getByLabel('Visibilidade das cartelas')).toHaveValue('public');
+    await page.getByRole('combobox',{name:/^Cartelas de Barda/}).selectOption('2');
+    await expect(page.getByRole('combobox',{name:/^Cartelas de Barda/})).toHaveValue('2');
+    await page.getByRole('combobox',{name:/^Visibilidade das cartelas/}).selectOption('public');
+    await expect(page.getByRole('combobox',{name:/^Visibilidade das cartelas/})).toHaveValue('public');
     await page.getByRole('button', { name: 'Iniciar partida', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'Salão de Bingo', exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Pedir Bingo!', exact: true })).toBeDisabled();
@@ -71,8 +71,8 @@ test('salão 2.5D mostra jogadores, cartelas configuráveis e espectadores', asy
     await page.getByRole('button', { name: 'Voltar ao lobby', exact: true }).click();
     await expect(page.getByTestId('selected-game')).toHaveText('Jogo selecionado: Bingo');
     await page.getByRole('tab', { name: 'Jogo e regras' }).click();
-    await page.getByLabel('Visibilidade das cartelas').selectOption('private');
-    await expect(page.getByLabel('Visibilidade das cartelas')).toHaveValue('private');
+    await page.getByRole('combobox',{name:/^Visibilidade das cartelas/}).selectOption('private');
+    await expect(page.getByRole('combobox',{name:/^Visibilidade das cartelas/})).toHaveValue('private');
     await page.getByRole('button', { name: 'Iniciar partida', exact: true }).click();
     await spectator.getByRole('button', { name: 'Ver jogador Barda' }).click();
     const privatePlayer = spectator.getByRole('dialog', { name: 'Barda', exact: true });

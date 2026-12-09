@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
-import { TABLE_REACTIONS } from '@confrade/shared';
-import type { Room, TableMessage, TableMessageInput, TableReaction } from '@confrade/shared';
+import { TABLE_REACTIONS, TABLE_TARGET_REACTIONS } from '@confrade/shared';
+import type { Room, TableMessage, TableMessageInput, TableReaction, TableTargetReaction } from '@confrade/shared';
 import type { RoomsModel } from '../rooms/types.js';
 import { PlayerAvatar } from '../profile/PlayerAvatar.js';
 import { Modal } from '../ui/Modal.js';
@@ -9,10 +9,9 @@ import { TablePlayer } from './TablePlayer.js';
 import { TablePauseOverlay,SeatWaiting } from './TableFlow.js';
 import './table-social.css';
 
-const faces = { sad:'😔', happy:'😄', angry:'😠', heart:'❤️', like:'👍', cry:'😭', laugh:'😂', surprised:'😮', tomato:'🍅', kiss:'💋' };
-const labels = { sad:'Tristeza', happy:'Feliz', angry:'Raiva', heart:'Coração', like:'Joinha', cry:'Chorando', laugh:'Rindo', surprised:'Surpresa', tomato:'Jogar tomate', kiss:'Mandar beijo' };
-const quickPhrases = ['TE PEGUEI', 'DROGA', 'SAFADO', 'GANHEI', 'HAHA', 'BOA!', 'QUASE!', 'AGORA VAI!'];
-const throws = ['tomato','kiss','like'] as const;
+const faces = { sad:'😔', happy:'😄', angry:'😠', heart:'❤️', like:'👍', cry:'😭', laugh:'😂', surprised:'😮', tomato:'🍅', kiss:'💋', clap:'👏', confetti:'🎉', wink:'😉' };
+const labels = { sad:'Tristeza', happy:'Feliz', angry:'Raiva', heart:'Coração', like:'Joinha', cry:'Chorando', laugh:'Rindo', surprised:'Surpresa', tomato:'Jogar tomate', kiss:'Mandar beijo', clap:'Aplausos', confetti:'Confete', wink:'Piscadinha' };
+const quickPhrases = ['TE PEGUEI', 'DROGA', 'SAFADO', 'GANHEI', 'HAHA', 'ACHEI FACIL', 'BOA!', 'QUASE!', 'AGORA VAI!'];
 const Context=createContext<{room:Room|null;inspect:(id:string)=>void}>({room:null,inspect:()=>{}});
 
 export function TableIdentity({id,nickname,index,facing,interactive=true}:{id:string;nickname:string;index?:number;facing?:'left'|'center'|'right';interactive?:boolean}) {
@@ -24,10 +23,10 @@ export function TableIdentity({id,nickname,index,facing,interactive=true}:{id:st
   return interactive?<button {...attributes} type="button" aria-label={'Perfil de '+nickname} aria-haspopup="dialog" title="Abrir perfil e reações" onClick={()=>inspect(id)}>{art}</button>:<span {...attributes}>{art}</span>;
 }
 
-export function TargetReactions({onSend}:{onSend:(reaction:(typeof throws)[number])=>Promise<boolean>}) {
+export function TargetReactions({onSend}:{onSend:(reaction:TableTargetReaction)=>Promise<boolean>}) {
   const [feedback,setFeedback]=useState('');
   return <div>
-    <div className="table-reactions" aria-label="Enviar reação ao jogador">{throws.map(reaction=><button type="button" key={reaction}
+    <div className="table-reactions" aria-label="Enviar reação ao jogador">{TABLE_TARGET_REACTIONS.map(reaction=><button type="button" key={reaction}
       onClick={()=>{void onSend(reaction).then(ok=>setFeedback(ok?'':'Aguarde um instante para mandar outra reação.'));}}>{faces[reaction]} {labels[reaction]}</button>)}</div>
     {feedback&&<small role="status">{feedback}</small>}
   </div>;

@@ -73,7 +73,7 @@
   background: #182b29d6;
   font: .82rem/1.2 system-ui, sans-serif;
 }
-.bingo-assignments li > span:nth-child(2) { display: grid; flex: 1; gap: 3px; min-width: 0; overflow-wrap: anywhere; }
+.bingo-assignments .bingo-assignment-info { display: grid; flex: 1; gap: 3px; min-width: 0; overflow-wrap: anywhere; }
 .bingo-assignments li small { width: fit-content; font-size: .62rem; letter-spacing: .08em; color: #e6cc9e; }
 .bingo-assignments .player-avatar { flex: 0 0 27px; width: 27px; height: 27px; font-size: .66rem; }
 .bingo-assignments li select { min-height: 32px; width: min(114px, 42%); padding: 3px; font-size: .77rem; }

@@ -1,3 +1,4 @@
+import {SettingHelp} from '../ui/SettingHelp.js';
 import { useState } from 'react';
 import { DEFAULT_TABLE_PO, pokerChipsSchema } from '@confrade/shared';
 import type { Room } from '@confrade/shared';
@@ -34,18 +35,18 @@ export function TableFunds({room,rooms,disabled}:{room:Room;rooms:RoomsModel;dis
   return <details className="details-card table-funds" open={openByDefault}>
     <summary>Ajustar PO</summary>
     <form onSubmit={event=>{event.preventDefault();void adjust(1);}}>
-      <label>Jogador para ajustar PO
+      <SettingHelp name="Jogador para ajustar PO" description="Escolha de quem é o saldo que você quer alterar na mesa."><label>Jogador para ajustar PO
         <select value={player.id} disabled={disabled} onChange={event=>{setSelected(event.target.value);setFeedback('');}}>
           {players.map(candidate=><option key={candidate.id} value={candidate.id}>{candidate.nickname}</option>)}
         </select>
-      </label>
+      </label></SettingHelp>
       <p className="table-funds-balance">Saldo de {player.nickname} <strong>{poFormat.format(balance)} PO</strong></p>
       {pending!==0&&<small>{pending>0?'+':'−'}{poFormat.format(Math.abs(pending))} PO após a mão</small>}
       {deferred&&<small>O ajuste entra no saldo quando a mão terminar.</small>}
-      <label>Quantidade de PO
+      <SettingHelp name="Quantidade de PO" description="Informe quantos PO quer adicionar ou retirar do saldo do jogador escolhido."><label>Quantidade de PO
         <input type="number" inputMode="numeric" min="1" max="1000000000" step="1" value={input} disabled={disabled}
           onChange={event=>setInput(event.target.value)}/>
-      </label>
+      </label></SettingHelp>
       <div className="management-actions table-funds-actions">
         <button type="submit" disabled={disabled||!amount.success}>Adicionar PO</button>
         <button type="button" className="secondary" disabled={disabled||!amount.success||amount.data>balance+pending}

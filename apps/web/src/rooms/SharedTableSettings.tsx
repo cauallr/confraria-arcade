@@ -1,3 +1,4 @@
+import {SettingHelp} from '../ui/SettingHelp.js';
 import {useState} from 'react';
 import {DEFAULT_TABLE_PO, DEFAULT_TABLE_SETTINGS, GAME_CATALOG, pokerChipsSchema} from '@confrade/shared';
 import type {GameId, Room, TableSettings} from '@confrade/shared';
@@ -13,10 +14,10 @@ function Fund({player,value,rooms,disabled}:{player:Player;value:number;rooms:Ro
     if(!parsed.success){setDraft(String(value));return;}
     if(parsed.data!==value) void rooms.command({action:'fund-table',playerId:player.id,amount:parsed.data});
   }
-  return <label>{player.nickname}
+  return <SettingHelp name="Saldo de PO" description="Ajusta o saldo disponível deste participante para todos os jogos da sala. Salva ao sair do campo ou pressionar Enter."><label>{player.nickname}
     <input type="number" inputMode="numeric" aria-label={'PO de '+player.nickname} value={draft} min={0} max={1_000_000_000} disabled={disabled} onBlur={save}
       onChange={event=>setDraft(event.target.value)} onKeyDown={event=>{if(event.key==='Enter') event.currentTarget.blur();}}/>
-  </label>;
+  </label></SettingHelp>;
 }
 
 export function SharedTableSettings({room,rooms,host,disabled,players,order,onOrder}:Props) {
@@ -35,9 +36,9 @@ export function SharedTableSettings({room,rooms,host,disabled,players,order,onOr
   }
   return <section className="shared-table-settings">
     <h3>Lugares e PO da sala</h3>
-    <label>Ordem dos assentos<select value={draft.order} disabled={locked} onChange={event=>setDraft({...draft,order:event.target.value as TableSettings['order']})}>
+    <SettingHelp name="Ordem dos assentos" description="Sorteia os lugares a cada partida ou usa a ordem que o anfitrião montou com as setas abaixo."><label>Ordem dos assentos<select value={draft.order} disabled={locked} onChange={event=>setDraft({...draft,order:event.target.value as TableSettings['order']})}>
       <option value="shuffle">Sortear a cada partida</option><option value="manual">Montar a ordem à mão</option>
-    </select></label>
+    </select></label></SettingHelp>
     {draft.order==='manual'&&<ol className="lobby-seat-order">{order.map((id,index)=>{
       const name=players.find(player=>player.id===id)?.nickname;
       return <li key={id}><strong>{name}</strong>
@@ -47,9 +48,9 @@ export function SharedTableSettings({room,rooms,host,disabled,players,order,onOr
     })}</ol>}
     <div className="table-wager-options">
       {GAME_CATALOG.map(game=><div key={game.id}>
-        <label><input type="checkbox" disabled={locked} checked={draft.bets[game.id].enabled} onChange={event=>changeBet(game.id,{enabled:event.target.checked})}/> Apostar PO no {game.title}</label>
-        <label>PO por rodada · {game.title}<input type="number" min={0} max={10000} value={draft.bets[game.id].amount} disabled={locked||!draft.bets[game.id].enabled}
-          onChange={event=>changeBet(game.id,{amount:Number(event.target.value)})}/></label>
+        <SettingHelp name="Ativar aposta em PO" description="Usa o saldo da sala neste jogo. No Poker, desligar muda para fichas de treino."><label><input type="checkbox" disabled={locked} checked={draft.bets[game.id].enabled} onChange={event=>changeBet(game.id,{enabled:event.target.checked})}/> Apostar PO no {game.title}</label></SettingHelp>
+        <SettingHelp name="PO por rodada" description="Quanto cada participante paga para entrar na rodada. No Poker, zero usa os blinds ou a entrada nas regras do jogo."><label>PO por rodada · {game.title}<input type="number" min={0} max={10000} value={draft.bets[game.id].amount} disabled={locked||!draft.bets[game.id].enabled}
+          onChange={event=>changeBet(game.id,{amount:Number(event.target.value)})}/></label></SettingHelp>
       </div>)}
     </div>
     {draft.bets['twenty-one'].enabled&&draft.bets['twenty-one'].amount>0&&room.settings.scoring==='gold'&&

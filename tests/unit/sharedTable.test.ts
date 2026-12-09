@@ -71,8 +71,11 @@ describe('configuração geral de mesa',()=>{
     now=6000;
     expect(service.expire(room().code,service.deadline(room().code)!.key)).toBe(true);
     expect(room().openingMoves).toBe(true);
-    now+=600;
-    expect(service.expire(room().code,service.deadline(room().code)!.key)).toBe(true);
+    for(let choice=0;choice<2;choice++) {
+      const deadline=service.deadline(room().code)!;
+      now=deadline.at;
+      expect(service.expire(room().code,deadline.key)).toBe(true);
+    }
     expect(room().round?.phase).toBe('finished');
     expect(room().po).toEqual({[host.id]:220,[guest.id]:30});
     expect(room().tablePot).toMatchObject({amount:40,settled:true,winners:[host.id]});
@@ -84,6 +87,38 @@ describe('configuração geral de mesa',()=>{
     expect(send(host,{action:'start-round',playerIds:[host.id,guest.id],expectedRoomRevision:room().revision}).ok).toBe(true);
     expect(room().poker?.players.map(player=>player.stack)).toEqual([195,190]);
     expect(room().po).toEqual({[host.id]:220,[guest.id]:30});
+  });
+
+  it('preserva o turno completo sem pré-escolha e executa só as decisões enviadas',()=>{
+    let now=1000;
+    const sessions=new MemorySessionStore();
+    const service=new RoomService(new MemoryRoomRepository(),sessions,{codeGenerator:()=> 'ABCDEFGH',now:()=>now,deckFactory:()=>orderedDeck(['10','9','9','K','8','K','4'])});
+    const host=sessions.connect(undefined,'host').session;
+    const guest=sessions.connect(undefined,'guest').session;
+    const send=(who:typeof host,input:RoomInput)=>service.execute(who,who.socketId,{...input,requestId:randomUUID()}).response;
+    const room=()=>service.snapshot('ABCDEFGH')!;
+    expect(send(host,{action:'create',nickname:'Aurora',gameId:'twenty-one'}).ok).toBe(true);
+    expect(send(host,{action:'configure-shared-table',settings:{...DEFAULT_TABLE_SETTINGS,order:'manual'}}).ok).toBe(true);
+    expect(send(host,{action:'configure-game',settings:{...BASIC_CONFIG,...TABLE_21_DEFAULTS},expectedRoomRevision:room().revision}).ok).toBe(true);
+    expect(send(guest,{action:'join',nickname:'Lia',code:room().code}).ok).toBe(true);
+    expect(send(host,{action:'decide',targetId:guest.id,approve:true}).ok).toBe(true);
+    expect(send(host,{action:'start-round',playerIds:[host.id,guest.id],expectedRoomRevision:room().revision}).ok).toBe(true);
+    const planning=room();
+    expect(send(guest,{action:'game-intent',playerId:guest.id,roundId:planning.round!.id,move:'stand'}).ok).toBe(true);
+    now=planning.decisionAt!;
+    expect(service.expire(room().code,service.deadline(room().code)!.key)).toBe(true);
+    const acting=room();
+    expect(acting.round?.currentPlayerId).toBe(host.id);
+    expect(acting.match?.turnDeadline).toBe(now+12000);
+    expect(soundEvents(planning,acting,host.id)).toContain('turn');
+    expect(soundEvents(planning,acting,guest.id)).not.toContain('turn');
+    expect(send(host,{action:'game-action',playerId:host.id,roundId:acting.round!.id,expectedRevision:acting.round!.revision,move:'stand'}).ok).toBe(true);
+    expect(room().openingMoves).toBe(true);
+    expect(soundEvents(acting,room(),guest.id)).not.toContain('turn');
+    const opening=service.deadline(room().code)!;
+    now=opening.at;
+    expect(service.expire(room().code,opening.key)).toBe(true);
+    expect(room().round?.phase).toBe('finished');
   });
 
   it('aguarda o jogador parar com 21 e só revela as cartas do estouro quando ele escolhe',()=>{

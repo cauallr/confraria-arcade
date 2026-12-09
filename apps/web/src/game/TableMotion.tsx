@@ -1,4 +1,5 @@
 import {useLayoutEffect,useRef} from 'react';
+import {RUNE_VALUE_NAMES} from '@confrade/shared';
 import type {Room} from '@confrade/shared';
 import type {SoundModel} from '../audio/useSoundEffects.js';
 import {presentationEvents,presentationScope} from './presentationEvents.js';
@@ -25,7 +26,6 @@ export function TableMotion({room,viewerId,connected,sound}:{room:Room;viewerId:
     lastReduced.current=reduced;if(!connected)return;
     const incoming=presentationEvents(old,room,viewerId).filter(e=>!seen.current.has(e.id));for(const e of incoming)seen.current.add(e.id);
     if(seen.current.size>256)seen.current=new Set([...seen.current].slice(-128));
-    const owns=(id:string|null)=>!!id&&(id===viewerId||room.npcs.some(n=>n.id===id&&n.controllerId===viewerId));
     const cue=(event:PresentationEvent)=>{
       const s=soundRef.current;
       if(event.kind==='deal')s.play('deal');else if(event.kind==='shuffle')s.play('shuffle');
@@ -36,7 +36,6 @@ export function TableMotion({room,viewerId,connected,sound}:{room:Room;viewerId:
       else if(event.kind==='blackjack'||event.kind==='win')s.play('win');
       else if(event.kind==='push')s.play('finish');
       else if(event.kind==='cancel')s.play('cancel');
-      else if(event.kind==='turn'&&owns(event.playerId))s.play('turn');
     };
     const origin=()=>field.getBoundingClientRect();
     function point(target:Element|null,fallback:Point):Point {if(!target)return fallback;const r=target.getBoundingClientRect(),area=origin();return {x:r.left-area.left+r.width/2,y:r.top-area.top+r.height/2};}
@@ -55,7 +54,7 @@ export function TableMotion({room,viewerId,connected,sound}:{room:Room;viewerId:
     function fly(event:PresentationEvent,from:Point,to:Point,delay=0){
       const node=document.createElement('div');node.className='table-flight rune-flight';node.dataset.flightKind=event.kind==='reveal'?'draw':event.kind;node.dataset.playerId=event.playerId??'';node.setAttribute('aria-hidden','true');
       const card=event.card;
-      if(card&&'value'in card){node.classList.add('flight-face','rune-'+(card.color??'wild'));const value=document.createElement('b');value.textContent=card.value==='reverse'?'↶':card.value==='skip'?'⊘':card.value==='wild'?'✦':card.value==='draw-two'?'+2':card.value==='wild-four'?'+4':card.value;node.append(value);}
+      if(card&&'value'in card){node.classList.add('flight-face','rune-'+(card.color??'wild'));const value=document.createElement('b');value.textContent=card.value==='reverse'?'↶':card.value==='skip'?'⊘':card.value==='wild'?'✦':RUNE_VALUE_NAMES[card.value];node.append(value);}
       else if(card){node.classList.add('flight-face','flight-standard');node.textContent=card.rank+({hearts:'♥',diamonds:'♦',clubs:'♣',spades:'♠'}[card.suit]);}
       else{node.classList.add('flight-back');node.textContent='✦';}
       if(card&&'value'in card&&card.color===null&&event.color){node.classList.add('wild-flight');node.style.setProperty('--chosen-rune-color',({ember:'#c84835',tide:'#248bb3',moss:'#42864e',amethyst:'#8857bd'} as Record<string,string>)[event.color]??'#bc8b5c');node.dataset.chosenColor=event.color;}
