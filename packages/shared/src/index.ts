@@ -2,6 +2,7 @@ import { z } from 'zod';
 import type {TableMessage,TableMessageInput} from './table.js';
 import type { Room, RoomCommand, RoomResponse, SessionReady } from './rooms.js';
 export * from './rooms.js';
+export * from './arcade.js';
 export * from './avatar.js';
 export * from './catalog.js';
 export * from './blackjack.js';

@@ -6,7 +6,11 @@ Plataforma de minijogos multiplayer, com entrada por apelido e cadastro opcional
 
 **Poker** tem uma mesa em tela cheia com Dante, o crupiê. Em **Jogo e regras**, selecione Texas Hold’em sem limite entre 2 a 10 participantes ou Casino Hold’em contra a banca para 1 a 10. Cada assento começa com 200 PO virtuais. O anfitrião pode ajustar os blinds ou a entrada, o tempo, o limite de mãos e o saldo individual em **Detalhes**, inclusive para quem vai entrar na próxima mão. Use **Jogadores** para selecionar participantes e adicionar personagens manuais. A mesa mostra as ações válidas de cada turno, e o botão **Regras** explica os pagamentos e a ordem das mãos.
 
-Aposta de cavalo, Ludo, Quebra-cabeça, Gartic, Truco, Tiro ao alvo, Arco e flecha e Queda de braço aparecem como Em breve.
+**Aposta de cavalo** reúne até 10 apostadores. Escolha entre cinco cavalos em **Apostar**, confirme um bilhete em PO da sala e veja a corrida do camarote. **Histórico**, à esquerda, mostra a ordem de chegada das corridas anteriores. A largada é automática ou antecipada pelo anfitrião. O resultado e o saldo são sincronizados para todos, e cancelar a corrida devolve as apostas.
+
+**Queda de braço** funciona com uma pessoa contra Brasa, o Ferreiro, ou em eliminatórias de até dez participantes. Cada duelista recebe um sorteio diferente de desafios de precisão, alvos surpresa, trajetórias de arraste, sequência numérica e toques rápidos. A arena ocupa toda a tela e as notas aparecem em primeiro plano. Os vencedores avançam na chave e os espectadores podem ver os dois campos.
+
+Ludo, Quebra-cabeça, Gartic, Truco, Tiro ao alvo e Arco e flecha aparecem como Em breve.
 
 ## Cartas e resultados do 21
 

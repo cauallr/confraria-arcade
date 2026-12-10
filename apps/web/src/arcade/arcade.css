@@ -1,0 +1,136 @@
+.arcade-room {
+  --arcade-ink: #f8ead2;
+  --arcade-muted: #cdbfa9;
+  --arcade-gold: #f3cf8a;
+  --arcade-edge: #d8a65b55;
+  --arcade-panel: #201b1af4;
+  min-height: 100dvh;
+  color: var(--arcade-ink);
+  background: #161211;
+  isolation: isolate;
+  padding-bottom: max(5rem, env(safe-area-inset-bottom));
+}
+.arcade-room[data-game="arm-wrestling"] {
+  background: radial-gradient(ellipse at 50% 12%, #5d3428 0%, #171216 72%);
+}
+.arcade-topbar {
+  position: sticky;
+  z-index: 3;
+  top: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: .7rem 1.25rem;
+  padding: .75rem clamp(.75rem, 4vw, 3.5rem);
+  background: #121614f5;
+  border-bottom: 1px solid var(--arcade-edge);
+  box-shadow: 0 .4rem 1.6rem #0004;
+}
+.arcade-brand, .arcade-tools {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+}
+.arcade-brand > span {
+  display: grid;
+  place-items: center;
+  width: 2.15rem;
+  height: 2.15rem;
+  border: 1px solid var(--arcade-edge);
+  border-radius: .5rem;
+  font-size: 1.45rem;
+  color: var(--arcade-gold);
+}
+.arcade-brand h1 {
+  margin: 0;
+  font: 700 clamp(1.18rem, 3.8vw, 1.7rem)/1.12 Georgia, serif;
+  letter-spacing: 0;
+  color: var(--arcade-ink);
+}
+.arcade-brand h1:focus { outline: none; }
+.arcade-tools { flex-wrap: wrap; gap: .4rem; }
+.arcade-tools button { min-height: 2.65rem; padding: .45rem .7rem; font-size: .875rem; }
+.arcade-tools .arcade-fullscreen { font-size: 1.25rem; }
+.arcade-tools button { justify-content: center; }
+.arcade-main { width: min(100% - clamp(1rem, 6vw, 6rem), 78rem); margin: clamp(1.3rem, 7vh, 4.6rem) auto 0; }
+.arcade-panel {
+  min-width: 0;
+  border: 1px solid var(--arcade-edge);
+  border-radius: 1rem;
+  background: var(--arcade-panel);
+  box-shadow: 0 1.5rem 3rem #03060375, inset 0 1px #ffefdc0d;
+}
+.arcade-panel-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: .6rem;
+  margin-bottom: 1rem;
+}
+.arcade-panel-heading h2, .arm-result h3 { margin: 0; font: 700 clamp(1.3rem, 4vw, 2.15rem)/1.1 Georgia, serif; overflow-wrap: anywhere; }
+.arcade-round { color: var(--arcade-gold); font-size: .79rem; margin: 0 0 .23rem; }
+.arcade-timer, .arcade-state {
+  flex-shrink: 0;
+  padding: .4rem .65rem;
+  border: 1px solid var(--arcade-edge);
+  border-radius: .45rem;
+  background: #0c120e66;
+  color: var(--arcade-gold);
+  font-weight: 750;
+  font-size: .84rem;
+}
+.arcade-timer { font-size: 1.12rem; font-variant-numeric: tabular-nums; }
+.arcade-next {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .85rem;
+  flex-wrap: wrap;
+  margin-top: 1rem;
+}
+.arcade-alert {
+  border: 1px solid #f3957475;
+  background: #352018;
+  color: #ffe8d7;
+  padding: .7rem 1rem;
+  border-radius: .6rem;
+}
+.arcade-rules { display: grid; gap: .75rem; margin: .7rem 0; padding-inline-start: 1.25rem; line-height: 1.55; }
+
+.arm-balance {
+  position: relative;
+  margin-top: .38rem;
+  height: .7rem;
+  border: 1px solid #ebcb9b61;
+  border-radius: .6rem;
+  background: linear-gradient(90deg, #b7543f, #4b3b37 49%, #ebcb9b 50%, #3a4946 51%, #4a898f);
+}
+.arm-balance > span {
+  position: absolute;
+  left: var(--pointer);
+  top: 50%;
+  width: .94rem;
+  height: .94rem;
+  transform: translate(-50%, -50%) rotate(45deg);
+  background: var(--arcade-gold);
+  border: 2px solid #442811;
+  transition: left .4s ease-out;
+}
+@media (max-width: 460px) {
+  .arcade-topbar { padding: .5rem .65rem; gap: .35rem .7rem; }
+  .arcade-brand { width: 100%; }
+  .arcade-tools { width: 100%; }
+  .arcade-tools button { min-width: 2.75rem; min-height: 2.75rem; padding-inline: .62rem; }
+  .arcade-tools .sound-toggle > span:last-child, .arcade-tools .table-pause-label { display: none; }
+  .arcade-tools .table-menu-trigger { margin-left: auto; }
+  .arcade-room { min-height: calc(100dvh - 4rem); padding-bottom: .8rem; }
+  .arcade-room ~ .table-chat[data-open="false"] { position: static; margin: .2rem .65rem .45rem; }
+  .arcade-room ~ .table-chat .table-chat-toggle { min-height: 2.75rem; }
+}
+@media (max-height: 520px) and (min-width: 561px) and (orientation: landscape) {
+  .arcade-topbar { position: static; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .arm-balance > span, .arm-scene::before { transition: none; }
+}

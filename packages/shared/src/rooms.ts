@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { armMoveSchema, horseNumberSchema, horseStakeSchema, publicArmDuelSchema, publicHorseRaceSchema } from './arcade.js';
 import {avatarDataSchema,avatarIdSchema} from './avatar.js';
 import { gameIdSchema } from './catalog.js';
 import { publicRoundSchema } from './blackjack.js';
@@ -31,6 +32,7 @@ export const roomSchema = z.object({
   flow: z.object({ serverTime: z.number(), nextAt: z.number().nullable(), pausedAt: z.number().nullable(), waiting: z.boolean() }).strict().optional(),
   pokerSettings: pokerSettingsSchema.optional(), pokerFunds: z.record(z.uuid(), z.number().int().nonnegative()).optional(), poker: publicPokerSchema.nullable().optional(),
   pokerParticipants: z.array(z.uuid()).max(ROOM_CAPACITY + 10).optional(), pokerQueue: z.array(z.uuid()).max(ROOM_CAPACITY).optional(), pokerIncoming: z.array(z.uuid()).max(10).optional(), pokerAdjustments: z.record(z.uuid(), z.number().int()).optional(),
+  horseRace: publicHorseRaceSchema.optional(), armDuel: publicArmDuelSchema.optional(),
   bingoSettings: bingoSettingsSchema.optional(), bingoCardCounts: z.record(z.uuid(), bingoCardCountSchema).optional(), bingoAutoNpcs: z.array(z.uuid()).max(10).optional(), bingo: publicBingoSchema.nullable().optional(),
 }).strict();
 const commandId = { requestId: z.uuid() };
@@ -70,6 +72,9 @@ export const roomCommandSchema = z.discriminatedUnion('action', [
   z.object({ ...commandId, action: z.literal('fund-poker'), playerId: z.uuid(), amount: pokerChipsSchema }).strict(),
   z.object({ ...commandId, action: z.literal('poker-action'), playerId: z.uuid(), handId: z.uuid(), expectedRevision: z.number().int().positive(), move: pokerMoveSchema }).strict(),
   z.object({ ...commandId, action: z.literal('poker-next'), handId: z.uuid(), expectedRevision: z.number().int().positive() }).strict(),
+  z.object({ ...commandId, action: z.literal('horse-bet'), roundId: z.uuid(), playerId: z.uuid(), horse: horseNumberSchema, amount: horseStakeSchema }).strict(),
+  z.object({ ...commandId, action: z.literal('horse-start'), roundId: z.uuid() }).strict(),
+  z.object({ ...commandId, action: z.literal('arm-input'), roundId: z.uuid(), playerId: z.uuid(), beat: z.number().int().positive(), move: armMoveSchema }).strict(),
   z.object({ ...commandId, action: z.literal('configure-bingo'), settings: bingoSettingsSchema, expectedRoomRevision: z.number().int().positive() }).strict(),
   z.object({ ...commandId, action: z.literal('configure-bingo-cards'), playerId: z.uuid(), count: bingoCardCountSchema.nullable(), expectedRoomRevision: z.number().int().positive() }).strict(),
   z.object({ ...commandId, action: z.literal('configure-bingo-npc'), npcId: z.uuid(), autoMark: z.boolean(), expectedRoomRevision: z.number().int().positive() }).strict(),
@@ -86,7 +91,7 @@ export const roomCommandSchema = z.discriminatedUnion('action', [
   z.object({ ...commandId, action: z.literal('start-round'), playerIds: z.array(z.uuid()).min(1).max(10).refine((ids) => new Set(ids).size === ids.length), expectedRoomRevision: z.number().int().positive() }).strict(),
   z.object({ ...commandId, action: z.literal('game-action'), move: z.enum(['hit', 'stand','double','split']), playerId:z.uuid().optional(), roundId: z.uuid(), expectedRevision: z.number().int().positive() }).strict(),
 ]);
-export const roomErrorSchema = z.enum(['SERVER_BUSY', 'ROOM_BLOCKED', 'INVALID_PAYLOAD', 'ROOM_NOT_FOUND', 'ROOM_FULL', 'ALREADY_IN_ROOM', 'NOT_IN_ROOM', 'FORBIDDEN', 'MEMBER_NOT_FOUND', 'REQUEST_NOT_PENDING', 'HOST_MUST_CLOSE', 'SESSION_REPLACED', 'RATE_LIMITED', 'COMMAND_CONFLICT', 'INTERNAL_ERROR', 'ROUND_IN_PROGRESS', 'GAME_NOT_AVAILABLE', 'INVALID_ROSTER', 'STALE_STATE', 'NOT_YOUR_TURN', 'NOT_A_PLAYER', 'ROUND_NOT_PLAYING','MATCH_IN_PROGRESS','MATCH_FINISHED','ILLEGAL_MOVE','INSUFFICIENT_GOLD','GOLD_REQUIRED', 'DUPLICATE_21_WAGER', 'BINGO_INCOMPLETE', 'BINGO_PAUSED', 'BINGO_NOT_DRAWN', 'BINGO_SUBMITTED', 'BINGO_NPC_AUTOMATIC', 'POKER_FUNDS', 'TABLE_PAUSED']);
+export const roomErrorSchema = z.enum(['SERVER_BUSY', 'ROOM_BLOCKED', 'INVALID_PAYLOAD', 'ROOM_NOT_FOUND', 'ROOM_FULL', 'ALREADY_IN_ROOM', 'NOT_IN_ROOM', 'FORBIDDEN', 'MEMBER_NOT_FOUND', 'REQUEST_NOT_PENDING', 'HOST_MUST_CLOSE', 'SESSION_REPLACED', 'RATE_LIMITED', 'COMMAND_CONFLICT', 'INTERNAL_ERROR', 'ROUND_IN_PROGRESS', 'GAME_NOT_AVAILABLE', 'INVALID_ROSTER', 'STALE_STATE', 'NOT_YOUR_TURN', 'NOT_A_PLAYER', 'ROUND_NOT_PLAYING','MATCH_IN_PROGRESS','MATCH_FINISHED','ILLEGAL_MOVE','INSUFFICIENT_GOLD','GOLD_REQUIRED', 'DUPLICATE_21_WAGER', 'BINGO_INCOMPLETE', 'BINGO_PAUSED', 'BINGO_NOT_DRAWN', 'BINGO_SUBMITTED', 'BINGO_NPC_AUTOMATIC', 'POKER_FUNDS', 'WAGER_FUNDS', 'WAGER_LOCKED', 'TABLE_PAUSED']);
 export const roomResponseSchema = z.discriminatedUnion('ok', [
   z.object({ ok: z.literal(true), requestId: z.uuid(), room: roomSchema.nullable() }).strict(),
   z.object({ ok: z.literal(false), requestId: z.string(), code: roomErrorSchema }).strict(),
@@ -104,6 +109,8 @@ export type RoomInput = RoomCommand extends infer Command ? Command extends Room
 export const roomErrorMessages: Record<RoomErrorCode, string> = {
   BINGO_INCOMPLETE: 'Complete as marcações desta cartela antes de pedir Bingo.',
   BINGO_NOT_DRAWN: 'Marque apenas os números da sua cartela que já saíram no sorteio.',
+  WAGER_FUNDS: 'Saldo de PO insuficiente para esta aposta.',
+  WAGER_LOCKED: 'A aposta já foi confirmada para esta corrida.',
   POKER_FUNDS: 'Defina PO suficientes para todos os assentos desta mesa.',
   TABLE_PAUSED: 'A mesa está pausada. Aguarde o anfitrião retomar.',
   BINGO_NPC_AUTOMATIC: 'A cartela deste NPC é marcada pelo sorteio. Você ainda pode pedir Bingo por ele.',

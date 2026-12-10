@@ -3,7 +3,7 @@ import type { Room } from '@confrade/shared';
 import type { RoomsModel } from './types.js';
 
 export function MemberList({ room, rooms, disabled }: { room: Room; rooms: RoomsModel; disabled: boolean }) {
-  const current=room.poker?.players??room.bingo?.players??room.discard?.round.players??room.round?.players??[];
+  const current=room.horseRace?.players??room.armDuel?.roster??room.poker?.players??room.bingo?.players??room.discard?.round.players??room.round?.players??[];
   const host = room.hostId === rooms.participantId;
   const canQueue=!!room.flow;
   const me = room.members.find((member) => member.id === rooms.participantId);

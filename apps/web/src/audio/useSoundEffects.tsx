@@ -13,6 +13,7 @@ const notes:Record<SoundCue,number[]>={deal:[380,460,540],draw:[450],play:[600],
   'bingo-match':[715,955,1200], 'bingo-roll':[138,162,125,207,171], 'bingo-ball':[184,588,930], 'bingo-mark':[280,760], 'bingo-erase':[410,245],
   'bingo-paper':[270,390], 'bingo-claim':[440,659,880], 'bingo-line':[392,523,659,784], 'bingo-win':[392,523,659,784,1047,1319],
   'poker-deal':[225,320,418], 'poker-fold':[380,205], 'poker-check':[210,255], 'poker-call':[510,730,450], 'poker-bet':[295,590,890,1170], 'poker-win':[330,440,554,660,880,1108], 'poker-pot':[612,495,385],
+  'horse-gate':[174,277,392,523], 'horse-hooves':[94,76,110],
 };
 const bingoProfiles: Partial<Record<SoundCue, { wave: OscillatorType; step: number; length: number; gain: number; noise?: [number, number] }>> = {
   turn: {wave:'triangle',step:.12,length:.29,gain:.65},
@@ -32,6 +33,8 @@ const bingoProfiles: Partial<Record<SoundCue, { wave: OscillatorType; step: numb
   'poker-bet': { wave: 'triangle', step: .043, length: .14, gain: .27, noise: [.28, 3110] },
   'poker-pot': { wave: 'triangle', step: .037, length: .085, gain: .16, noise: [.17, 2300] },
   'poker-win': { wave: 'sine', step: .088, length: .38, gain: .30 },
+  'horse-gate': { wave: 'triangle', step: .064, length: .17, gain: .29, noise: [.18, 550] },
+  'horse-hooves': { wave: 'sine', step: .078, length: .057, gain: .15, noise: [.16, 310] },
 };
 export function useSoundEffects(room:Room|null,viewerId:string|null,connected:boolean) {
   const [settings,setSettings]=useState(saved);const [audioReady,setAudioReady]=useState(false);const [unavailable,setUnavailable]=useState(false);

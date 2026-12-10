@@ -28,7 +28,9 @@ export function useRooms() {
 
   const acceptRoom = useCallback((next: Room | null) => {
     setRoom((previous) => previous && next && previous.id === next.id && previous.revision > next.revision ? previous : next);
-    if (next) history.replaceState(null, '', `/?room=${next.code}`);
+    if (next && (location.pathname !== '/' || location.search !== `?room=${next.code}`)) {
+      history.replaceState(null, '', `/?room=${next.code}`);
+    }
   }, []);
   const bindSocket = useCallback((socket: ArcadeSocket) => {
     socketRef.current = socket;
@@ -93,15 +95,16 @@ export function useRooms() {
   const command = useCallback(async (input: RoomInput) => {
     const socket = socketRef.current;
     const mark = input.action === 'bingo-mark' ? bingoMarkKey(input.ticketId, input.ball) : null;
+    const pulse = input.action === 'arm-input';
     if (!socket?.connected || (mark ? marksInFlight.current.has(mark) : busyRef.current)) return;
     if (mark) {
       marksInFlight.current.add(mark);
       setPendingBingoMarks(new Set(marksInFlight.current));
-    } else {
+    } else if (!pulse) {
       busyRef.current = true;
       setBusy(true);
     }
-    setError(null); setNotice(null);
+    if (!pulse) { setError(null); setNotice(null); }
     const current = generation.current;
     const requestId = createRequestId();
     const stored=input.action==='create'?readRulePreferences():undefined;
@@ -115,7 +118,7 @@ export function useRooms() {
       const result = roomResponseSchema.parse(await socket.timeout(5000).emitWithAck('room:command', { ...input,...(preferences?{preferences}:{}),requestId }));
       if (current !== generation.current) return;
       if (result.requestId !== requestId) throw new Error('Response mismatch');
-      if (!result.ok) { setError(roomErrorMessages[result.code]); return; }
+      if (!result.ok) { if (!pulse || result.code === 'RATE_LIMITED') setError(roomErrorMessages[result.code]); return; }
       acceptRoom(result.room);
       if(input.action==='game-action'&&(input.move==='double'||input.move==='split')) window.dispatchEvent(new CustomEvent('confrade:effect',{detail:input.move}));
       if(result.room?.hostId===participantId&&['configure-game','configure-discard','configure-table','configure-poker','configure-shared-table'].includes(input.action)) {
@@ -128,13 +131,13 @@ export function useRooms() {
       }
       return true;
     } catch {
-      if (current === generation.current) setError('Não foi possível confirmar a ação. Confira a conexão antes de tentar novamente.');
+      if (!pulse && current === generation.current) setError('Não foi possível confirmar a ação. Confira a conexão antes de tentar novamente.');
     } finally {
       if (current === generation.current) {
         if (mark) {
           marksInFlight.current.delete(mark);
           setPendingBingoMarks(new Set(marksInFlight.current));
-        } else {
+        } else if (!pulse) {
           busyRef.current = false;
           setBusy(false);
         }

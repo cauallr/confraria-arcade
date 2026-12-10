@@ -1,7 +1,7 @@
 import {SettingHelp} from '../ui/SettingHelp.js';
 import {useState} from 'react';
-import {DEFAULT_TABLE_PO, DEFAULT_TABLE_SETTINGS, GAME_CATALOG, pokerChipsSchema} from '@confrade/shared';
-import type {GameId, Room, TableSettings} from '@confrade/shared';
+import {DEFAULT_TABLE_PO, DEFAULT_TABLE_SETTINGS, GAME_CATALOG, pokerChipsSchema, tableGameSchema} from '@confrade/shared';
+import type {TableGame, Room, TableSettings} from '@confrade/shared';
 import type {RoomsModel} from './types.js';
 
 type Player={id:string;nickname:string};
@@ -26,7 +26,11 @@ export function SharedTableSettings({room,rooms,host,disabled,players,order,onOr
   const locked=disabled||!host;
   const dirty=JSON.stringify(draft)!==JSON.stringify(applied);
   const valid=Object.values(draft.bets).every(bet=>Number.isInteger(bet.amount)&&bet.amount>=0&&bet.amount<=10000);
-  function changeBet(game:GameId, change:Partial<TableSettings['bets'][GameId]>) {
+  const wagerGames = GAME_CATALOG.flatMap(game => {
+    const id = tableGameSchema.safeParse(game.id);
+    return id.success ? [{ id: id.data, title: game.title }] : [];
+  });
+  function changeBet(game:TableGame, change:Partial<TableSettings['bets'][TableGame]>) {
     setDraft(current=>({...current,bets:{...current.bets,[game]:{...current.bets[game],...change}}}));
   }
   function move(index:number,step:number) {
@@ -47,7 +51,7 @@ export function SharedTableSettings({room,rooms,host,disabled,players,order,onOr
       </li>;
     })}</ol>}
     <div className="table-wager-options">
-      {GAME_CATALOG.map(game=><div key={game.id}>
+      {wagerGames.map(game=><div key={game.id}>
         <SettingHelp name="Ativar aposta em PO" description="Usa o saldo da sala neste jogo. No Poker, desligar muda para fichas de treino."><label><input type="checkbox" disabled={locked} checked={draft.bets[game.id].enabled} onChange={event=>changeBet(game.id,{enabled:event.target.checked})}/> Apostar PO no {game.title}</label></SettingHelp>
         <SettingHelp name="PO por rodada" description="Quanto cada participante paga para entrar na rodada. No Poker, zero usa os blinds ou a entrada nas regras do jogo."><label>PO por rodada · {game.title}<input type="number" min={0} max={10000} value={draft.bets[game.id].amount} disabled={locked||!draft.bets[game.id].enabled}
           onChange={event=>changeBet(game.id,{amount:Number(event.target.value)})}/></label></SettingHelp>

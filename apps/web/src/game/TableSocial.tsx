@@ -101,12 +101,13 @@ export function TableSocial({room,rooms,connected,children}:{room:Room|null;room
   const [draft,setDraft]=useState('');
   const [feedback,setFeedback]=useState('');
   const [selected,setSelected]=useState<{roomId:string;id:string}|null>(null);
-  const active=!!(room?.round||room?.poker||room?.bingo||room?.discard);
-  const seats=room?.round?.players??room?.poker?.players??room?.bingo?.players??room?.discard?.round.players??[];
+  const active=!!(room?.round||room?.poker||room?.bingo||room?.discard||room?.horseRace||room?.armDuel);
+  const arcade=room?.horseRace?.players??room?.armDuel?.roster;
+  const seats=arcade??room?.round?.players??room?.poker?.players??room?.bingo?.players??room?.discard?.round.players??[];
   const player=selected?.roomId===room?.id?seats.find(seat=>seat.id===selected?.id):null;
   const member=room?.members.find(m=>m.id===player?.id);
   const ownProfile=player?.id===rooms.participantId;
-  const allowed=connected&&!!rooms.participantId&&seats.some(seat=>seat.id===rooms.participantId);
+  const allowed=connected&&!!rooms.participantId&&(arcade?.filter(seat=>!seat.withdrawn)??seats).some(seat=>seat.id===rooms.participantId);
   const messages=rooms.tableMessages.filter(event=>event.roomId===room?.id);
   async function send(message:TableMessageInput) {
     const ok=await rooms.sendTableMessage(message);

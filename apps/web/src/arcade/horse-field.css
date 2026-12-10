@@ -1,0 +1,87 @@
+.race-vip .race-scene {
+  position: absolute;
+  inset: 59.25% 3.75% auto;
+  height: 18%;
+  pointer-events: none;
+}
+.race-scene-view {
+  position: absolute;
+  inset: -2.15rem 3% 100% 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+.race-scene-view > span {
+  position: absolute;
+  bottom: .48rem;
+  right: 4rem;
+  padding: .22rem .65rem;
+  border: 1px solid #f8d58687;
+  border-radius: .24rem;
+  background: #18141ce8;
+  color: #fff0b6;
+  font: 700 clamp(.63rem,1.2vw,.87rem)/1.2 Georgia, serif;
+}
+.race-pennant {
+  position: absolute;
+  bottom: 0;
+  left: 87.78%;
+  width: 2px;
+  height: 80%;
+  background: #edddb5;
+}
+.race-pennant::after {
+  position: absolute;
+  inset: 0 auto auto 2px;
+  width: 1.5rem;
+  aspect-ratio: 1.63;
+  content: '';
+  background: conic-gradient(#ece2bd 25%, #2f262c 0 50%, #ece2bd 0 75%, #2f262c 0) 0 0 / .5rem .5rem;
+  transform-origin: left;
+  clip-path: polygon(0 0, 100% 11%, 91% 53%, 100% 96%, 0 100%);
+}
+.race-scene[data-stage="racing"]:not([data-paused="true"]) .race-pennant::after,
+.race-scene[data-stage="finished"]:not([data-paused="true"]) .race-pennant::after {
+  animation: race-flag .39s ease-in-out infinite alternate;
+}
+@keyframes race-flag { from { transform: skewY(-5deg) scaleX(.84); } to { transform: skewY(6deg); } }
+.race-scene-track { position: relative; height: 100%; overflow: hidden; }
+.race-lanes { position: absolute; inset: 0; display: grid; grid-template-rows: repeat(5, minmax(0, 1fr)); }
+.race-scene-lane { display: flex; align-items: center; min-height: 0; padding-inline: .44rem; }
+.race-scene-lane[data-picked="true"] { background: color-mix(in srgb,var(--silk) 15%,transparent); }
+.race-scene-lane[data-winner="true"] { background: #ffe6a641; box-shadow: inset 0 0 0 1px #fff1c499; }
+.race-scene-lane span {
+  display: grid;
+  place-items: center;
+  width: clamp(.73rem, 1.9vw, 1.35rem);
+  aspect-ratio: 1;
+  border: 1px solid var(--silk);
+  border-radius: .2rem;
+  background: #281d23;
+  color: var(--silk);
+  font: 800 clamp(.52rem, 1.1vw, .76rem)/1 system-ui;
+}
+.race-finish-post {
+  position: absolute;
+  inset: 0 auto 0 85.1%;
+  width: .44rem;
+  background: conic-gradient(#f7e6bd 25%, #45373b 0 50%, #f7e6bd 0 75%, #45373b 0) 0 0 / .44rem .44rem;
+  transform: translateX(-50%);
+}
+.race-start-gate {
+  position: absolute;
+  inset: 0 auto 0 15.1%;
+  width: .36rem;
+  background: repeating-linear-gradient(180deg, #36261d 0 4px, #dfb77a 4px 8px, #604331 8px 12px);
+  transform: translateX(-50%);
+  transform-origin: top;
+}
+.race-scene:not([data-stage="betting"]) .race-start-gate { animation: vip-gate-open .46s ease-out both; }
+.race-scene[data-paused="true"] .race-start-gate { animation-play-state: paused; }
+@keyframes vip-gate-open { to { transform: translateX(-50%) scaleY(.025); opacity: 0; } }
+.race-scene-canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.race-scene[data-stage="finished"] .race-finish-post { box-shadow: 0 0 .85rem .25rem #fff0b8b5; }
+@media (prefers-reduced-motion: reduce) {
+  .race-scene *, .race-scene ::after { animation: none !important; }
+  .race-scene:not([data-stage="betting"]) .race-start-gate { visibility: hidden; }
+}

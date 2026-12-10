@@ -1,0 +1,160 @@
+.arcade-room[data-game="horse-racing"] {
+  padding: 0;
+  background: #180e16;
+  min-height: 100dvh;
+}
+.arcade-room[data-game="horse-racing"] .arcade-topbar { position: absolute; top: 0; inline-size: 100%; background: #171018ef; }
+.arcade-room[data-game="horse-racing"] .arcade-main { position: relative; width: 100%; margin: 0; min-height: 100dvh; }
+.race-vip {
+  --vip-edge: clamp(.75rem, 3vw, 3rem);
+  --vip-top: clamp(4.6rem, 9vh, 6.4rem);
+  --vip-glass: #221827f4;
+  position: relative;
+  min-height: 100dvh;
+  isolation: isolate;
+  background: url('../assets/horse-vip.webp') center / max(100%, 136dvh) 100% no-repeat #241723;
+}
+.race-vip::after {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  content: '';
+  background: linear-gradient(180deg, #160e1a75, transparent 25%, transparent 77%, #160f17d1);
+}
+.vip-crowd { position: absolute; inset: 31.75% 5% auto; width: 90%; height: 22%; pointer-events: none; }
+.vip-race-hud {
+  position: absolute;
+  z-index: 1;
+  top: var(--vip-top);
+  left: 50%;
+  translate: -50%;
+  display: grid;
+  justify-items: center;
+  gap: .38rem;
+  width: max-content;
+  max-width: calc(100% - 2 * var(--vip-edge));
+  padding: .65rem clamp(.8rem, 2.55vw, 1.7rem);
+  border: 1px solid #f5cc81a4;
+  border-radius: .6rem;
+  background: #211624e8;
+  text-align: center;
+  box-shadow: 0 .6rem 1.3rem #16101d81;
+}
+.vip-race-hud p { margin: 0; color: #f2c695; font: .82rem/1 system-ui; }
+.vip-race-hud strong { font: 750 clamp(1.02rem, 2.45vw, 1.65rem)/1.1 Georgia, serif; }
+.vip-race-hud button { min-height: 2.35rem; padding: .37rem .65rem; }
+.vip-history-tools, .vip-ticket-tools {
+  position: absolute;
+  z-index: 5;
+  top: var(--vip-top);
+}
+.vip-history-tools { left: var(--vip-edge); }
+.vip-ticket-tools { right: var(--vip-edge); }
+.vip-history-tools button, .vip-ticket-tools button { background: #23192ef0; color: #fae0b3; border-color: #e0ac748a; }
+.vip-drawer {
+  position: absolute;
+  z-index: 5;
+  top: calc(var(--vip-top) + 3.2rem);
+  width: min(21rem, calc(100vw - 2 * var(--vip-edge)));
+  max-height: calc(100dvh - var(--vip-top) - 3.8rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--vip-glass);
+  color: #f8ead6;
+  border: 1px solid #e3b577a0;
+  border-radius: .75rem;
+  padding: clamp(.65rem, 2.4vw, 1.05rem);
+  box-shadow: 0 1rem 2rem #080609a8;
+}
+.vip-history { left: var(--vip-edge); }
+.vip-ticket { right: var(--vip-edge); }
+.vip-drawer h2 { margin: 0 0 .6rem; font: 700 1.5rem/1.15 Georgia, serif; }
+.vip-drawer p { margin: .35rem 0 0; line-height: 1.45; }
+.vip-history ol { list-style: none; padding: 0; margin: 0; display: grid; gap: .35rem; }
+.vip-history > ol { gap: .75rem; }
+.vip-history > ol > li { padding: .55rem .65rem; border: 1px solid #e8c2904b; border-radius: .45rem; }
+.vip-history li span { display: inline-block; min-width: 1.6rem; color: #ebba76; }
+.vip-history li strong { display: block; margin-bottom: .45rem; }
+.vip-ticket header { display: flex; align-items: start; justify-content: space-between; gap: .6rem; }
+.vip-ticket header strong { color: #f4c68d; }
+.vip-ticket label { display: grid; gap: .38rem; font: .86rem/1.2 system-ui; }
+.vip-ticket label input[type="number"], .vip-ticket select { width: 100%; min-height: 2.6rem; }
+.vip-horses { display: grid; gap: .29rem; min-width: 0; margin: 0; padding: 0; border: 0; }
+.vip-horses legend { padding: 0; margin: 0 0 .42rem; }
+.vip-horses label {
+  display: flex; align-items: center; min-height: 2.25rem; padding: .3rem .4rem; gap: .45rem;
+  border: 1px solid #b6abbd52; border-radius: .33rem; background: #1b1826; cursor: pointer;
+}
+.vip-horses label:has(input:checked) { border-color: var(--silk); background: #3a3043; }
+.vip-horses input { width: 1rem; height: 1rem; min-height: 0; margin: 0; accent-color: var(--silk); }
+.vip-horses label span { color: var(--silk); font-weight: 850; }
+.race-form { display: grid; gap: .58rem; }
+.race-form > button { min-height: 2.7rem; justify-content: center; }
+.race-chips { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: .33rem; }
+.race-chips button { justify-content: center; min-height: 2.5rem; padding: .32rem; }
+.race-chips button[aria-pressed="true"] { border-color: #f8cb92; }
+.race-receipt { padding: .65rem; border: 1px solid #c697665f; border-radius: .45rem; }
+.vip-ticket-result { position: absolute; z-index: 4; top: calc(var(--vip-top) + 3.1rem); right: var(--vip-edge); margin: 0; padding: .5rem; border-radius: .4rem; background: #242033e8; color: #ffe8a7; }
+.vip-seats {
+  position: absolute;
+  inset: auto max(1%,var(--vip-edge)) 0;
+  z-index: 2;
+  display: grid;
+  justify-items: center;
+  gap: .15rem;
+  padding-bottom: max(.35rem,env(safe-area-inset-bottom));
+  text-align: center;
+}
+.vip-seats h2 { margin: 0; padding: .13rem .5rem; border-radius: .25rem; background: #231524d9; color: #f4c384; font: 700 clamp(.85rem, 1.5vw, 1.2rem)/1.1 Georgia, serif; }
+.vip-seats ul {
+  max-width: 100%;
+  display: flex;
+  align-items: end;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  overflow: auto;
+}
+.vip-seats li {
+  flex: 0 0 auto;
+  display: grid;
+  justify-items: center;
+  width: clamp(4.5rem, 8vw, 7rem);
+  padding: .2rem .2rem 0;
+  color: #ffddb6;
+  border-top: 1px solid #e3ad666e;
+  background: linear-gradient(0deg, #33201cec, #6b3c30b8 80%, #27131a88);
+}
+.vip-seats li[data-your-seat="true"] { border-color: #fae29e; color: #fff3cf; }
+.vip-seats li .table-identity { width: clamp(3rem, 8.1vh, 5.25rem); height: clamp(3rem, 8.1vh, 5.25rem); }
+.vip-seats li span:not(.table-identity) { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .72rem; }
+.race-vip[data-excited="true"] .vip-seats li .table-identity { animation: vip-cheer .48s ease-in-out infinite alternate; }
+.race-vip[data-excited="true"] .vip-seats li:nth-child(even) .table-identity { animation-delay: -.24s; }
+@keyframes vip-cheer { to { translate: 0 -.28rem; rotate: -2deg; } }
+.vip-observer { padding: .12rem .45rem; border-radius: .22rem; background: #1c1224dc; font: .73rem system-ui; }
+.arcade-room[data-game="horse-racing"] .arcade-next { position: absolute; z-index: 3; top: 29%; inset-inline: 15%; margin: 0; }
+.arcade-room[data-game="horse-racing"] .arcade-alert { position: fixed; right: 3%; bottom: 18%; z-index: 12; }
+.arcade-room[data-game="horse-racing"] ~ .table-chat[data-open="false"] { position: fixed; }
+@media (max-width: 639px) {
+  .race-vip { --vip-top: 7rem; }
+  .vip-race-hud { top: calc(var(--vip-top) + 3.25rem); }
+  .vip-drawer { max-height: calc(100dvh - var(--vip-top) - 3.65rem); }
+  .vip-seats li { width: 4.5rem; }
+  .arcade-room[data-game="horse-racing"] .arcade-next { top: 39%; inset-inline: .7rem; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .race-vip { --vip-top: 4.25rem; }
+  .arcade-room[data-game="horse-racing"] .arcade-topbar { flex-wrap: nowrap; gap: .45rem; padding: .3rem .65rem; }
+  .arcade-room[data-game="horse-racing"] .arcade-brand { width: auto; flex: 0 0 auto; }
+  .arcade-room[data-game="horse-racing"] .arcade-brand h1 { font-size: clamp(.95rem,2.6vw,1.4rem); }
+  .arcade-room[data-game="horse-racing"] .arcade-tools { width: auto; flex-wrap: nowrap; gap: .3rem; }
+  .arcade-room[data-game="horse-racing"] .arcade-tools button { gap: .25rem; padding-inline: .55rem; }
+  .arcade-room[data-game="horse-racing"] .sound-toggle > span:last-child,
+  .arcade-room[data-game="horse-racing"] .table-pause-label { display: none; }
+  .vip-race-hud { top: var(--vip-top); padding-block: .33rem; }
+  .vip-race-hud p { font-size: .65rem; }
+  .vip-seats li .table-identity { width: 2.45rem; height: 2.45rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .race-vip[data-excited="true"] .vip-seats li .table-identity { animation: none; }
+}
