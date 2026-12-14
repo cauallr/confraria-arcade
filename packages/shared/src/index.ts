@@ -15,7 +15,11 @@ import { gameViewSchema as baseGameViewSchema } from './blackjack.js';
 import { bingoTicketsSchema } from './bingo.js';
 import { pokerViewSchema } from './poker.js';
 
+export * from './arena.js';
+export * from './physics.js';
 export const gameViewSchema = baseGameViewSchema.extend({
+  partnerCards:z.array(z.number()).optional(),
+  arenaCards:z.array(z.number()).optional(),
   bingo: z.object({ roundId: z.uuid(), tickets: bingoTicketsSchema }).strict().optional(),
   poker: pokerViewSchema.optional(),
   intents: z.record(z.uuid(),z.enum(['hit','stand'])).optional(),

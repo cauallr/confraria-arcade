@@ -1,6 +1,7 @@
+import { ResultBanner } from '../game/ResultBanner.js';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
-import { DEFAULT_TABLE_PO, HORSE_FIELD, HORSE_MAX_STAKE, HORSE_MIN_STAKE, horseStakeSchema } from '@confrade/shared';
+import { horsePayout, DEFAULT_TABLE_PO, HORSE_FIELD, HORSE_MAX_STAKE, HORSE_MIN_STAKE, horseStakeSchema } from '@confrade/shared';
 import type { PublicHorseRace, Room } from '@confrade/shared';
 import type { SoundModel } from '../audio/useSoundEffects.js';
 import { TableIdentity } from '../game/TableSocial.js';
@@ -59,6 +60,7 @@ export function HorseRacing({ race, room, rooms, sound, disabled, connected, his
   useEffect(() => {
     if (!finished || settled.current) return;
     settled.current = true;
+    if(!race.cancelled)play('crowd');
     play(race.cancelled ? 'cancel' : (bet?.returned ?? 0) > 0 ? 'win' : 'finish');
   }, [finished, race.cancelled, bet?.returned, play]);
 
@@ -76,12 +78,13 @@ export function HorseRacing({ race, room, rooms, sound, disabled, connected, his
   }
 
   return <section className="race-vip" aria-label="Camarote do Hipódromo" data-excited={(running || !!winner) && !paused}>
+    {winner && !race.cancelled && <ResultBanner key={race.id} names={[nameOf(winner)]} label="Hipódromo" summary={race.order.map((horse,i) => (i+1)+"º "+nameOf(horse)).join(" · ") + (bet ? " • Retorno "+po.format(bet.returned ?? 0)+" PO" : "")} />}
     <VipCrowd excited={running || !!winner} paused={paused}/>
     <HorseRaceField race={race} paused={paused} chosen={bet?.horse ?? chosen?.number}
       revealed={finished && !race.cancelled} onCrossing={reveal} onLeadChange={setLeading}/>
 
     <div className="vip-race-hud">
-      <p>Corrida {race.number}</p>
+      <p>Corrida {race.number}{player && ' · Saldo '+po.format(balance)+' PO'}</p>
       <strong role={betting ? 'timer' : 'status'} aria-label={betting ? 'Tempo para apostar' : undefined}>
         {betting ? `Apostas · ${seconds}s` : winner ? `${nameOf(winner)} venceu a corrida!` : race.cancelled ? 'Corrida cancelada'
           : race.phase === 'finished' ? 'Na linha de chegada…' : leading ? `${nameOf(leading)} está na frente.` : 'Em corrida'}
@@ -136,6 +139,7 @@ export function HorseRacing({ race, room, rooms, sound, disabled, connected, his
           {[5, 10, 25, 50].map(value => <button type="button" className="secondary" key={value} disabled={locked || value > balance}
             aria-pressed={amount.success && amount.data === value} onClick={() => edit({ amount: String(value) })}>{value}</button>)}
         </div>
+        {chosen && amount.success && <p>Retorno se vencer <strong>{po.format(horsePayout(chosen.number,amount.data))} PO</strong></p>}
         {amount.success && amount.data > balance && <p>Saldo insuficiente.</p>}
         <button type="submit" disabled={locked || !chosen || !amount.success || amount.data > balance}>Confirmar aposta</button>
       </form> : <p>Você está acompanhando esta corrida sem bilhete.</p>}

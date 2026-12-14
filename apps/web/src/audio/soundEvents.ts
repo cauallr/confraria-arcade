@@ -1,5 +1,5 @@
 import type {Room} from '@confrade/shared';
-export type SoundCue='deal'|'draw'|'play'|'stand'|'pass'|'announce'|'reverse'|'skip'|'penalty'|'withdraw'|'win'|'loss'|'finish'|'cancel'|'turn'|'double'|'split'|'invalid'|'shuffle'|'color'|'gold'|'reveal'|'bingo-match'|'bingo-roll'|'bingo-ball'|'bingo-mark'|'bingo-claim'|'bingo-win'|'bingo-paper'|'bingo-erase'|'bingo-line'|'poker-deal'|'poker-fold'|'poker-check'|'poker-call'|'poker-bet'|'poker-win'|'poker-pot'|'horse-gate'|'horse-hooves';
+export type SoundCue='deal'|'draw'|'play'|'stand'|'pass'|'announce'|'reverse'|'skip'|'penalty'|'withdraw'|'win'|'loss'|'finish'|'cancel'|'turn'|'double'|'split'|'invalid'|'shuffle'|'color'|'gold'|'reveal'|'bingo-match'|'bingo-roll'|'bingo-ball'|'bingo-mark'|'bingo-claim'|'bingo-win'|'bingo-paper'|'bingo-erase'|'bingo-line'|'poker-deal'|'poker-fold'|'poker-check'|'poker-call'|'poker-bet'|'poker-win'|'poker-pot'|'horse-gate'|'horse-hooves'|'arm-impact'|'pool-hit'|'pool-pocket'|'crowd';
 export function localTurnKey(room:Room|null, viewerId:string|null):string|null {
   if(!room||!viewerId) return null;
   const poker=room.poker;

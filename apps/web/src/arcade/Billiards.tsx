@@ -1,0 +1,106 @@
+import {useEffect,useMemo,useRef,useState} from 'react';
+import {pockets,safeSpot,simulate} from '@confrade/shared';
+import type {BoardProps} from './ArenaTable.js';
+
+const colors=['#fffaf0','#efba22','#1663b1','#c53230','#713986','#ec7528','#037755','#902433','#15161b'];
+export function Billiards({a,me,blocked,now,send,play}:BoardProps){
+ const [power,setPower]=useState(75);
+ const [angle,setAngle]=useState(0);
+ const [place,setPlace]=useState<{rev:number;x:number;y:number}|null>(null);
+ const [positioning,setPositioning]=useState(false);
+ const table=useRef<HTMLCanvasElement>(null);
+ const shot=a.shot;
+ const path=useMemo(()=>shot?simulate(shot.before,shot.angle,shot.power,true).frames:[],[shot]);
+ const index=shot&&now<a.ready?Math.floor((now-shot.at-180)*.06):path.length;
+ const stroke=!!shot&&index<0;
+ const frame=path[Math.max(0,index)];
+ const active=!blocked&&me===a.turn&&now>=a.ready;
+ const white=place?.rev===a.rev?place:a.balls[0]!;
+ const x=white.x,y=white.y;
+ const heard=useRef(-1);
+ const sunk=useRef(0);
+ useEffect(()=>{
+  if(!frame){sunk.current=0;return;}
+  const count=frame.balls.filter(b=>b.out&&!shot?.before[b.n]?.out).length;
+  if(count>sunk.current)play('pool-pocket');
+  sunk.current=count;
+ },[frame,shot,play]);
+ useEffect(()=>{
+  if(frame?.hit&&heard.current!==index){play('pool-hit');heard.current=index;}
+ },[index,frame,play]);
+ useEffect(()=>{
+  const c=table.current?.getContext('2d');if(!c)return;
+  c.setTransform(1.5,0,0,1.5,30,30);
+  c.fillStyle='#452419';c.fillRect(-20,-20,840,440);
+  const felt=c.createRadialGradient(385,135,20,400,200,460);
+  felt.addColorStop(0,'#288879');felt.addColorStop(1,'#073f37');
+  c.fillStyle=felt;c.fillRect(0,0,800,400);
+  c.strokeStyle='#084335';c.lineWidth=8;c.strokeRect(0,0,800,400);
+  function disk(x:number,y:number,r:number,color:string){
+   c!.beginPath();c!.arc(x,y,r,0,Math.PI*2);c!.fillStyle=color;c!.fill();
+  }
+  for(let i=1;i<8;i++){disk(100*i,-11,2,'#ffdf9e');disk(100*i,411,2,'#ffdf9e');}
+  for(const [u,v] of pockets){disk(u,v,20,'#d9a756');disk(u,v,17,'#080807');}
+  if(active||stroke){
+   const cue=stroke?shot!.before[0]!:{x,y};
+   c.save();c.translate(cue.x,cue.y);c.rotate(stroke?shot!.angle:angle);
+   const dx=Math.cos(angle),dy=Math.sin(angle);
+   let guide=850;
+   if(active){
+    for(const b of a.balls){
+     if(!b.n||b.out)continue;
+     const along=(b.x-x)*dx+(b.y-y)*dy;
+     const normal=(b.x-x)*dy-(b.y-y)*dx;
+     if(along>0&&Math.abs(normal)<22)guide=Math.min(guide,along-Math.sqrt(484-normal*normal));
+    }
+    guide=Math.min(guide,dx>0?(789-x)/dx:dx<0?(11-x)/dx:850,dy>0?(389-y)/dy:dy<0?(11-y)/dy:850);
+    c.beginPath();c.arc(guide,0,11,0,Math.PI*2);c.lineWidth=1.7;c.strokeStyle='#fff9';c.stroke();
+   }
+   c.strokeStyle='#fff8';c.lineWidth=1.5;c.setLineDash([6,5]);c.beginPath();c.moveTo(13,0);c.lineTo(guide,0);if(active)c.stroke();
+   c.setLineDash([]);c.translate(-14-(stroke?shot!.power*Math.min(1,-index/10):power)*.45,0);
+   c.fillStyle='#ebbd78';c.fillRect(-290,-3,290,6);c.fillStyle='#582520';c.fillRect(-290,-5,135,10);
+   c.fillStyle='#e3faff';c.fillRect(-5,-3,5,6);c.restore();
+  }
+  for(const b of frame?.balls??a.balls){
+   if(b.out)continue;
+   const u=!b.n&&active?x:b.x,v=!b.n&&active?y:b.y;
+   const color=colors[b.n>8?b.n-8:b.n]!;
+   disk(u+1,v+3,11,'#00171188');disk(u,v,11,b.n>8?'#fff8e1':color);
+   if(b.n>8){c.save();c.clip();c.fillStyle=color;c.fillRect(u-11,v-6,22,12);c.restore();}
+   if(b.n){disk(u,v,6,'#fff9e9');c.fillStyle='#17171b';c.font='bold 9px sans-serif';c.textAlign='center';c.fillText(String(b.n),u,v+3);}
+   const gloss=c.createRadialGradient(u-3,v-4,2,u,v,11);
+   gloss.addColorStop(0,'#ffffff28');gloss.addColorStop(.55,'#00000000');gloss.addColorStop(1,'#12051488');
+   c.fillStyle=gloss;c.beginPath();c.arc(u,v,11,0,Math.PI*2);c.fill();
+   disk(u-4,v-6,2.6,'#fff9');
+  }
+  if(frame)for(const b of frame.balls)if(b.out&&!shot?.before[b.n]?.out){
+   const prev=path[Math.max(0,index-10)]?.balls[b.n];
+   if(prev&&!prev.out){
+    const drop=path.slice(Math.max(0,index-10),index+1).filter(f=>f.balls[b.n]!.out).length/11;
+    const pocket=pockets.find(([u,v])=>Math.hypot(b.x-u,b.y-v)<22);
+    if(pocket)disk(b.x+(pocket[0]-b.x)*drop,b.y+(pocket[1]-b.y)*drop,11*(1-drop),colors[b.n>8?b.n-8:b.n]!);
+   }
+  }
+ },[a.balls,active,angle,power,frame,x,y,path,shot,index,stroke]);
+ return <>
+ <canvas ref={table} width={1260} height={660} aria-label="Mesa de sinuca" onPointerMove={e=>{
+  if(!active||positioning||e.buttons!==1)return;
+  const r=e.currentTarget.getBoundingClientRect();
+  setAngle(Math.atan2((e.clientY-r.top)*440/r.height-20-y,(e.clientX-r.left)*840/r.width-20-x));
+ }} onPointerDown={e=>{
+  if(!active)return;
+  const rect=e.currentTarget.getBoundingClientRect();
+  const u=(e.clientX-rect.left)*840/rect.width-20,v=(e.clientY-rect.top)*440/rect.height-20;
+  if(positioning&&a.free){
+   if(safeSpot(a.balls,u,v)){setPlace({rev:a.rev,x:u,y:v});setPositioning(false);}else play('invalid');
+  }else setAngle(Math.atan2(v-y,u-x));
+ }}/>
+ {active&&<div className="arena-actions">
+  {a.free&&<button onClick={()=>setPositioning(!positioning)}>{positioning?'Toque no pano':'Mover branca'}</button>}
+  <button aria-label="Girar à esquerda" onClick={()=>setAngle(Math.max(-6.28,angle-.008))}>↶</button>
+  <button aria-label="Girar à direita" onClick={()=>setAngle(Math.min(6.28,angle+.008))}>↷</button>
+  <label>Força {power}% <input type="range" min="1" max="100" value={power} onChange={e=>setPower(+e.target.value)}/></label>
+  <button disabled={positioning} onClick={()=>{play('poker-bet');send({type:'shoot',angle,power,x,y});}}>Tacada</button>
+ </div>}
+ </>;
+}

@@ -1,3 +1,4 @@
+import { ResultBanner } from '../game/ResultBanner.js';
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { BINGO_PRIZE_LABELS as prizes, BINGO_PRIZES_BY_MODE } from '@confrade/shared';
@@ -141,6 +142,7 @@ export default function BingoTable({ room, round, rooms, connected, lanUrls, sou
   return <div className="bingo-room">
     <div className="bingo-environment" aria-hidden="true" style={{ backgroundImage: 'url(' + hall + ')' }} />
     {celebration && <Celebration key={celebration} size={celebration} />}
+    {finished && won && <ResultBanner key={round.id} names={round.players.filter(p => finalClaims.some(c => c.playerId === p.id)).map(p => p.nickname)} label={prizes[round.prize]} summary={round.drawn.length+" bolas sorteadas"} />}
     <header className="bingo-topbar">
       <div className="bingo-brand"><span aria-hidden="true">✦</span><h1 ref={heading} tabIndex={-1}>Salão de Bingo</h1></div>
       <div className="bingo-top-actions">
@@ -159,7 +161,7 @@ export default function BingoTable({ room, round, rooms, connected, lanUrls, sou
           <p className="bingo-round-label">Rodada {String(round.number).padStart(2, '0')}<span aria-hidden="true">◆</span>{prizes[round.prize]}</p>
         </div>
         <BingoDraw round={round} play={play} connected={connected} />
-        {celebration&&<div className="bingo-winner-spotlight" role="status"><span>{prizes[full?'full':'line']}</span><strong>{Array.from(new Set(round.winners[full?'full':'line'].map(claim=>round.players.find(seat=>seat.id===claim.playerId)?.nickname))).filter(Boolean).join(' · ')}</strong></div>}
+        {celebration && !finished &&<div className="bingo-winner-spotlight" role="status"><span>{prizes[full?'full':'line']}</span><strong>{Array.from(new Set(round.winners[full?'full':'line'].map(claim=>round.players.find(seat=>seat.id===claim.playerId)?.nickname))).filter(Boolean).join(' · ')}</strong></div>}
         <BingoAudience room={room} round={round} viewer={rooms.participantId} onInspect={id => { setInspected(id); open('player'); }} />
       </div>
 

@@ -1,8 +1,8 @@
 import {test,expect} from '@playwright/test';
-test('catálogo sem apelido e seis anúncios sem abrir salas indisponíveis',async({page})=>{
-  await page.goto('/');await expect(page.getByTestId('connection-status')).toHaveText('Conectado');await expect(page.getByRole('textbox',{name:'Seu apelido'})).toHaveCount(0);await expect(page.getByTestId('coming-soon-game')).toHaveCount(6);
-  for(const title of ['Ludo','Quebra-cabeça','Gartic','Truco','Tiro ao alvo','Arco e flecha']) {const card=page.getByTestId('coming-soon-game').filter({has:page.getByRole('heading',{name:title,exact:true})});await expect(card).toContainText('Em breve');await expect(card.getByRole('button')).toBeDisabled();}
-  for (const title of ['Bingo', 'Aposta de cavalo', 'Queda de braço']) {
+test('catálogo sem apelido e cinco anúncios sem abrir salas indisponíveis',async({page})=>{
+  await page.goto('/');await expect(page.getByTestId('connection-status')).toHaveText('Conectado');await expect(page.getByRole('textbox',{name:'Seu apelido'})).toHaveCount(0);await expect(page.getByTestId('coming-soon-game')).toHaveCount(5);
+  for(const title of ['Ludo','Quebra-cabeça','Gartic','Tiro ao alvo','Arco e flecha']) {const card=page.getByTestId('coming-soon-game').filter({has:page.getByRole('heading',{name:title,exact:true})});await expect(card).toContainText('Em breve');await expect(card.getByRole('button')).toBeDisabled();}
+  for (const title of ['Truco','Sinuca','Bingo', 'Aposta de cavalo', 'Queda de braço']) {
     await expect(page.getByRole('button',{name:'Jogar '+title,exact:true})).toBeEnabled();
   }
   await expect(page.getByText('Inspirado em UNO.',{exact:false})).toBeVisible();await page.getByRole('button',{name:'Jogar 21',exact:true}).click();await expect(page.getByRole('dialog',{name:'Criar sala de 21'})).toBeVisible();await expect(page.getByRole('button',{name:'Criar sala',exact:true})).toBeInViewport({ratio:1});await page.getByRole('textbox',{name:'Seu apelido'}).fill('Confrade');await page.getByRole('button',{name:'Criar sala',exact:true}).click();await expect(page.getByTestId('selected-game')).toHaveText('Jogo selecionado: 21');

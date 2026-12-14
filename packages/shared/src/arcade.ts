@@ -114,3 +114,5 @@ export const publicArmDuelSchema = z.object({
 }).strict();
 export type PublicArmDuel = z.infer<typeof publicArmDuelSchema>;
 export type ArcadeSeat = z.infer<typeof seatSchema>;
+
+export function horsePayout(horse:number,amount:number){return amount*[2,4,6,8,12][horse-1]!;}

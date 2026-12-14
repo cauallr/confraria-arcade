@@ -1,3 +1,4 @@
+import { ResultBanner } from '../game/ResultBanner.js';
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { ARM_BEATS, ARM_BEAT_MS, ARM_PIN } from '@confrade/shared';
@@ -9,6 +10,7 @@ import { Modal } from '../ui/Modal.js';
 import { controlsSeat, useArcadeCountdown } from './arcade-controls.js';
 import { ArmChallenge } from './ArmChallenge.js';
 import './arm-tournament.css';
+import {ArmScene} from './ArmScene.js';
 
 const judgeLabels = ['MISS', 'ÓTIMO', 'GREAT', 'PERFECT'];
 
@@ -60,17 +62,20 @@ export function ArmWrestling({ duel, room, rooms, disabled, dialogOpen, sound }:
     if (previousPhase.current === duel.phase) return;
     previousPhase.current = duel.phase;
     if (duel.phase === 'duel') play(duel.beat === 1 ? 'announce' : 'draw');
+    if (duel.phase==='feedback')play('arm-impact');
     if (duel.phase === 'feedback' && ownGrade >= 0) play(ownGrade >= 2 ? 'play' : ownGrade === 0 ? 'invalid' : 'stand');
     if (duel.phase === 'finished') play(duel.cancelled ? 'cancel' : duel.championId ? 'win' : 'finish');
   }, [duel.phase, duel.beat, duel.cancelled, duel.championId, ownGrade, play]);
   return <section className="arm-tournament" data-phase={duel.phase} data-view={showBoth ? 'both' : 'player'}
     aria-label="Arena de queda de braço">
+    {finished && champion && !duel.cancelled && <ResultBanner key={duel.id} names={[champion.nickname]} label="Campeão do torneio" />}
     <header className="arm-tournament-head">
       <div><p>Torneio {duel.number} · {duel.roster.length} duelistas</p>
         <h2>{current ? stageName(duel, current.round) : 'Mesa do Ferreiro'}</h2></div>
       <button type="button" className="secondary" onClick={() => setBracket(true)}>Chave do torneio</button>
     </header>
 
+    <ArmScene active={active} paused={room.flow?.pausedAt!=null} force={winner&&finished?(winner.id===duel.players[0].id?1:-1):duel.pressure/ARM_PIN}/>
     <div className="arm-tournament-pressure">
       <strong>{duel.pressure ? `Vantagem de ${leader.nickname}` : 'Forças equilibradas'}</strong>
       <div className="arm-balance" role="meter" aria-label="Pressão do duelo" aria-valuemin={-ARM_PIN} aria-valuemax={ARM_PIN}

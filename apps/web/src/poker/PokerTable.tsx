@@ -1,3 +1,4 @@
+import { ResultBanner } from '../game/ResultBanner.js';
 import { useEffect, useRef, useState } from 'react';
 import type { PokerMove, PublicPoker, Room } from '@confrade/shared';
 import { SoundButton } from '../audio/useSoundEffects.js';
@@ -79,6 +80,8 @@ export default function PokerTable({ room, poker, rooms, connected, lanUrls, sou
   }
 
   return <div className="poker-room" data-paused={paused}>
+    {result && winnerNames && <ResultBanner key={poker.handId} names={poker.winnerIds.map(nameOf)} label={house ? "Contra a banca" : "Resultado da mão"}
+      summary={poker.players.filter(p=>p.payout>0).map(p=>p.nickname+' recebeu '+p.payout+' '+unit).join(' · ')} />}
     <header className="poker-topbar">
       <div className="poker-brand"><span aria-hidden="true">♠</span><h1 ref={heading} tabIndex={-1}>Salão de Poker</h1></div>
       <div className="poker-top-actions">

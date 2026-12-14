@@ -3,6 +3,7 @@ import cage from '../assets/bingo-cage.webp';
 import '../bingo/bingo-lobby.css';
 
 export function GameEmblem({ gameId }: { gameId: GameId }) {
+  if(gameId==='truco'||gameId==='pool') return <span className="game-emblem poker" aria-hidden="true"><span>{gameId==='truco'?'♣':'❽'}</span></span>;
   if (gameId === 'horse-racing') return <span className="game-emblem racing-emblem" aria-hidden="true"><span>♞</span></span>;
   if (gameId === 'arm-wrestling') return <span className="game-emblem arm-emblem" aria-hidden="true"><span>✊</span></span>;
   if (gameId === 'poker') return <span className="game-emblem poker" aria-hidden="true"><span>♠</span></span>;

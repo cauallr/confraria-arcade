@@ -160,6 +160,7 @@ export function HorseRaceField({ race, paused, chosen, revealed, onCrossing, onL
         {HORSE_FIELD.map((horse, index) => <div key={horse.number} className="race-scene-lane" data-picked={horse.number === chosen}
           data-winner={revealed && horse.number === race.order[0]} style={{ '--silk': raceSilks[index] } as CSSProperties}>
           <span>{horse.number}</span>
+          {(revealed||race.phase==='racing')&&<b className="lane-place">{revealed?race.order.indexOf(horse.number)+1:1+race.progress.filter(v=>v>race.progress[index]!).length}º</b>}
         </div>)}
       </div>
       <span className="race-start-gate"/>

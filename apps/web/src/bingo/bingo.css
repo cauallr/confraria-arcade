@@ -777,3 +777,23 @@ main.bingo-main { width: 100%; max-width: none; padding: 0 0 18px; }
 .bingo-seat[data-winning=true] .bingo-seat-avatar {scale:1.27;border-color:#ffdd65;outline:2px solid #ff7db9;}
 .bingo-seat[data-winning=true] .bingo-seat-tag {background:#93386f;color:#fff4a5;border-color:#ffdf79;}
 @keyframes bingo-winner-appear {0%{opacity:0;scale:.65}60%{opacity:1;scale:1.08}100%{opacity:1;scale:1}}
+
+.draw-log { margin-bottom: 1rem; color: #f3d593 }
+.draw-log summary { cursor:pointer; padding-block: .6rem }
+.draw-log ol { display:grid; grid-template-columns:repeat(auto-fit,minmax(86px,1fr)); gap:6px; padding:0; list-style-position:inside; font-variant-numeric:tabular-nums }
+.draw-log li { background:#100d19; border-radius:6px; padding:6px; color:#fff5dc }
+.draw-log li::marker { font-size:.75em; color:#bea382 }
+.draw-log li:first-child { outline:1px solid #ffcc69; background:#52351b }
+
+.cage-orbit {position:absolute;pointer-events:none;left:30%;bottom:39%;height:42%;aspect-ratio:1;translate:-50% 0;border-radius:50%;overflow:hidden;animation:mix-cage .68s linear infinite}
+.cage-orbit i {position:absolute;left:43%;top:43%;width:14%;height:14%;border-radius:50%;background:radial-gradient(circle at 34% 25%,white,#ffd88a 46%,#834023);box-shadow:0 2px 4px #33152099}
+.cage-orbit i:nth-child(even){filter:hue-rotate(145deg)}
+.cage-orbit i:nth-child(3n){filter:hue-rotate(305deg)}
+@media(prefers-reduced-motion:no-preference){
+ .cage-orbit i {animation:mix-ball .32s ease-in-out alternate infinite}
+ .cage-orbit i:nth-child(even){animation-delay:-.21s}
+ .cage-orbit i:nth-child(3n){animation-delay:-.13s}
+ @keyframes mix-cage {to{transform:rotate(360deg)}}
+ @keyframes mix-ball {from{transform:translateY(75%)}to{transform:translateY(285%)}}
+}
+@media(prefers-reduced-motion:reduce){.cage-orbit{display:none}}

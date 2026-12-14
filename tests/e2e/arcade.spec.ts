@@ -36,6 +36,7 @@ test('camarote anima a corrida e mostra somente chegadas passadas no histórico'
     await expect(page.getByRole('radio')).toHaveCount(5);
     await expect(page.getByText(/% de chance|multiplicador/i)).toHaveCount(0);
     await page.getByRole('radio', { name: 'Raio de Bronze' }).check();
+    await expect(page.getByText('Retorno se vencer',{exact:false})).toContainText('20 PO');
     await page.getByRole('button', { name: '25', exact: true }).click();
     await page.getByRole('button', { name: 'Confirmar aposta' }).click();
     await page.getByRole('button', { name: 'Seu bilhete' }).click();
@@ -61,7 +62,13 @@ test('camarote anima a corrida e mostra somente chegadas passadas no histórico'
     await expect.poll(frame).not.toBe(atPause);
     await expect(spectator.getByText(/venceu a corrida!/)).toBeVisible({ timeout: 12_000 });
     await expect(page.getByText(/venceu a corrida!/)).toHaveText(await spectator.getByText(/venceu a corrida!/).innerText());
+    const champion = await spectator.locator('.guild-result b').innerText();
+    await expect(page.locator('.guild-result b')).toHaveText(champion);
+    await expect(page.getByText(/venceu a corrida!/)).toContainText(champion);
+    await spectator.getByRole('button', { name:'Dispensar resultado' }).click();
+    await expect(spectator.locator('.guild-result')).toHaveCount(0);
     await expect(field.locator('[data-winner="true"]')).toHaveCount(1);
+    await expect(field.locator('[data-winner="true"] .lane-place')).toHaveText('1º');
     await spectator.getByRole('button', { name: 'Histórico', exact: true }).click();
     await expect(spectator.getByRole('list', { name: 'Chegada da corrida 1' }).getByRole('listitem')).toHaveCount(5);
   } finally {
@@ -83,6 +90,8 @@ test('torcida vê os dois campos diferentes de um torneio com três jogadores', 
     }
     await page.getByRole('button', { name: 'Iniciar partida' }).click();
     await expect(guest.getByRole('region', { name: 'Arena de queda de braço' })).toBeVisible();
+    await expect(guest.locator('.arm-scene')).toBeVisible();
+    if(process.env.ARENA_CAPTURE)await guest.screenshot({path:'.cache/arm-portrait.png',fullPage:true});
     await guest.getByRole('button', { name: 'Chave do torneio' }).click();
     await expect(guest.getByRole('dialog', { name: 'Chave do torneio' })).toContainText('Avanço direto');
     await guest.keyboard.press('Escape');

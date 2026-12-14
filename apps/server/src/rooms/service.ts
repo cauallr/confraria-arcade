@@ -27,8 +27,8 @@ export interface RoomChange { response: RoomResponse; changedCodes: string[]; cl
 export interface RoomAudit { action: 'approve' | 'reject' | 'close' | 'select-game' | 'kick' | 'unblock' | 'deactivate' | 'transfer-host' | 'set-cohost'; roomId: string; actorId: string; targetId?: string; gameId?: GameId }
 
 const nextRoundMs = 7000;
-const pausedActions = new Set<RoomCommand['action']>(['game-action', 'game-intent', 'discard-action', 'poker-action', 'poker-next', 'start-round', 'skip-turn', 'dealer-action', 'bingo-claim', 'bingo-mark', 'bingo-control', 'horse-bet', 'horse-start', 'arm-input']);
-const resumeGames = new Set<GameId>(['bingo', 'poker', 'horse-racing', 'arm-wrestling']);
+const pausedActions = new Set<RoomCommand['action']>(['game-action', 'game-intent', 'discard-action', 'poker-action', 'poker-next', 'start-round', 'skip-turn', 'dealer-action', 'bingo-claim', 'bingo-mark', 'bingo-control', 'horse-bet', 'horse-start', 'arm-input','arena']);
+const resumeGames = new Set<GameId>(['bingo', 'poker', 'horse-racing', 'arm-wrestling','truco','pool']);
 
 export class RoomService {
   private readonly avatars=new AvatarStore();
@@ -83,7 +83,7 @@ export class RoomService {
     const tablePot=room.tablePot?{amount:room.tablePot.amount,settled:room.tablePot.settled,winners:room.tablePot.winners}:undefined;
     const queued=room.seatQueue??[];
     const seating=queued.length?{seatQueue:[...queued],seatIncoming:this.nextRoster(room).filter(id=>queued.includes(id))}:{};
-    const arcade = { ...(room.horseRace ? { horseRace: publicHorseRace(room.horseRace) } : {}),
+    const arcade = { ...(room.arena?{arena:structuredClone(room.arena.a)}:{}), ...(room.horseRace ? { horseRace: publicHorseRace(room.horseRace) } : {}),
       ...(room.armDuel ? { armDuel: publicArmDuel(room.armDuel) } : {}) };
     return { ...table,...seating,...arcade,...(tablePot?{tablePot}:{}),...(room.decisionAt!=null?{decisionAt:room.decisionAt}:{}),...(room.openingMoveAt!=null?{openingMoves:true}:{}),...(flow ? {flow} : {}), id: room.id, code: room.code, hostId: room.hostId, cohostId:room.cohostId, revision: room.revision, selectedGameId: room.selectedGameId, maxPlayers: room.maxPlayers, round:this.roundView(room), settings:{...room.settings},npcs:[...room.npcs.values()].map(p=>({...p})),characterGold:{...room.characterGold},match:room.match?publicMatch(room.match,room.turnDeadline):null,discardSettings:{...room.discardSettings},discard:this.discardSnapshot(room), ...bingo, ...poker, capacity: ROOM_CAPACITY, members: [...room.members.values()].map(({ id, nickname, fullName, connected, participation, request, joinedAt,disconnectedAt,absent,avatarId }) => ({ id, nickname, ...(fullName?{fullName}:{}), connected, participation, request, joinedAt,disconnectedAt,absent,avatarId })) };
   }
@@ -93,6 +93,8 @@ export class RoomService {
     if (!room) return null;
     const member = room.members.get(session.id);
     const administration=session.id===room.hostId?{blocked:[...room.blocked.values()].map(p=>({...p}))}:undefined;
+    if(room.arena)return {roomId:room.id,roomRevision:room.revision,round:null,hand:null,arenaCards:handFor(room.arena,session.id),
+      partnerCards:partnerHand(room.arena,session.id),...(administration?{administration}:{})};
     if (room.poker) {
       const state = room.poker;
       const hands = state.players.filter(player => player.cards.length && this.controlsPokerSeat(room, member, player))
@@ -245,7 +247,7 @@ export class RoomService {
           if(room.discard?.phase==='active') room.discard=endDiscard(room.discard);
           if (room.poker && room.poker.phase !== 'result') endPoker(room.poker);
           this.applyPokerAdjustments(room, Object.keys(room.pokerAdjustments ?? {}));
-          this.preserveGold(room);this.clearFlow(room);room.round=null;room.match=null;room.discard=null;room.bingo=null;room.poker=null;room.horseRace=null;room.armDuel=null;room.selectedGameId=command.gameId;this.syncClock(room);room.revision+=1;
+          this.preserveGold(room);this.clearFlow(room);room.round=null;room.match=null;room.discard=null;room.bingo=null;room.poker=null;room.horseRace=null;room.armDuel=null;delete room.arena;room.selectedGameId=command.gameId;this.syncClock(room);room.revision+=1;
           this.audit({action:'select-game',roomId:room.id,actorId:session.id,gameId:command.gameId});break;
         }
         case 'select-game': {
@@ -257,7 +259,7 @@ export class RoomService {
           if (room.selectedGameId !== command.gameId) {
             this.preserveGold(room);
             this.clearFlow(room);
-            room.selectedGameId = command.gameId; room.round = null;room.match=null;room.discard=null;room.bingo=null;room.poker=null;room.horseRace=null;room.armDuel=null; room.revision += 1;
+            room.selectedGameId = command.gameId; room.round = null;room.match=null;room.discard=null;room.bingo=null;room.poker=null;room.horseRace=null;room.armDuel=null;delete room.arena; room.revision += 1;
             this.audit({ action: 'select-game', roomId: room.id, actorId: session.id, gameId: command.gameId });
           }
           break;
@@ -426,6 +428,12 @@ export class RoomService {
           room.revision++;
           break;
         }
+        case 'arena': {
+          const room=this.requireRoom(session);
+          if(!room.arena||room.arena.a.id!==command.roundId)throw new RoomFailure('STALE_STATE');
+          if(!moveArena(room.arena,session.id,command.rev,command.move,this.now()))throw new RoomFailure('ILLEGAL_MOVE');
+          room.revision++;break;
+        }
         case 'arm-input': {
           const room = this.requireRoom(session);
           const duel = room.armDuel;
@@ -535,6 +543,7 @@ export class RoomService {
         }
         case 'end-match': {
           const room=this.requireRoom(session);this.requireHost(room,session);
+          if(room.arena){this.clearFlow(room);room.arena.a.note='Partida encerrada';room.revision++;break;}
           if (room.poker) {
             endPoker(room.poker);
             this.clearFlow(room);
@@ -593,7 +602,7 @@ export class RoomService {
           room.bingo=null;
           room.poker=null;
           room.horseRace=null;
-          room.armDuel=null;
+          room.armDuel=null;delete room.arena;
           room.round = null;room.match=null;this.syncClock(room); room.revision += 1; break;
         }
         case 'start-round': {
@@ -601,7 +610,7 @@ export class RoomService {
           this.requireHost(room, session);
           const selected=this.canSeatBetweenRounds(room)&&room.match?.round.phase==='finished' ? this.nextRoster(room) : command.playerIds;
           const ids=this.orderSeats(room,selected);
-          this.startSelected(room,ids,command.expectedRoomRevision);
+          this.startSelected(room,ids,command.expectedRoomRevision,command.gallop);
           this.rememberSeated(room,ids);
           if (!room.match && !room.discard && !room.poker) room.roster = ids;
           room.nextAt = null;
@@ -695,6 +704,10 @@ export class RoomService {
   private withdraw(room: StoredRoom, id: string) {
     const bettor = room.horseRace?.players.find(seat => seat.id === id);
     if (bettor) bettor.withdrawn = true;
+    if(room.arena&&!room.arena.a.finished&&room.arena.a.players.some(p=>p.id===id)){
+      const a=room.arena.a;a.finished=true;a.deadline=null;a.note='Partida encerrada por saída';
+      if(a.game!=='gallop')a.winners=a.players.flatMap((_,i)=>i%2!==a.players.findIndex(p=>p.id===id)%2?[i]:[]);
+    }
     if (room.armDuel) withdrawArmDuel(room.armDuel, id, this.clockNow(room));
     if (room.bingo) withdrawBingo(room.bingo, id);
     if (room.poker) withdrawPoker(room.poker, id, this.clockNow(room));
@@ -707,7 +720,7 @@ export class RoomService {
   }
   private roundView(room:StoredRoom) {return room.match?publicMatchRound(room.match,room.shownHands):room.round?blackjack.getPublicState(room.round):null;}
   private preserveGold(room:StoredRoom) {if(room.match) for(const p of room.match.players) if(room.members.has(p.id)||room.npcs.has(p.id)) room.characterGold[p.id]=p.gold; this.savePokerStacks(room);}
-  private requireEditable(room:StoredRoom) {const arcade=room.horseRace??room.armDuel;if(arcade&&(arcade.phase!=='finished'||arcade.deadline!==null)) throw new RoomFailure('MATCH_IN_PROGRESS');if (room.poker && room.poker.phase !== 'result') throw new RoomFailure('MATCH_IN_PROGRESS');if (room.bingo && room.bingo.phase !== 'finished') throw new RoomFailure('MATCH_IN_PROGRESS');if(room.match?.phase==='active'||room.discard?.phase==='active') throw new RoomFailure('MATCH_IN_PROGRESS');if(room.round?.phase==='playing') throw new RoomFailure('ROUND_IN_PROGRESS');}
+  private requireEditable(room:StoredRoom) {if(room.arena&&!room.arena.a.finished)throw new RoomFailure('MATCH_IN_PROGRESS');const arcade=room.horseRace??room.armDuel;if(arcade&&(arcade.phase!=='finished'||arcade.deadline!==null)) throw new RoomFailure('MATCH_IN_PROGRESS');if (room.poker && room.poker.phase !== 'result') throw new RoomFailure('MATCH_IN_PROGRESS');if (room.bingo && room.bingo.phase !== 'finished') throw new RoomFailure('MATCH_IN_PROGRESS');if(room.match?.phase==='active'||room.discard?.phase==='active') throw new RoomFailure('MATCH_IN_PROGRESS');if(room.round?.phase==='playing') throw new RoomFailure('ROUND_IN_PROGRESS');}
   private discardSnapshot(room:StoredRoom) {return room.discard?{...this.discardModule.getPublicState(room.discard),turnDeadline:room.turnDeadline}:null;}
   private controlsPokerSeat(room: StoredRoom, member: Member | undefined, seat: Pick<PokerSeat, 'id' | 'kind' | 'withdrawn'>) {
     return Boolean(member?.connected && !seat.withdrawn && (seat.kind === 'npc'
@@ -818,6 +831,7 @@ export class RoomService {
   private clockNow(room: StoredRoom) { return room.pausedAt ?? this.now(); }
 
   private clearFlow(room: StoredRoom) {
+    if(room.arena){room.arena.a.finished=true;room.arena.a.deadline=null;}
     if (room.horseRace) cancelHorseRace(room.horseRace);
     if (room.armDuel) cancelArmDuel(room.armDuel);
     this.settleHorseBets(room);
@@ -835,6 +849,12 @@ export class RoomService {
     if (paused) room.pausedAt = this.now();
     else {
       const elapsed = this.now() - room.pausedAt!;
+      if(room.arena){
+        const {a,last}=room.arena;a.start+=elapsed;a.ready+=elapsed;
+        if(a.deadline!==null)a.deadline+=elapsed;
+        if(a.shot)a.shot.at+=elapsed;
+        room.arena.last=last.map(v=>v+elapsed);
+      }
       if (room.nextAt != null) room.nextAt += elapsed;
       if (room.turnDeadline != null) room.turnDeadline += elapsed;
       if (room.decisionAt != null) room.decisionAt += elapsed;
@@ -981,7 +1001,18 @@ export class RoomService {
     if(!room.match&&!room.discard) room.roster=ordered;
   }
 
-  private startSelected(room: StoredRoom, ids: string[], revision: number) {
+  private startSelected(room: StoredRoom, ids: string[], revision: number,gallop=false) {
+    const game=room.selectedGameId;
+    if(game==='truco'||game==='pool'||game==='horse-racing'&&gallop){
+      this.requireEditable(room);
+      if(room.revision!==revision)throw new RoomFailure('STALE_STATE');
+      if(ids.length<2||ids.length>Math.min(room.maxPlayers,getCatalogGame(game).maxPlayers)||game==='truco'&&ids.length===3||
+        !ids.every(id=>room.members.has(id)&&this.validPlayer(room,id)))throw new RoomFailure('INVALID_ROSTER');
+      room.horseRace=null;
+      room.arena=createArena(game==='horse-racing'?'gallop':game,ids.map(id=>({id,nickname:room.members.get(id)!.nickname})),this.now());
+      room.revision++;return;
+    }
+    if(room.arena){this.requireEditable(room);delete room.arena;}
     if(room.selectedGameId==='twenty-one'&&room.settings.scoring==='gold'&&this.tableStake(room)>0) {
       throw new RoomFailure('DUPLICATE_21_WAGER');
     }
@@ -1063,7 +1094,7 @@ export class RoomService {
 
   private tableStake(room:StoredRoom) {
     const game = room.selectedGameId;
-    if (!game || game === 'poker' || game === 'horse-racing' || game === 'arm-wrestling') return 0;
+    if (!game || game==='truco'||game==='pool'|| game === 'poker' || game === 'horse-racing' || game === 'arm-wrestling') return 0;
     const bet=room.tableSettings?.bets[game];
     return bet?.enabled?bet.amount:0;
   }
@@ -1144,7 +1175,8 @@ export class RoomService {
   }
   private settlePresence(room:StoredRoom|undefined) {
     if(!room) return false;let changed=false;
-    for(const p of room.members.values()) if(!p.connected&&p.disconnectedAt!==null&&!p.absent&&this.now()>=p.disconnectedAt+30_000){p.absent=true;changed=true;}
+    for(const p of room.members.values()) if(!p.connected&&p.disconnectedAt!==null&&!p.absent&&this.now()>=p.disconnectedAt+30_000){p.absent=true;changed=true;
+      if(room.arena&&!room.arena.a.finished&&room.arena.a.game!=='gallop')this.withdraw(room,p.id);}
     const host=room.members.get(room.hostId);const candidate=this.candidate(room);
     if(host&&!host.connected&&host.disconnectedAt!==null&&this.now()>=host.disconnectedAt+60_000&&candidate){
       this.transferHost(room,candidate.id);changed=true;this.audit({action:'transfer-host',roomId:room.id,actorId:candidate.id,targetId:candidate.id});
@@ -1160,6 +1192,7 @@ export class RoomService {
     if (room.pausedAt == null && room.poker?.deadline != null) {
       deadlines.push({ at: room.poker.deadline, key: 'poker:' + room.poker.handId + ':' + room.poker.revision });
     }
+    if(room.pausedAt==null&&room.arena?.a.deadline!=null)deadlines.push({at:room.arena.a.deadline,key:'arena:'+room.arena.a.id+':'+room.arena.a.deadline});
     if (room.pausedAt == null && room.bingo?.deadline != null) {
       const { id, phase, deadline, drawn } = room.bingo;
       deadlines.push({ at: deadline, key: 'bingo:' + id + ':' + phase + ':' + drawn.length + ':' + deadline });
@@ -1180,6 +1213,7 @@ export class RoomService {
     if(!room||!due||due.key!==key||this.now()<due.at) return false;
     let changed=this.settlePresence(room);
     if (room.pausedAt != null) return changed;
+    if(room.arena?.a.deadline!=null&&this.now()>=room.arena.a.deadline){tickArena(room.arena,this.now());room.revision++;return true;}
     if(room.decisionAt!=null&&this.now()>=room.decisionAt){this.beginOpeningMoves(room);changed=true;}
     if(room.openingMoveAt!=null&&this.now()>=room.openingMoveAt){this.applyOpeningMove(room);changed=true;}
     if (room.nextAt != null && this.now() >= room.nextAt) {
@@ -1233,3 +1267,5 @@ export class RoomService {
 }
 
 
+
+import {createArena,handFor,partnerHand,moveArena,tickArena} from './arena.ts';

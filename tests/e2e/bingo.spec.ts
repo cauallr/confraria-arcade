@@ -51,6 +51,10 @@ test('salão 2.5D mostra jogadores, cartelas configuráveis e espectadores', asy
     await expect(guest.getByText('Sorteio pausado pelo anfitrião')).toBeVisible();
     await expect(guest.locator('.bingo-called')).toHaveText(called);
     await expect(spectator.locator('.bingo-called')).toHaveText(called);
+    await page.getByRole('button', {name:'Painel de bolas'}).click();
+    await page.locator('.draw-log summary').click();
+    await expect(page.locator('.draw-log li').first()).toHaveText(called.replace('Saiu ', ''));
+    await page.keyboard.press('Escape');
     await expect(page.locator('button.bingo-cell[aria-pressed=true]')).toHaveCount(0);
     await guest.reload();
     await expect(guest.getByRole('button', { name: 'Cartela 1', exact: true })).toHaveAttribute('aria-pressed', 'true');

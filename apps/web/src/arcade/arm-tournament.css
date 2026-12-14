@@ -236,3 +236,11 @@
 @media (prefers-reduced-motion: reduce) {
   .arm-tournament:has(.arm-challenge[data-grade]), .arm-challenge[data-grade], .arm-challenge[data-grade]::after, .arm-verdict, .arm-target-board .arm-target { animation: none; }
 }
+
+.arm-scene {display:block;align-self:center;width:min(100%,69vh,750px);height:auto;max-height:21dvh;object-fit:contain;flex-shrink:0}
+.arm-scene + .arm-tournament-pressure {margin-top:.2rem}
+@media(max-height:520px){
+ .arm-tournament-head {position:relative;min-height:15vh}
+ .arm-tournament-head h2{font-size:1rem}
+ .arm-scene {position:absolute;top:4.3rem;left:50%;transform:translateX(-50%);width:35vw;height:16vh;pointer-events:none}
+}

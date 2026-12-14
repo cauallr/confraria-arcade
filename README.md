@@ -10,7 +10,15 @@ Plataforma de minijogos multiplayer, com entrada por apelido e cadastro opcional
 
 **Queda de braço** funciona com uma pessoa contra Brasa, o Ferreiro, ou em eliminatórias de até dez participantes. Cada duelista recebe um sorteio diferente de desafios de precisão, alvos surpresa, trajetórias de arraste, sequência numérica e toques rápidos. A arena ocupa toda a tela e as notas aparecem em primeiro plano. Os vencedores avançam na chave e os espectadores podem ver os dois campos.
 
-Ludo, Quebra-cabeça, Gartic, Truco, Tiro ao alvo e Arco e flecha aparecem como Em breve.
+**Corrida multiplayer** fica em Aposta de cavalo → Jogo e regras → Modalidade. De 2 a 10 pessoas usam espaço ou o botão Galopar por 15 segundos. O servidor limita a cadência a dez passadas por segundo e aceita os últimos pacotes por mais 600 ms. Quem acumular mais passadas vence. Sem apostas.
+
+**Truco Paulista** permite duelo ou duplas em assentos alternados. Vence quem chega a 12. A manilha é a carta seguinte à vira. Os aumentos valem 3, 6, 9 e 12. Na mão de onze, a dupla pode consultar as cartas do parceiro e aceitar por 3 ou correr por 1. Em 11 a 11 as cartas ficam ocultas.
+
+**Sinuca** usa bola 8 para duas pessoas. A primeira bola comum encaçapada em tacada legal define lisas e listradas, inclusive na saída. Acerte primeiro uma bola do seu grupo e encaçape ou faça alguma bola tocar a tabela depois do contato. Falta dá branca na mão ao adversário. Se encaçapar uma bola do seu grupo sem falta, continue. Após limpar o grupo, encaçape a 8 em qualquer caçapa para vencer. A 8 antes da hora ou com falta perde a partida, inclusive na saída.
+
+As três modalidades usam jogadores humanos aprovados, sem NPCs. Em Truco e Sinuca, uma desconexão de 30 segundos encerra a disputa por desistência.
+
+Ludo, Quebra-cabeça, Gartic, Tiro ao alvo e Arco e flecha aparecem como Em breve.
 
 ## Cartas e resultados do 21
 

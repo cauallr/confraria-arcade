@@ -33,6 +33,58 @@ describe('salas multiplayer com sockets reais', () => {
     if (!response.ok || !response.room) throw new Error('Room creation failed');
     return response.room;
   }
+  it('Truco em duplas sincroniza 12 pontos sem revelar mãos privadas à torcida',async()=>{
+    const host=await connect();
+    const others=await Promise.all([connect(),connect(),connect(),connect()]);
+    const fans=others[3]!;
+    const players=[host,...others.slice(0,3)];
+    const privateCards=new Map<Client,number[]>();
+    for(const c of [...players,fans])c.socket.on('game:state',v=>{if(v.arenaCards)privateCards.set(c,v.arenaCards);});
+    const made=await send(host,{action:'create',gameId:'truco',nickname:'Dama'});
+    if(!made.ok||!made.room)throw Error('sala');
+    for(const [i,c] of others.entries()){
+      await send(c,{action:'join',code:made.room.code,nickname:'Pessoa '+(i+1)});
+      if(c!==fans)await send(host,{action:'decide',approve:true,targetId:c.session.participantId});
+    }
+    await expect.poll(()=>host.states.at(-1)?.members.length).toBe(5);
+    const start=await send(host,{action:'start-round',playerIds:players.map(c=>c.session.participantId),expectedRoomRevision:host.states.at(-1)!.revision});
+    if(!start.ok||!start.room?.arena)throw Error('início');
+    const a=start.room.arena;
+    await expect.poll(()=>privateCards.size).toBe(5);
+    expect(privateCards.get(fans)).toEqual([]);
+    expect(new Set([...privateCards.values()].flat().concat(a.vira)).size).toBe(13);
+    expect(fans.states.at(-1)?.arena).not.toHaveProperty('hands');
+    const seat=(i:number)=>players.find(c=>c.session.participantId===a.players[i]!.id)!;
+    const raise={action:'arena',roundId:a.id,rev:a.rev,move:{type:'raise'}} as const;
+    expect((await send(fans,raise)).ok).toBe(false);
+    await send(host,{action:'pause-table',paused:true});
+    expect((await send(seat(0),raise)).ok).toBe(false);
+    await send(host,{action:'pause-table',paused:false});
+    for(let i=0;i<4;i++){
+      expect((await send(seat(i%2),{...raise,rev:a.rev+i})).ok).toBe(true);
+    }
+    expect((await send(seat(0),{...raise,rev:a.rev+4,move:{type:'yes'}})).ok).toBe(true);
+    for(let n=0;n<12;n++){
+      await expect.poll(()=>host.states.at(-1)?.arena?.deadline,{timeout:4500}).toBeNull();
+      const state=host.states.at(-1)!.arena!;
+      if(state.finished)break;
+      const r=await send(seat(state.turn),{...raise,rev:state.rev,move:{type:'card',index:0,covered:false}});
+      expect(r.ok).toBe(true);
+      await expect.poll(()=>host.states.at(-1)?.arena?.rev).toBeGreaterThan(state.rev);
+      if(host.states.at(-1)?.arena?.finished)break;
+    }
+    const result=host.states.at(-1)?.arena;
+    // Three draws void the hand, even at a stake of twelve.
+    if(!result?.finished){
+      expect(result?.tricks).toEqual([-1,-1,-1]);
+      return;
+    }
+    expect(result.winners).toHaveLength(2);
+    expect(Math.max(...result.scores)).toBe(12);
+    await expect.poll(()=>fans.states.at(-1)?.arena?.winners).toEqual(result.winners);
+    expect((await send(host,{action:'return-lobby'})).ok).toBe(true);
+    await expect.poll(()=>fans.states.at(-1)?.arena).toBeUndefined();
+  },25000);
   it('cria sala, recebe espectador e permite só ao host aprovar/rejeitar', async () => {
     const [host, guest, rejected] = await Promise.all([connect(), connect(), connect()]);
     const room = await create(host);

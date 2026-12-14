@@ -1,0 +1,18 @@
+.guild-result {
+  position: fixed; z-index: 55; top: 50%; left: 50%; transform: translate(-50%,-50%);
+  width: min(92vw, 31rem); box-sizing: border-box; max-height: 78dvh; overflow: auto;
+  display: grid; text-align: center; gap: .45rem; padding: 1.5rem 2rem;
+  border: 1px solid #efc579; outline: 1px solid #a27e46; outline-offset: -7px;
+  border-radius: 1.2rem; color: #fff4dd; background: radial-gradient(ellipse at top,#593821,#231619 68%);
+  box-shadow: 0 18px 75px #090508cf, inset 0 0 24px #0007;
+  overflow-wrap: anywhere;
+}
+.guild-result small { text-transform: uppercase; letter-spacing: .14em; color: #eed1a1 }
+.guild-result strong { font: bold clamp(24px,5vw,36px) Georgia,serif; color: #ffd681 }
+.guild-result b { font-size: clamp(19px,4vw,28px) }
+.guild-result span { font-size: 14px; color: #ebd7b4 }
+.guild-result button { position:absolute; top:8px; right:8px; background:none; color:inherit; border:none; padding:0; width:40px; height:40px; font-size:24px; box-shadow:none }
+@media (prefers-reduced-motion: no-preference) {
+  .guild-result { animation: guild-arrival .42s cubic-bezier(.2,.9,.3,1.2) both }
+  @keyframes guild-arrival { from {opacity:0; transform:translate(-50%,-40%) scale(.85)} }
+}

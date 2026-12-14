@@ -48,6 +48,7 @@ export function BingoDraw({ round, play, connected }: { round: PublicBingo; play
     <div className="bingo-stage-plinth" aria-hidden="true" />
     <div className="bingo-stage-props">
       <img src={cage} alt="" className="bingo-cage" width="640" height="640" />
+      {rolling&&<div className="cage-orbit" aria-hidden="true">{Array.from({length:9},(_,i)=><i key={i} style={{rotate:(i*40)+'deg'}}/>)}</div>}
       <div className="bingo-ball-pedestal">
         <div className="bingo-ball-drop" key={last ?? 'start'} data-new={last !== undefined}><BingoBall ball={last} large /></div>
         <span className="bingo-ball-base" aria-hidden="true" />
@@ -76,6 +77,11 @@ export function BingoBoard({ drawn }: { drawn: number[] }) {
   const last = drawn.at(-1);
   return <div className="bingo-board">
     <p>{drawn.length} de {BINGO_BALL_COUNT} bolas sorteadas.</p>
+    {drawn.length > 0 && <details className="draw-log">
+      <summary>Ordem do sorteio · mais recentes primeiro</summary>
+      <ol reversed>{drawn.slice().reverse().map(ball =>
+        <li key={ball}>{bingoLetter(ball)}–{ball}</li>)}</ol>
+    </details>}
     <div className="bingo-board-grid">
       {BINGO_LETTERS.map((letter, column) => <div key={letter} className="bingo-board-row" data-ball={letter}>
         <strong>{letter}</strong>

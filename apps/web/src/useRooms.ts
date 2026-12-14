@@ -95,7 +95,7 @@ export function useRooms() {
   const command = useCallback(async (input: RoomInput) => {
     const socket = socketRef.current;
     const mark = input.action === 'bingo-mark' ? bingoMarkKey(input.ticketId, input.ball) : null;
-    const pulse = input.action === 'arm-input';
+    const pulse = input.action === 'arm-input' || (input.action==='arena' && input.move.type==='tap');
     if (!socket?.connected || (mark ? marksInFlight.current.has(mark) : busyRef.current)) return;
     if (mark) {
       marksInFlight.current.add(mark);
@@ -165,5 +165,5 @@ export function useRooms() {
     : [];
   const administration=privateAuthorized&&room?.hostId===participantId?gameView?.administration:null;
   const intents=privateAuthorized?gameView?.intents:undefined;
-  return { room, tableMessages,sendTableMessage,intents,hand, controlledHands, discardHands, bingoTickets,pokerHands,pendingBingoMarks,administration,participantId, busy, error, notice, replaced, storageWarning, bindSocket, command };
+  return { partnerCards:room && gameView?.roomId===room.id && gameView.roomRevision===room.revision ? gameView.partnerCards : undefined, arenaCards:room && gameView?.roomId===room.id && gameView.roomRevision===room.revision ? gameView.arenaCards : undefined, room, tableMessages,sendTableMessage,intents,hand, controlledHands, discardHands, bingoTickets,pokerHands,pendingBingoMarks,administration,participantId, busy, error, notice, replaced, storageWarning, bindSocket, command };
 }

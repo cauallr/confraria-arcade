@@ -9,6 +9,7 @@ import { BlackjackTable } from './game/BlackjackTable.js';
 import {DiscardTable} from './game/DiscardTable.js';
 import {SoundButton,useSoundEffects} from './audio/useSoundEffects.js';
 
+const ArenaTable=lazy(()=>import('./arcade/ArenaTable.js'));
 const ArcadeTable = lazy(() => import('./arcade/ArcadeTable.js'));
 const PokerTable = lazy(() => import('./poker/PokerTable.js'));
 const BingoTable = lazy(() => import('./bingo/BingoTable.js'));
@@ -29,7 +30,7 @@ export function App() {
   const { status, ping, network, testConnection,connectionNotice,retryConnection } = useFoundation(rooms.bindSocket);
   const sound = useSoundEffects(rooms.room,rooms.participantId,status==='connected');
   const game = rooms.room?.round;
-  return <TableSocial room={rooms.room} rooms={rooms} connected={status==='connected'}>{connectionNotice&&!rooms.replaced&&<div className="game-connection-notice" data-testid="connection-notice" data-state={connectionNotice.kind} role={connectionNotice.kind==='lost'?'alert':'status'}>{(rooms.room?.bingo || rooms.room?.poker || rooms.room?.horseRace || rooms.room?.armDuel) && connectionNotice.kind==='back' ? 'Conexão restabelecida. A mesa foi sincronizada.' : connectionNotice.text}{connectionNotice.kind==='lost'&&<button className="secondary" onClick={retryConnection}>Tentar novamente</button>}</div>}{rooms.room && (rooms.room.horseRace || rooms.room.armDuel) ? <Suspense fallback={<main className="bingo-loading" role="status">Preparando a partida…</main>}>
+  return <TableSocial room={rooms.room} rooms={rooms} connected={status==='connected'}>{connectionNotice&&!rooms.replaced&&<div className="game-connection-notice" data-testid="connection-notice" data-state={connectionNotice.kind} role={connectionNotice.kind==='lost'?'alert':'status'}>{(rooms.room?.bingo || rooms.room?.poker || rooms.room?.horseRace || rooms.room?.armDuel) && connectionNotice.kind==='back' ? 'Conexão restabelecida. A mesa foi sincronizada.' : connectionNotice.text}{connectionNotice.kind==='lost'&&<button className="secondary" onClick={retryConnection}>Tentar novamente</button>}</div>}{rooms.room?.arena ? <Suspense fallback={<p>Preparando a mesa…</p>}><ArenaTable key={rooms.room.arena.id} a={rooms.room.arena} room={rooms.room} rooms={rooms} connected={status==='connected'} sound={sound} lanUrls={network.urls}/></Suspense> : rooms.room && (rooms.room.horseRace || rooms.room.armDuel) ? <Suspense fallback={<main className="bingo-loading" role="status">Preparando a partida…</main>}>
     <ArcadeTable key={rooms.room.id + ':' + rooms.room.selectedGameId} room={rooms.room} rooms={rooms} connected={status === 'connected'} lanUrls={network.urls} sound={sound}/>
   </Suspense> : rooms.room?.poker ? <Suspense fallback={<main className="bingo-loading" role="status">Preparando a mesa de Poker…</main>}>
     <PokerTable key={rooms.room.poker.id} room={rooms.room} poker={rooms.room.poker} rooms={rooms} connected={status === 'connected'} lanUrls={network.urls} sound={sound}/>

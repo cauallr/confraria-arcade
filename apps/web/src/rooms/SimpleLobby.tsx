@@ -28,19 +28,22 @@ export function SimpleLobby({ room, rooms, connected, lanUrls }: RoomLobbyProps 
   const bingo = room.selectedGameId === 'bingo';
   const poker = room.selectedGameId === 'poker';
   const pokerSettings = room.pokerSettings ?? BASIC_POKER_SETTINGS;
+  const [ride,setRide]=useState(false);
+  const gallop=ride&&room.selectedGameId==='horse-racing';
+  const humanOnly=gallop||room.selectedGameId==='pool'||room.selectedGameId==='truco';
   const arcade = room.selectedGameId === 'horse-racing' || room.selectedGameId === 'arm-wrestling' ? room.selectedGameId : null;
   const game = room.selectedGameId ? getCatalogGame(room.selectedGameId) : null;
   const limit = Math.min(room.maxPlayers, game?.maxPlayers ?? room.maxPlayers);
-  const approved = [...room.members.filter((member) => member.connected && member.participation === 'approved'), ...room.npcs];
+  const approved = [...room.members.filter((member) => member.connected && member.participation === 'approved'), ...(humanOnly?[]:room.npcs)];
   const selected = (chosen ?? (approved.length <= limit ? approved.map((member) => member.id) : [])).filter((id) => approved.some((member) => member.id === id));
-  const minimum=poker?(pokerSettings.mode==='table'?2:1):bingo||arcade?1:room.selectedGameId==='discard'||room.settings.mode==='competitive'?2:1;
-  const wagers=room.selectedGameId && room.selectedGameId !== 'horse-racing' && room.selectedGameId !== 'arm-wrestling'
+  const minimum=humanOnly?2:poker?(pokerSettings.mode==='table'?2:1):bingo||arcade?1:room.selectedGameId==='discard'||room.settings.mode==='competitive'?2:1;
+  const wagers=room.selectedGameId && room.selectedGameId!=='pool' && room.selectedGameId!=='truco' && room.selectedGameId !== 'horse-racing' && room.selectedGameId !== 'arm-wrestling'
     ? (room.tableSettings??DEFAULT_TABLE_SETTINGS).bets[room.selectedGameId] : null;
   const minimumPO=poker&&wagers?.enabled?minimumPokerStack(wagers.amount&&pokerSettings.mode==='house'?{...pokerSettings,ante:wagers.amount}:pokerSettings):!poker&&wagers?.enabled?wagers.amount:0;
   const hasPO=selected.every(id=>(room.po?.[id]??room.pokerFunds?.[id]??DEFAULT_POKER_PO)>=minimumPO);
   const compatibleBet=room.selectedGameId!=='twenty-one'||room.settings.scoring!=='gold'||!minimumPO;
-  const funded=compatibleBet&&hasPO&&(poker||bingo||arcade||room.selectedGameId==='discard'||room.settings.scoring!=='gold'||selected.every(id=>room.characterGold[id]!==undefined&&room.characterGold[id]!>=room.settings.stake));
-  const valid = selected.length >= minimum && selected.length <= limit && !!game?.available && funded;
+  const funded=compatibleBet&&hasPO&&(humanOnly||poker||bingo||arcade||room.selectedGameId==='discard'||room.settings.scoring!=='gold'||selected.every(id=>room.characterGold[id]!==undefined&&room.characterGold[id]!>=room.settings.stake));
+  const valid = !(room.selectedGameId==='truco'&&selected.length===3)&&selected.length >= minimum && selected.length <= limit && !!game?.available && funded;
   function toggle(id: string) { setChosen(selected.includes(id) ? selected.filter((value) => value !== id) : [...selected, id]); }
   function tabsKey(event: KeyboardEvent<HTMLDivElement>) {
     if (!['ArrowRight','ArrowLeft','Home','End'].includes(event.key)) return;
@@ -66,7 +69,8 @@ export function SimpleLobby({ room, rooms, connected, lanUrls }: RoomLobbyProps 
       </section>
       <section id="lobby-game-rules" className="lobby-config-section" aria-labelledby="lobby-rules-title">
         <h3 id="lobby-rules-title">Regras {game?'· '+game.title:''}</h3>
-        {arcade ? <ArcadeRules game={arcade}/> : poker?<Suspense fallback={<p role="status">Abrindo as regras do Poker…</p>}>
+        {arcade==='horse-racing'&&host&&<label>Modalidade<select aria-label="Modalidade do hipódromo" value={ride?'ride':'bet'} onChange={e=>setRide(e.target.value==='ride')}><option value="bet">Aposta de cavalos</option><option value="ride">Corrida multiplayer</option></select></label>}
+        {humanOnly ? <p>{gallop?'De 2 a 10 pessoas. Toque ou use espaço por 15 segundos. Vence quem somar mais passadas válidas, até dez por segundo. Sem apostas.':room.selectedGameId==='pool'?'Duas pessoas. A primeira bola válida define o grupo, inclusive na saída. Acerte primeiro seu grupo e toque uma tabela ou encaçape. Falta dá branca na mão. Encaçape a oito sozinha após limpar seu grupo, em qualquer caçapa. Oito antecipada ou com falta perde.':'Truco Paulista para 2 ou 4 pessoas. Duplas alternadas. Primeiro a 12 pontos. Mãos de 1, 3, 6, 9 ou 12. Com 11, aceite por 3 ou corra por 1. Em 11 a 11, cartas às cegas.'}</p> : arcade ? <ArcadeRules game={arcade}/> : poker?<Suspense fallback={<p role="status">Abrindo as regras do Poker…</p>}>
           <PokerLobbyRules key={JSON.stringify(room.pokerSettings)} room={room} rooms={rooms} disabled={disabled} host={host}/>
         </Suspense>:bingo?<Suspense fallback={<p role="status">Carregando regras do Bingo…</p>}>
           <BingoLobbyRules room={room} rooms={rooms} disabled={disabled} host={host}/>
@@ -80,8 +84,8 @@ export function SimpleLobby({ room, rooms, connected, lanUrls }: RoomLobbyProps 
         {tab==='settings'&&<SharedTableSettings key={JSON.stringify(room.tableSettings)} room={room} rooms={rooms} host={host} disabled={disabled} players={approved} order={selected} onOrder={setChosen}/>}
       </section>
     </>}</section>
-    <footer className="lobby-launchbar"><div><strong>{host ? `${selected.length} ${selected.length === 1 ? 'jogador pronto' : 'jogadores prontos'}` : 'Aguardando o anfitrião'}</strong><span>{host ? 'Marque quem joga e inicie. Os outros podem assistir.' : 'A partida abre automaticamente quando começar.'}</span></div>{host && <button className="lobby-start-button" disabled={disabled || !valid} onClick={() => { void rooms.command({ action: 'start-round', playerIds: selected, expectedRoomRevision: room.revision }); }}>Iniciar partida</button>}</footer>
-    {!funded&&<p className="lobby-note">{!hasPO ? 'Defina PO suficientes nos assentos em Jogo e regras.' : 'Informe gold suficiente para todos os selecionados em Jogo e regras, ou escolha jogar sem apostas.'}</p>}{selected.length>limit&&<p className="lobby-note">Selecione até {limit} {limit === 1 ? 'jogador' : 'jogadores'} para começar.</p>}{selected.length<minimum&&<p className="lobby-note">Esta modalidade precisa de pelo menos {minimum} participantes.</p>}<div className="lobby-exit">{host ? <button className="text-button danger" disabled={disabled} onClick={() => setClosing(true)}>Encerrar sala</button> : <button className="text-button" disabled={disabled} onClick={() => { void rooms.command({ action: 'leave' }); }}>Sair da sala</button>}</div>
+    <footer className="lobby-launchbar"><div><strong>{host ? `${selected.length} ${selected.length === 1 ? 'jogador pronto' : 'jogadores prontos'}` : 'Aguardando o anfitrião'}</strong><span>{host ? 'Marque quem joga e inicie. Os outros podem assistir.' : 'A partida abre automaticamente quando começar.'}</span></div>{host && <button className="lobby-start-button" disabled={disabled || !valid} onClick={() => { void rooms.command({ action: 'start-round', gallop, playerIds: selected, expectedRoomRevision: room.revision }); }}>Iniciar partida</button>}</footer>
+    {room.selectedGameId==='truco'&&selected.length===3&&<p>Selecione 2 ou 4 pessoas.</p>}{!funded&&<p className="lobby-note">{!hasPO ? 'Defina PO suficientes nos assentos em Jogo e regras.' : 'Informe gold suficiente para todos os selecionados em Jogo e regras, ou escolha jogar sem apostas.'}</p>}{selected.length>limit&&<p className="lobby-note">Selecione até {limit} {limit === 1 ? 'jogador' : 'jogadores'} para começar.</p>}{selected.length<minimum&&<p className="lobby-note">Esta modalidade precisa de pelo menos {minimum} participantes.</p>}<div className="lobby-exit">{host ? <button className="text-button danger" disabled={disabled} onClick={() => setClosing(true)}>Encerrar sala</button> : <button className="text-button" disabled={disabled} onClick={() => { void rooms.command({ action: 'leave' }); }}>Sair da sala</button>}</div>
     {invite && <Modal title="Convide a confraria" onClose={() => setInvite(false)}><InvitePanel code={room.code} lanUrls={lanUrls}/></Modal>}{closing && <Modal title="Encerrar esta sala?" onClose={() => setClosing(false)}><p>Isso encerra a sala para todos.</p><button onClick={() => { setClosing(false); void rooms.command({ action: 'close' }); }}>Confirmar encerramento</button></Modal>}
   </div>;
 }

@@ -1,3 +1,4 @@
+import { ResultBanner } from '../game/ResultBanner.js';
 import {RevealedResults} from './RevealedResults.js';
 import {TableMotion} from './TableMotion.js';
 import {AnimatedValue} from './AnimatedValue.js';
@@ -44,6 +45,9 @@ export function BlackjackTable({ room, rooms, connected, lanUrls, sound }: { roo
   const inspecting=actorId!==round.currentPlayerId;
   const activeHand=chosen?.hands[handIndex];
   const hand=activeHand?.view;
+  const wins = round.players.filter(p => p.result === 'win').map(p => p.nickname);
+  const pushes = round.players.filter(p => p.result === 'push').map(p => p.nickname);
+  const bankWon = room.match?.config.mode !== 'competitive' && round.players.some(p => p.result === 'loss');
   const me = round.players.find((player) => player.id === actorId);
   const paused = room.flow?.pausedAt != null;
   const planning=room.decisionAt!=null&&round.phase==='playing';
@@ -59,7 +63,7 @@ export function BlackjackTable({ room, rooms, connected, lanUrls, sound }: { roo
   const positions = getSeatPositions(opponents.length);
   const nextSeat=positions[opponents.findIndex(p=>p.id===nextActor)];const cameraDirection=nextSeat?.side==='left'?-1:nextSeat?.side==='right'?1:0;
   const nextPlayers = room.match?room.match.players.filter(p=>!p.withdrawn&&!p.eliminated&&(room.match!.config.scoring!=='gold'||p.gold>=room.match!.config.stake)).map(p=>p.id):round.players.filter((player) => room.members.some((member) => member.id === player.id && member.connected && member.participation === 'approved')).map((player) => player.id);
-  const guidance = !myTurn&&controlled.some(p=>p.playerId===round.currentPlayerId) ? `Você está consultando outra mão. Selecione ${current?.nickname??'a mão da vez'} para jogar.` : myTurn ? 'Peça mais uma carta ou mantenha sua mão.' : me?.status === 'blackjack' ? 'Blackjack! Sua mão está fechada. Aguarde o resultado.' : me?.status === 'bust' ? 'Sua mão estourou. Aguarde o resultado da rodada.' : me?.status === 'stood' ? 'Você parou. Aguarde o resultado da rodada.' : me?.status === 'withdrawn' ? 'Você saiu desta rodada. Aguarde a próxima.' : !me ? 'Você está assistindo a esta rodada.' : 'Acompanhe a mesa. As ações ficam disponíveis na sua vez.';
+  const guidance = !myTurn&&controlled.some(p=>p.playerId===round.currentPlayerId) ? `Você está consultando outra mão. Selecione ${current?.nickname??'a mão da vez'} para jogar.` : myTurn && hand ? (hand.total===21?'Você chegou a 21. Pare para manter a mão.':hand.total+' na mão · faltam '+(21-hand.total)+' para 21. Peça ou pare.') : myTurn ? 'Peça mais uma carta ou mantenha sua mão.' : me?.status === 'blackjack' ? 'Blackjack! Sua mão está fechada. Aguarde o resultado.' : me?.status === 'bust' ? 'Sua mão estourou. Aguarde o resultado da rodada.' : me?.status === 'stood' ? 'Você parou. Aguarde o resultado da rodada.' : me?.status === 'withdrawn' ? 'Você saiu desta rodada. Aguarde a próxima.' : !me ? 'Você está assistindo a esta rodada.' : 'Acompanhe a mesa. As ações ficam disponíveis na sua vez.';
   function move(action: 'hit' | 'stand'|'double'|'split') { if(!myTurn)return;void rooms.command({ action: 'game-action', move: action, ...(room.match&&actorId?{playerId:actorId}:{}), roundId: round.id, expectedRevision: round.revision }); }
   async function toggleFullscreen() {
     setFullscreenError('');
@@ -70,6 +74,15 @@ export function BlackjackTable({ room, rooms, connected, lanUrls, sound }: { roo
     } catch { setFullscreenError('A mesa já ocupa a página toda. Este navegador não permitiu ocultar suas barras.'); }
   }
   return <main ref={ref} className={`blackjack-screen tavern-game tavern-21 ${details ? 'details-open' : ''}`} data-testid="blackjack-screen" aria-label="Mesa de Blackjack">
+    {room.match?.phase === 'finished'
+      ? <ResultBanner key={'final'+round.id} label="21 · Partida"
+          names={room.match.players.filter(p => room.match?.winnerIds.includes(p.id)).map(p => p.nickname)}
+          tie={room.match.winnerIds.length > 1}
+          summary={room.match.config.scoring==='free'?'':room.match.players.map(p=>p.nickname+' '+(room.match?.config.scoring==='gold'?p.gold+' gold':p.points+' pts')).join(' · ')} />
+      : round.phase === 'finished' && !round.cancelled &&
+        <ResultBanner key={round.id} label="21 · Rodada"
+          names={wins.length ? wins : pushes.length ? pushes : bankWon ? ['Banca'] : []}
+          tie={!wins.length && pushes.length > 0} />}
     <header className="game-topbar"><div className="game-brand"><strong>CONFRARIA <span>21</span></strong><span>{room.match?.config.mode==='competitive'?'Entre jogadores':'Contra a banca'} · Rodada {round.number} · Sala {room.code}</span>{room.match&&<MatchStatus match={room.match}/>}</div><div className="game-toolbar">{controlled.length>1&&<label className="hand-controller"><span>Controlar mão</span><select aria-label="Controlar mão" value={actorId??''} onChange={e=>setSelection({roundId:round.id,turnKey,playerId:e.target.value})}>{controlled.map(p=><option key={p.playerId} value={p.playerId}>{p.nickname}{p.kind==='npc'?' · personagem':' · você'}</option>)}</select></label>}<span className={connected ? 'online' : 'offline'} role="status">{connected ? 'Conectado' : 'Sem conexão'}</span><TablePauseButton room={room} rooms={rooms} disabled={disabled}/><SoundButton sound={sound}/><button className="secondary" onClick={() => { void toggleFullscreen(); }}>{fullscreen ? 'Sair da tela cheia' : 'Tela cheia'}</button><TableMenuButton room={room} rooms={rooms} open={details} onToggle={()=>setDetails(value=>!value)}/></div></header>
     <div className="game-body"><div className="game-playfield" data-result={round.phase==='finished'?(round.cancelled?'cancel':me?.result==='win'?'win':me?.result==='loss'?'loss':'watch'):undefined} data-density={opponents.length > 5 ? 'crowded' : 'normal'} data-hand-phase={presentation.phase} data-advanced={!!room.match}>
       <HandCamera phase={presentation.phase} direction={cameraDirection} serial={presentation.serial}><div className="arena-atmosphere" aria-hidden="true">{Array.from({ length: 7 }, (_, index) => <i key={index} style={{ '--orb-index': index } as CSSProperties}/>)}</div>

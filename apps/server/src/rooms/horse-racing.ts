@@ -15,11 +15,9 @@ export function createHorseRace(players: ArcadeSeat[], number: number, now: numb
 }
 
 const weights = [44, 22, 15, 11, 8];
-const multipliers = [2, 4, 6, 8, 12];
+import {horsePayout} from '@confrade/shared';
 
-export function horsePayout(horse: number, amount: number) {
-  return amount * multipliers[horse - 1]!;
-}
+export {horsePayout};
 
 function finishOrder() {
   const field = HORSE_FIELD.map(({ number }) => ({ number, chance: weights[number - 1]! }));

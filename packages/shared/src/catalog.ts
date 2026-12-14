@@ -1,12 +1,14 @@
 import { z } from 'zod';
 
-export const gameIdSchema = z.enum(['twenty-one', 'discard', 'bingo', 'poker', 'horse-racing', 'arm-wrestling']);
+export const gameIdSchema = z.enum(['twenty-one', 'discard', 'bingo', 'poker', 'horse-racing', 'arm-wrestling','truco','pool']);
 export type GameId = z.infer<typeof gameIdSchema>;
 export interface CatalogGame {
   id: GameId; title: string; subtitle: string; description: string;
   playerLabel: string; maxPlayers: number; delivery?: 4 | 6; available: boolean;
 }
 export const GAME_CATALOG: readonly CatalogGame[] = [
+  {id:'truco',title:'Truco',subtitle:'Paulista · até 12 pontos',description:'Duelos ou duplas. Blefe e aumente o valor da mão.',playerLabel:'2 ou 4 jogadores',maxPlayers:4,available:true},
+  {id:'pool',title:'Sinuca',subtitle:'Bola 8',description:'Limpe seu grupo e encaçape a oito.',playerLabel:'2 jogadores',maxPlayers:2,available:true},
   { id: 'twenty-one', title: '21', subtitle: 'Entre a sorte e a ousadia', description: 'Blackjack contra o dealer: peça cartas, pare na hora certa e tente chegar perto de 21.', playerLabel: '1 a 10 jogadores', maxPlayers: 10, delivery: 4, available: true },
   { id: 'discard', title: 'Última Runa', subtitle: 'Inspirado em UNO. Com alma de confraria.', description: 'Cores, números e reviravoltas em nosso jogo autoral de descarte inspirado em UNO.', playerLabel: '2 a 10 jogadores', maxPlayers: 10, delivery: 6, available: true },
   { id: 'bingo', title: 'Bingo', subtitle: 'A próxima bola pode ser a sua.', description: 'Marque sua cartela a cada sorteio. Complete uma linha, depois dispute a cartela cheia.', playerLabel: '1 a 10 jogadores', maxPlayers: 10, available: true },
@@ -17,7 +19,7 @@ export const GAME_CATALOG: readonly CatalogGame[] = [
 export const COMING_SOON_GAMES = [
   { id:'ludo',title:'Ludo',symbol:'⚄',subtitle:'Dados, caminhos e encontros pelo tabuleiro.' },
   { id:'gartic',title:'Gartic',symbol:'✎',subtitle:'Desenhos, palpites e risadas entre amigos.' },
-  { id:'truco',title:'Truco',symbol:'♣',subtitle:'Blefes, cartas e desafios na confraria.' },
+
   { id:'target-shooting',title:'Tiro ao alvo',symbol:'◎',subtitle:'Mire com calma. Acerte no centro.' },
   { id:'archery',title:'Arco e flecha',symbol:'🏹',subtitle:'Concentre-se e solte a próxima flecha.' },
   { id:'puzzle',title:'Quebra-cabeça',symbol:'✣',subtitle:'Cada peça encontra seu lugar.' },

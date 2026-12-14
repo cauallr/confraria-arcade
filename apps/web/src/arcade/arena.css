@@ -1,0 +1,64 @@
+.arena-hall {
+ min-height:100dvh;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;
+ gap:clamp(6px,1.6vh,18px);padding:clamp(8px,2vw,24px) 2vw 60px;color:#fff2d6;
+ background:linear-gradient(#130f1bba,#18111bef),url('../assets/arm-tavern.webp') center / cover;
+}
+.arena-hall[data-kind="gallop"] {background-image:linear-gradient(#261728c9,#13121bf2),url('../assets/horse-vip.webp')}
+.arena-hall>header,.arena-actions,.arena-seats {display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px}
+.arena-hall>header {width:min(100%,1100px);border-bottom:1px solid #daad6255;padding-bottom:6px}
+.arena-hall h1 {font:700 clamp(18px,3vw,32px) Georgia;color:#ffd78b;margin:0 auto 0 0}
+.arena-seats span {background:#1e1722;padding:7px 12px;border:1px solid #bc955370;border-radius:12px;overflow-wrap:anywhere}
+.arena-seats [data-active=true] {border-color:#fbc36a;box-shadow:0 0 16px #fbb75244;color:#ffe090}
+.arena-note {color:#ffdd9e;font-weight:bold;text-align:center}
+.arena-hall canvas,.felt {width:min(96vw,108vh,1050px);border-radius:20px;box-shadow:0 0 0 2px #cfa662,0 12px 35px #0009}
+.arena-hall canvas {touch-action:manipulation;cursor:crosshair}
+.arena-hall>details {max-width:680px;line-height:1.6;color:#eed6b4}
+.arena-hall summary {cursor:pointer;text-align:center}
+.arena-actions button {touch-action:manipulation;user-select:none}
+.felt {box-sizing:border-box;background:radial-gradient(ellipse,#207162,#0c3c39 73%);border:10px solid #4a271e;display:grid;place-items:center;gap:10px;padding:14px;min-height:30vh}
+.felt aside,.tricks {display:flex;align-items:center;justify-content:center;gap:9px}
+.tricks>div {display:grid;text-align:center;justify-items:center;max-width:19vw;overflow-wrap:anywhere}
+.arena-hall .deck-card {display:grid;place-items:center;background:linear-gradient(125deg,#fffef7,#efdfbf);color:#1b2531;width:clamp(52px,9vw,85px);height:clamp(72px,12vw,117px);font:700 clamp(20px,3vw,30px) Georgia;border:3px double #c6a979;border-radius:9px;box-shadow:0 6px 12px #07171877;padding:0}
+.arena-hall .deck-card[data-red=true] {color:#a11d2b}
+.arena-hall .deck-card:disabled {opacity:.85}
+.arena-hall aside .deck-card {width:44px;height:55px;font-size:20px}
+@media(prefers-reduced-motion:no-preference){
+ .arena-hall .deck-card {animation:deal-in .34s ease-out both}
+ .arena-actions .deck-card:nth-child(2){animation-delay:.09s}
+ .arena-actions .deck-card:nth-child(3){animation-delay:.18s}
+ @keyframes deal-in {from{translate:0 -26px;rotate:-12deg;opacity:.15}}
+}
+@media(max-height:530px){
+ .arena-hall {gap:5px;padding:4px 8px 40px;font-size:13px}
+ .arena-hall canvas{width:min(94vw,104vh)}
+ .felt {display:flex;justify-content:space-around;min-height:25vh;padding:4px;width:94vw}
+ .arena-hall .deck-card {width:48px;height:62px;font-size:18px}
+ .arena-seats span{padding:4px 8px}
+}
+
+.arena-hall[data-kind=pool] canvas {touch-action:none;cursor:crosshair}
+.arena-hall[data-kind=pool] {background:radial-gradient(ellipse at 50% 30%,#243b35bb,#100d13 84%),url('../assets/tavern.svg') center / cover}
+.arena-hall .trick-empty {font:80px Georgia;color:#ffe0a035}
+.arena-hall .tricks {min-height:100px}
+.arena-hall .arena-actions .deck-card:not(:disabled):hover {transform:translateY(-6px);box-shadow:0 0 20px #ffce67aa}
+.arena-hall .arena-actions button[aria-pressed=true] {outline:2px solid #ffdf91}
+.arena-hall .arena-actions label {display:flex;align-items:center;gap:6px}
+.arena-actions input[type=range],.arena-actions progress {accent-color:#ebb457}
+@media(max-height:530px){
+ .arena-hall .tricks {min-height:64px}
+ .arena-hall .trick-empty {font-size:48px}
+ .arena-hall .felt>span {max-width:120px}
+ .arena-hall .felt aside {flex-direction:column;gap:1px}
+ .arena-hall>header button,.arena-hall .arena-actions button:not(.deck-card){min-height:35px;padding:.42rem .7rem}
+}
+
+.arena-hall .felt {background:radial-gradient(ellipse at top,#28887351,transparent 70%),repeating-linear-gradient(45deg,#0001 0 1px,transparent 1px 3px),radial-gradient(ellipse,#207162,#0c3c39 73%);box-shadow:inset 0 0 18px #0008,0 0 0 2px #cfa662,0 12px 35px #0009}
+.arena-hall .deck-card {position:relative;text-shadow:none}
+.arena-hall .corner {position:absolute;left:4px;top:3px;font:700 clamp(10px,1.35vw,15px) Georgia}
+.arena-hall .corner.bottom {inset:auto 4px 3px auto;transform:rotate(180deg)}
+.truco-back,.arena-seats .cards-left i {background:repeating-linear-gradient(45deg,#703149 0 3px,#9b5961 3px 4px);color:#f7d588;border:1px solid #fee1a8;border-radius:5px}
+.truco-back {position:absolute;inset:0;display:grid;place-items:center}
+.arena-seats .cards-left {display:inline-flex;padding:0;margin-left:8px;background:none;border:0;vertical-align:middle}
+.arena-seats .cards-left i {width:12px;height:18px;rotate:9deg;margin-left:-3px;border-radius:2px}
+@media(max-height:530px){.arena-hall .corner{font-size:9px}}
+@media(max-width:520px){.arena-seats span{font-size:13px;padding:5px}.arena-hall .felt{padding:9px 2px}.arena-hall .tricks {gap:4px}.arena-hall .tricks>div{font-size:12px}}

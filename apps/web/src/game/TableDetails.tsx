@@ -41,7 +41,7 @@ export function TableDetails({room,rooms,disabled,sound,lanUrls,onClose,rules,pl
   const host=room.hostId===rooms.participantId;
   const inProgress=room.match?.phase==='active'||room.discard?.phase==='active'||playing;
   const canEnd=room.poker?room.poker.endReason!=='manual':room.bingo?playing&&room.bingo.phase!=='claiming':inProgress;
-  const seated=(room.horseRace?.players??room.armDuel?.roster??room.poker?.players??room.bingo?.players??room.discard?.round.players??room.round?.players??[])
+  const seated=room.arena?.players.some(p=>p.id===rooms.participantId)||(room.horseRace?.players??room.armDuel?.roster??room.poker?.players??room.bingo?.players??room.discard?.round.players??room.round?.players??[])
     .some(seat=>seat.id===rooms.participantId&&('withdrawn' in seat?!seat.withdrawn:seat.status!=='withdrawn'));
   const paused=room.flow?.pausedAt!=null||room.bingo?.phase==='paused';
   const dialog=confirm?confirmations[confirm]:null;
