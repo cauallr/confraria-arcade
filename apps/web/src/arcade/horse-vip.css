@@ -132,7 +132,7 @@
 .race-vip[data-excited="true"] .vip-seats li:nth-child(even) .table-identity { animation-delay: -.24s; }
 @keyframes vip-cheer { to { translate: 0 -.28rem; rotate: -2deg; } }
 .vip-observer { padding: .12rem .45rem; border-radius: .22rem; background: #1c1224dc; font: .73rem system-ui; }
-.arcade-room[data-game="horse-racing"] .arcade-next { position: absolute; z-index: 3; top: 29%; inset-inline: 15%; margin: 0; }
+.arcade-room[data-game="horse-racing"] .arcade-next { position: absolute; z-index: 3; top:auto; bottom:.5rem; inset-inline: 15%; margin: 0; }
 .arcade-room[data-game="horse-racing"] .arcade-alert { position: fixed; right: 3%; bottom: 18%; z-index: 12; }
 .arcade-room[data-game="horse-racing"] ~ .table-chat[data-open="false"] { position: fixed; }
 @media (max-width: 639px) {
@@ -140,7 +140,7 @@
   .vip-race-hud { top: calc(var(--vip-top) + 3.25rem); }
   .vip-drawer { max-height: calc(100dvh - var(--vip-top) - 3.65rem); }
   .vip-seats li { width: 4.5rem; }
-  .arcade-room[data-game="horse-racing"] .arcade-next { top: 39%; inset-inline: .7rem; }
+  .arcade-room[data-game="horse-racing"] .arcade-next { top:auto; inset-inline: .7rem; }
 }
 @media (orientation: landscape) and (max-height: 520px) {
   .race-vip { --vip-top: 4.25rem; }

@@ -159,7 +159,7 @@ test('Última Runa Fast combina em sequência, mostra PO e toca o aviso só para
     await host.getByRole('button',{name:'Aplicar regras da Última Runa'}).click();
     await expect(host.getByRole('checkbox',{name:'Cartas iguais da mesma cor'})).not.toBeChecked();
     await host.getByRole('combobox',{name:'Ordem dos assentos'}).selectOption('manual');
-    await host.getByRole('checkbox',{name:'Apostar PO no Última Runa'}).check();
+    await host.getByRole('combobox',{name:'Apostas · Última Runa'}).selectOption('on');
     await host.getByRole('button',{name:'Aplicar lugares e apostas'}).click();
     await host.getByRole('button',{name:'Iniciar partida',exact:true}).click();
     await expect(host.getByTestId('viewer-seat').getByText('190 PO')).toBeVisible();

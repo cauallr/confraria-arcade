@@ -7,7 +7,7 @@ const saddle = new Path2D('M-17-15Q-6-13 11-16L9 2L-10 4Z');
 const jacket = new Path2D('M-1-33Q6-38 14-37L20-29L10-23L1-20L-8-22Z');
 const helmet = new Path2D('M14-39Q14-48 23-47Q31-47 32-40L35-38L29-36L16-36Z');
 
-export const raceSilks = ['#f3c474', '#78d6cb', '#f69482', '#bfc8ff', '#bad58a'] as const;
+export const raceSilks = ['#f3c474', '#78d6cb', '#f69482', '#bfc8ff', '#bad58a','#af8bed','#fbb281','#93dfff','#deff91','#ff92bc','#f8ece4','#96beed','#d4ac69','#a1ecc2','#ff8761'] as const;
 const coats = [
   { main: '#a15c33', shadow: '#532a22', highlight: '#edaa66', mane: '#30211f' },
   { main: '#474653', shadow: '#22232d', highlight: '#9d93a0', mane: '#1b1a22' },
@@ -54,9 +54,9 @@ function leg(ctx: CanvasRenderingContext2D, x: number, phase: number, running: b
 }
 
 export function drawRaceHorse(ctx: CanvasRenderingContext2D, nose: number, lane: number, size: number, index: number, time: number, running: boolean) {
-  const coat = coats[index]!;
+  const coat = coats[index%coats.length]!;
   const silk = raceSilks[index]!;
-  const phase = time / (running ? 60 : 210) + index * 1.5;
+  const phase = time / (running ? 75 + index%5*2 : 210) + index * 1.5;
   const stride = running ? Math.cos(phase) : 0;
   const bob = running ? -2.9 + Math.sin(phase * 2) * 3.9 : Math.sin(phase) * 1.1;
 

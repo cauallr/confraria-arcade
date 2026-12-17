@@ -14,7 +14,7 @@ export function createHorseRace(players: ArcadeSeat[], number: number, now: numb
   };
 }
 
-const weights = [44, 22, 15, 11, 8];
+const weights = HORSE_FIELD.map(()=>1);
 import {horsePayout} from '@confrade/shared';
 
 export {horsePayout};
@@ -48,13 +48,13 @@ export function advanceHorseRace(race: HorseRace, now: number) {
     race.deadline = null;
     race.order = [...race.finishOrder];
     race.history = [...race.history, { number: race.number, order: [...race.order] }].slice(-12);
-    race.progress = HORSE_FIELD.map(horse => 100 - 3 * race.order.indexOf(horse.number));
+    race.progress = HORSE_FIELD.map(horse => 100 - 1 * race.order.indexOf(horse.number));
     return;
   }
   const stepsLeft = HORSE_RACE_SECONDS - race.tick;
   race.progress = race.progress.map((position, index) => {
     const rank = race.finishOrder.indexOf(index + 1);
-    const stride = Math.round((100 - 3 * rank - position) / (stepsLeft + 1));
+    const stride = Math.round((100 - 1 * rank - position) / (stepsLeft + 1));
     return Math.min(88 - stepsLeft, position + Math.max(3, stride + randomInt(-6, 7)));
   });
   race.deadline = now + 1000;

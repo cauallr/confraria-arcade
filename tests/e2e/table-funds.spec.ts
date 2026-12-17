@@ -21,7 +21,7 @@ test('o anfitrião repõe PO pelo menu da mesa e o 21 retoma sem voltar ao lobby
     const gameRules=host.getByRole('button',{name:'Aplicar regras',exact:true});
     await gameRules.click();
     await expect(gameRules).toBeDisabled();
-    await host.getByRole('checkbox',{name:'Apostar PO no 21',exact:true}).check();
+    await host.getByRole('combobox',{name:'Apostas · 21',exact:true}).selectOption('on');
     await host.getByRole('spinbutton',{name:'PO por rodada · 21',exact:true}).fill('20');
     const wagers=host.getByRole('button',{name:'Aplicar lugares e apostas',exact:true});
     await wagers.click();

@@ -49,7 +49,7 @@ describe('configuração geral de mesa',()=>{
     const table=structuredClone(DEFAULT_TABLE_SETTINGS);table.order='manual';table.bets['twenty-one']={enabled:true,amount:20};
     expect(send(host,{action:'create',nickname:'Aurora',fullName:'Aurora da Luz',gameId:'twenty-one'}).ok).toBe(true);
     expect(send(host,{action:'configure-shared-table',settings:table}).ok).toBe(true);
-    expect(send(host,{action:'configure-game',settings:{...BASIC_CONFIG,...TABLE_21_DEFAULTS,cardVisibility:'extra'},expectedRoomRevision:room().revision}).ok).toBe(true);
+    expect(send(host,{action:'configure-game',settings:{...BASIC_CONFIG,...TABLE_21_DEFAULTS,decisionSeconds:5,cardVisibility:'extra'},expectedRoomRevision:room().revision}).ok).toBe(true);
     expect(send(guest,{action:'join',nickname:'Lia',code:room().code}).ok).toBe(true);
     expect(send(host,{action:'decide',targetId:guest.id,approve:true}).ok).toBe(true);
     expect(send(guest,{action:'fund-table',playerId:guest.id,amount:50})).toMatchObject({ok:false,code:'FORBIDDEN'});
@@ -99,7 +99,7 @@ describe('configuração geral de mesa',()=>{
     const room=()=>service.snapshot('ABCDEFGH')!;
     expect(send(host,{action:'create',nickname:'Aurora',gameId:'twenty-one'}).ok).toBe(true);
     expect(send(host,{action:'configure-shared-table',settings:{...DEFAULT_TABLE_SETTINGS,order:'manual'}}).ok).toBe(true);
-    expect(send(host,{action:'configure-game',settings:{...BASIC_CONFIG,...TABLE_21_DEFAULTS},expectedRoomRevision:room().revision}).ok).toBe(true);
+    expect(send(host,{action:'configure-game',settings:{...BASIC_CONFIG,...TABLE_21_DEFAULTS,decisionSeconds:5},expectedRoomRevision:room().revision}).ok).toBe(true);
     expect(send(guest,{action:'join',nickname:'Lia',code:room().code}).ok).toBe(true);
     expect(send(host,{action:'decide',targetId:guest.id,approve:true}).ok).toBe(true);
     expect(send(host,{action:'start-round',playerIds:[host.id,guest.id],expectedRoomRevision:room().revision}).ok).toBe(true);

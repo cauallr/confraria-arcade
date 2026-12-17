@@ -65,12 +65,6 @@ function schedule(): ArmDuel['schedule'] {
       break;
     }
   }
-  for (let tiebreak = 0; tiebreak < 2; tiebreak++) {
-    const options = ARM_EVENTS.filter(kind => kind !== first.at(-1));
-    first.push(options[randomInt(options.length)]!);
-    const rivals = ARM_EVENTS.filter(kind => kind !== second.at(-1) && kind !== first.at(-1));
-    second.push(rivals[randomInt(rivals.length)]!);
-  }
   return [first, second];
 }
 
@@ -238,7 +232,8 @@ function startBeat(duel: ArmDuel, now: number) {
   const beat = duel.beat++;
   duel.phase = 'duel';
   duel.deadline = now + ARM_BEAT_MS;
-  duel.challenges = [challenge(duel.schedule[0][beat]!), challenge(duel.schedule[1][beat]!)];
+  const extra=beat>=ARM_BEATS?challenge('timing'):null;
+  duel.challenges = extra?[extra,structuredClone(extra)]:[challenge(duel.schedule[0][beat]!), challenge(duel.schedule[1][beat]!)];
   duel.attempts = [attempt(), attempt()];
 }
 
@@ -263,9 +258,9 @@ export function advanceArmDuel(duel: ArmDuel, now: number) {
     duel.deadline = now + 740;
     return;
   }
-  if (duel.beat >= ARM_BEATS && (duel.pressure !== 0 || duel.beat === ARM_BEATS + 2)) {
-    duel.decidedByDraw = duel.pressure === 0;
-    const side = duel.pressure === 0 ? randomInt(2) as 0 | 1 : duel.pressure > 0 ? 0 : 1;
+  if (duel.beat >= ARM_BEATS && duel.pressure !== 0) {
+    duel.decidedByDraw = false;
+    const side = duel.pressure > 0 ? 0 : 1;
     finishDuel(duel, duel.players[side].id, now);
   } else {
     startBeat(duel, now);

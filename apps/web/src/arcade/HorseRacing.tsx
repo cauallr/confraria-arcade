@@ -23,13 +23,15 @@ export function HorseRacing({ race, room, rooms, sound, disabled, connected, his
 }) {
   const [selected, setSelected] = useState<string>();
   const [drafts, setDrafts] = useState<Record<string, Draft>>({});
-  const [ticketOpen, setTicketOpen] = useState(false);
+  const [ticketOpen, setTicketOpen] = useState(race.number>1);
   const [leading, setLeading] = useState<number>();
   const [crossed, setCrossed] = useState(race.phase === 'finished');
   const controllers = race.players.filter(seat => controlsSeat(room, rooms.participantId, seat));
   const player = controllers.find(seat => seat.id === selected) ?? controllers.find(seat => seat.id === rooms.participantId) ?? controllers[0];
   const draft = player ? drafts[player.id] ?? initialDraft : initialDraft;
-  const bet = player && race.bets.find(ticket => ticket.playerId === player.id);
+  const tickets=race.bets.filter(ticket=>ticket.playerId===player?.id);
+  const stakes=Object.fromEntries(tickets.map(t=>[t.horse,t.amount]));
+  const received=tickets.reduce((sum,t)=>sum+(t.returned??0),0);
   const betting = race.phase === 'betting';
   const running = race.phase === 'racing';
   const finished = race.phase === 'finished' && (crossed || race.cancelled);
@@ -41,7 +43,7 @@ export function HorseRacing({ race, room, rooms, sound, disabled, connected, his
   const amount = horseStakeSchema.safeParse(draft.amount.trim() ? Number(draft.amount) : NaN);
   const chosen = draft.horse === null ? undefined : HORSE_FIELD[draft.horse - 1];
   const winner = finished ? race.order[0] : undefined;
-  const locked = disabled || !betting || Boolean(bet) || seconds === 0;
+  const locked = disabled || !betting || seconds === 0;
   const started = useRef(running);
   const settled = useRef(finished);
   const play = sound.play;
@@ -61,8 +63,8 @@ export function HorseRacing({ race, room, rooms, sound, disabled, connected, his
     if (!finished || settled.current) return;
     settled.current = true;
     if(!race.cancelled)play('crowd');
-    play(race.cancelled ? 'cancel' : (bet?.returned ?? 0) > 0 ? 'win' : 'finish');
-  }, [finished, race.cancelled, bet?.returned, play]);
+    play(race.cancelled ? 'cancel' : (received ?? 0) > 0 ? 'win' : 'finish');
+  }, [finished, race.cancelled, received, play]);
 
   function toggleHistory() {
     if (!historyOpen && matchMedia('(max-width: 639px)').matches) setTicketOpen(false);
@@ -78,9 +80,9 @@ export function HorseRacing({ race, room, rooms, sound, disabled, connected, his
   }
 
   return <section className="race-vip" aria-label="Camarote do Hipódromo" data-excited={(running || !!winner) && !paused}>
-    {winner && !race.cancelled && <ResultBanner key={race.id} names={[nameOf(winner)]} label="Hipódromo" summary={race.order.map((horse,i) => (i+1)+"º "+nameOf(horse)).join(" · ") + (bet ? " • Retorno "+po.format(bet.returned ?? 0)+" PO" : "")} />}
+    {winner && !race.cancelled && <ResultBanner key={race.id} names={[nameOf(winner)]} label="Hipódromo" summary={race.players.map(p=>p.nickname+' +'+race.bets.filter(t=>t.playerId===p.id).reduce((sum,t)=>sum+(t.returned??0),0)+' PO').join(' · ')} />}
     <VipCrowd excited={running || !!winner} paused={paused}/>
-    <HorseRaceField race={race} paused={paused} chosen={bet?.horse ?? chosen?.number}
+    <HorseRaceField race={race} paused={paused} chosen={chosen?.number} stakes={stakes}
       revealed={finished && !race.cancelled} onCrossing={reveal} onLeadChange={setLeading}/>
 
     <div className="vip-race-hud">
@@ -108,24 +110,20 @@ export function HorseRacing({ race, room, rooms, sound, disabled, connected, his
 
     {player && <div className="vip-ticket-tools">
       <button type="button" className="secondary" aria-expanded={ticketOpen} aria-controls="vip-ticket" onClick={toggleTicket}>
-        {ticketOpen ? 'Fechar bilhete' : betting && !bet ? 'Apostar' : 'Seu bilhete'}
+        {ticketOpen ? 'Fechar bilhete' : betting ? 'Apostar' : 'Seu bilhete'}
       </button>
     </div>}
-    {player && ticketOpen && <section className="vip-drawer vip-ticket" id="vip-ticket" aria-labelledby="race-ticket-heading">
+    {player && ticketOpen && race.phase!=='racing' && <section className="vip-drawer vip-ticket" id="vip-ticket" aria-labelledby="race-ticket-heading">
       <header><h2 id="race-ticket-heading">Seu bilhete</h2><strong>{po.format(balance)} PO</strong></header>
       {controllers.length > 1 && <label>Controlar jogador<select value={player.id} onChange={event => setSelected(event.target.value)}>
         {controllers.map(seat => <option key={seat.id} value={seat.id}>{seat.nickname}</option>)}
       </select></label>}
-      {bet ? <div className="race-receipt" role="status">
-        <strong>{nameOf(bet.horse)}</strong><p>{po.format(bet.amount)} PO apostados</p>
-        <p>{finished ? race.cancelled ? `${po.format(bet.returned ?? 0)} PO devolvidos`
-          : bet.returned ? `Você recebeu ${po.format(bet.returned)} PO` : 'O seu cavalo ficou fora do primeiro lugar.'
-          : 'Bilhete confirmado.'}</p>
-      </div> : betting ? <form className="race-form" onSubmit={event => {
+      {tickets.map(t=><p key={t.horse}>{nameOf(t.horse)} · {t.amount} PO · {finished?'Recebeu '+t.returned:'Se vencer, recebe '+horsePayout(t.horse,t.amount)} PO</p>)}
+      {betting ? <form className="race-form" onSubmit={event => {
         event.preventDefault();
         if (locked || !chosen || !amount.success || amount.data > balance) return;
         void rooms.command({ action: 'horse-bet', roundId: race.id, playerId: player.id, horse: chosen.number, amount: amount.data })
-          .then(ok => { if (ok) { play('poker-bet'); setTicketOpen(false); } });
+          .then(ok => { if (ok) { play('poker-bet'); setTicketOpen(true); } });
       }}>
         <fieldset className="vip-horses"><legend>Cavalo</legend>
           {HORSE_FIELD.map((horse, index) => <label key={horse.number} style={{ '--silk': raceSilks[index] } as CSSProperties}>
@@ -137,21 +135,20 @@ export function HorseRacing({ race, room, rooms, sound, disabled, connected, his
           value={draft.amount} onChange={event => edit({ amount: event.target.value })} disabled={locked}/></label>
         <div className="race-chips" role="group" aria-label="Valores rápidos">
           {[5, 10, 25, 50].map(value => <button type="button" className="secondary" key={value} disabled={locked || value > balance}
-            aria-pressed={amount.success && amount.data === value} onClick={() => edit({ amount: String(value) })}>{value}</button>)}
+            aria-pressed={amount.success && amount.data === value} onClick={() => edit({ amount: String(Math.min(balance,(Number(draft.amount)||0)+value)) })}>+{value}</button>)}
         </div>
-        {chosen && amount.success && <p>Retorno se vencer <strong>{po.format(horsePayout(chosen.number,amount.data))} PO</strong></p>}
+        {chosen && amount.success && <p>Retorno se vencer <strong>{po.format(horsePayout(chosen.number,amount.data+(stakes[chosen.number]??0)))} PO</strong></p>}
         {amount.success && amount.data > balance && <p>Saldo insuficiente.</p>}
         <button type="submit" disabled={locked || !chosen || !amount.success || amount.data > balance}>Confirmar aposta</button>
-      </form> : <p>Você está acompanhando esta corrida sem bilhete.</p>}
+      </form> : tickets.length?null:<p>Você está acompanhando esta corrida sem bilhete.</p>}
     </section>}
-    {finished && bet && !ticketOpen && <p className="vip-ticket-result" role="status">{race.cancelled ? 'Aposta devolvida'
-      : bet.returned ? `+${po.format(bet.returned)} PO` : `Bilhete de ${nameOf(bet.horse)} encerrado`}</p>}
+    {finished && tickets.length>0 && !ticketOpen && <p className="vip-ticket-result" role="status">Retorno total {received} PO</p>}
 
     <section className="vip-seats" aria-label="Jogadores no camarote">
       <h2>Camarote VIP</h2>
       <ul>{race.players.map((seat, index) => <li key={seat.id} data-your-seat={seat.id === rooms.participantId}>
         <TableIdentity id={seat.id} nickname={seat.nickname} index={index}/>
-        <span>{seat.nickname}</span>
+        <span>{seat.nickname}<br/>{room.po?.[seat.id]??DEFAULT_TABLE_PO} PO</span>
       </li>)}</ul>
       {!player && <span className="vip-observer">Você está na arquibancada</span>}
     </section>

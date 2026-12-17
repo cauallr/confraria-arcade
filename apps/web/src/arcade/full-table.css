@@ -1,0 +1,152 @@
+body:has(.arena-hall:is([data-kind=pool],[data-kind=truco])) {overflow:hidden}
+body .arena-hall:is([data-kind=pool],[data-kind=truco]) {
+  --edge:clamp(5px,1vw,18px);
+  --rail:clamp(66px,8vw,116px);
+  position:fixed;
+  inset:0;
+  width:100%;
+  height:100dvh;
+  min-height:0;
+  display:flex;
+  align-items:stretch;
+  gap:clamp(3px,.7dvh,10px);
+  overflow:hidden;
+  padding:max(4px,env(safe-area-inset-top)) max(var(--edge),env(safe-area-inset-right)) max(5px,env(safe-area-inset-bottom)) max(var(--edge),env(safe-area-inset-left));
+  background:radial-gradient(ellipse at center,#203b50aa,#0b0d1cf5 90%),url('../assets/arm-tavern.webp') center/cover;
+}
+.arena-hall:not([data-kind=gallop])>header {
+  width:100%;flex-wrap:nowrap;gap:clamp(4px,.8vw,12px);
+  padding:0 0 4px;border-color:#bca3ff36;
+}
+.arena-hall:not([data-kind=gallop])>header h1 {font-size:clamp(15px,2.8dvh,27px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.arena-hall:not([data-kind=gallop])>header :is(button,select) {
+  min-height:clamp(31px,5dvh,42px);width:auto;
+  padding:4px 10px;font-size:clamp(12px,1.7dvh,16px);
+  border-radius:10px;white-space:nowrap;
+}
+.arena-hall:not([data-kind=gallop])>header .arena-fullscreen {font:700 22px/1 system-ui}
+.arena-pot,.cup-phase {color:#ffe1a3;white-space:nowrap}
+.arena-hall:not([data-kind=gallop]) .arena-seats>span {
+  font:600 clamp(11px,1.7dvh,16px)/1.25 system-ui;
+  color:#edeaf9;background:linear-gradient(#29304a,#171b31);
+  border:1px solid #a3afdd55;
+  padding:clamp(3px,.65dvh,9px) clamp(6px,1vw,16px);
+  min-width:0;overflow-wrap:anywhere;
+}
+.arena-hall:not([data-kind=gallop]) .arena-seats>span[data-active=true] {
+  background:linear-gradient(#254958,#183046);color:#b8fff0;
+  border-color:#86ffde;outline:1px solid #70edcb;box-shadow:0 0 16px #59f9ca40;
+}
+.arena-hall:not([data-kind=gallop]) .arena-note {font:600 clamp(12px,1.95dvh,18px)/1.2 system-ui;color:#ffe4b2}
+.arena-controller,.arena-partner,.cup-wait {text-align:center;margin:0;font-size:clamp(11px,1.7dvh,16px)}
+.arena-alert {position:absolute;bottom:18%;left:50%;translate:-50%;background:#481d31;padding:10px;z-index:6}
+.arena-replay {padding-inline:12vw}
+.arena-hall[data-kind=pool] .arena-seats {display:flex;flex-wrap:nowrap;justify-content:space-evenly}
+.arena-hall[data-kind=pool] .arena-seats>span {max-width:42%;text-align:center}
+.pool-stage {
+  position:relative;flex:1;min-height:0;
+  display:grid;place-items:center;
+  container-type:size;
+}
+body .arena-hall[data-kind=pool] .pool-stage canvas {
+  width:min(calc(100cqw - 2 * var(--rail)),189cqh);
+  height:auto;max-height:100%;aspect-ratio:21/11;
+  border-radius:2.2% / 4.2%;
+  box-shadow:0 0 0 2px #d9af77,0 0 0 5px #1a1422,0 14px 35px #02040ecc;
+}
+.pool-stage .pool-controls {display:contents}
+.pool-stage .pool-power,.pool-stage .pool-aim {
+  position:absolute;top:50%;translate:0 -50%;width:calc(var(--rail) - 10px);
+  display:flex;align-items:center;flex-direction:column;gap:6px;
+}
+.pool-stage .pool-power {
+  left:0;height:min(90%,490px);max-height:calc(100% - 76px);top:46%;
+  padding:4px 0;border-radius:22px;background:#0a1325e8;
+  border:1px solid #997f62;box-shadow:inset 0 0 14px #0009;
+}
+.pool-stage .pool-power label {flex:1;min-height:0;display:flex;align-items:center;gap:4px;flex-direction:column;margin:0}
+.pool-stage .pool-power b {color:#ffe0a5;font:700 13px/1 system-ui}
+body .pool-stage .pool-power input[type=range] {
+  writing-mode:vertical-lr;direction:rtl;
+  flex:1;width:26px;min-height:0;height:100%;padding:0;margin:0;
+  background:linear-gradient(#f06762,#ebc45e 40%,#4cdcbc) center/7px 100% no-repeat;
+  accent-color:#ffcc77;touch-action:none;
+}
+.pool-stage .pool-aim {right:0;top:40%}
+.pool-stage .arena-actions button {min-height:34px;min-width:36px;padding:5px 7px;border-radius:12px;background:#233451;color:#fff;border:1px solid #7790be80}
+.pool-stage .pool-aim button[aria-label],.pool-stage .pool-power button {font-size:21px;line-height:1}
+.pool-stage .pool-aim button:not([aria-label]) {font-size:12px;max-width:100%;white-space:normal}
+.pool-stage .arena-actions .pool-shoot {
+  position:absolute;right:0;bottom:5%;width:calc(var(--rail) - 6px);
+  background:linear-gradient(#ffdf88,#d89546);color:#241425;
+  min-height:clamp(38px,8dvh,66px);box-shadow:0 4px #724127;
+  font-weight:800;padding:4px;font-size:clamp(12px,1.25vw,18px);
+}
+.arena-hall[data-kind=truco] .arena-seats {display:contents}
+.arena-hall[data-kind=truco] .arena-seats>span {align-self:center;max-width:90vw;text-align:center}
+.arena-hall[data-kind=truco] .arena-seats>span[data-seat="0"] {order:2}
+.arena-hall[data-kind=truco] .arena-seats>span:is([data-seat="1"],[data-seat="3"]) {
+  position:absolute;top:45%;width:15vw;translate:0 -50%;z-index:1;
+}
+.arena-hall[data-kind=truco] [data-seat="1"] {left:var(--edge)}
+.arena-hall[data-kind=truco] [data-seat="3"] {right:var(--edge)}
+.arena-hall[data-kind=truco] .arena-note {order:-1}
+.arena-hall[data-kind=truco]>header {order:-2}
+.arena-hall[data-kind=truco] .felt {
+  flex:1;min-height:0;align-self:center;width:96%;
+  display:flex;justify-content:space-evenly;align-items:center;
+  padding:1dvh 6vw;gap:1vw;border-radius:27% / 45%;
+  background:radial-gradient(ellipse,#227864,#0a413e 74%,#082e30);
+  border:clamp(5px,1.25dvh,14px) solid #482a2a;
+  box-shadow:0 0 0 2px #c99c68,inset 0 0 30px #0008,0 12px 25px #0006;
+}
+.arena-hall[data-kind=truco]:has([data-seat="1"]) .felt {width:77%;padding-inline:6vw}
+.arena-hall[data-kind=truco] .felt > :is(aside,span) {max-width:12vw;text-align:center}
+.arena-hall[data-kind=truco] .felt aside {flex-direction:column;gap:3px}
+.arena-hall[data-kind=truco] .tricks {min-height:0;gap:1vw}
+.arena-hall[data-kind=truco] .tricks>div {max-width:10vw;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+.arena-hall[data-kind=truco] .deck-card {
+  height:clamp(46px,16dvh,155px);width:auto;aspect-ratio: .71;
+  min-height:0;padding:0;font-size:clamp(17px,4dvh,40px);
+}
+.arena-hall[data-kind=truco] .felt .deck-card {height:min(14dvh,10vw)}
+.arena-hall[data-kind=truco] .felt aside .deck-card {height:10dvh}
+.arena-hall[data-kind=truco]>.arena-actions {order:3;gap:clamp(4px,.9vw,16px);min-height:0;flex-wrap:nowrap;padding:2px 8vw}
+.arena-hall[data-kind=truco]>.arena-actions button:not(.deck-card) {min-width:0;white-space:normal}
+.arena-hall[data-kind=truco][data-ended=true] .arena-actions[aria-label] {display:none}
+.cup-finish {position:fixed;inset:0;overflow:auto;padding:5dvh 5vw;background:radial-gradient(ellipse at top,#263154,#101321)}
+.cup-finish>section {max-width:740px;margin:auto}
+.cup-ranking {line-height:1.45;overflow-wrap:anywhere}
+.cup-ranking li {padding:8px;border-bottom:1px solid #928acb44}
+.cup-ranking small {display:block;color:#f7d696}
+@media(max-height:540px),(max-width:850px) {
+ .arena-hall:not([data-kind=gallop])>header :is(button,select) {padding:3px 6px}
+ .arena-hall[data-cup=true] h1,.arena-hall:not([data-kind=gallop]) .cards-left {display:none}
+ .arena-hall:not([data-kind=gallop])>header {justify-content:space-between}
+ .arena-hall[data-kind=truco] .felt {font-size:11px;padding-block:0}
+ .arena-hall[data-kind=truco] .trick-empty {font-size:36px}
+ .arena-hall[data-kind=truco] .corner {font-size:8px}
+ .pool-stage .pool-power {gap:2px;top:43%;max-height:calc(100% - 54px)}
+ .pool-stage .pool-aim {gap:3px;top:36%}
+ .pool-stage .arena-actions button {min-height:29px;padding:3px 5px}
+ .arena-hall[data-kind=pool] .arena-seats>span {font-size:10px;line-height:1.15}
+}
+
+.arena-hall[data-kind=pool] .arena-seats .pool-rack {
+  display:flex;justify-content:center;gap:4px;
+  padding:3px 0 0;background:none;border:0;
+}
+.pool-rack i {
+  width:clamp(15px,2.3dvh,23px);aspect-ratio:1;
+  display:grid;place-items:center;border-radius:50%;color:white;
+  font:700 11px/1 system-ui;text-shadow:0 1px 2px black;
+  background:#090a10;box-shadow:inset 1px 2px 2px #fff6,inset -1px -2px 3px #0005,0 2px 3px #0006;
+}
+.pool-rack i[data-stripe=true]{background-image:linear-gradient(#fff 18%,transparent 19% 81%,#fff 82%)}
+.arena-hall[data-kind=pool][data-four=true] .arena-seats>span {max-width:24%}
+@media(max-height:520px) {
+ .arena-hall[data-kind=pool] .arena-seats .pool-rack {display:none}
+ .arena-hall[data-kind=truco] .arena-actions .deck-card {flex:none}
+ .arena-hall[data-kind=truco] .arena-actions {padding-left:14vw;padding-right:4vw}
+ .arena-hall[data-kind=truco] .arena-actions button:not(.deck-card) {font-size:11px;padding:4px 5px}
+}

@@ -1,3 +1,4 @@
+import type {PoolAim} from './arena.js';
 import { z } from 'zod';
 import type {TableMessage,TableMessageInput} from './table.js';
 import type { Room, RoomCommand, RoomResponse, SessionReady } from './rooms.js';
@@ -37,11 +38,13 @@ export type PingRequest = z.infer<typeof pingRequestSchema>;
 export type PingResponse = z.infer<typeof pingResponseSchema>;
 export type ServerInfo = z.infer<typeof serverInfoSchema>;
 export interface ClientToServerEvents {
+  'pool:aim': (aim:PoolAim)=>void;
   'table:message': (message:TableMessageInput, acknowledge:(ok:boolean)=>void)=>void;
   'room:command': (payload: RoomCommand, acknowledge: (response: RoomResponse) => void) => void;
   'foundation:ping': (payload: PingRequest, acknowledge: (response: PingResponse) => void) => void;
 }
 export interface ServerToClientEvents {
+  'pool:aim': (aim:PoolAim)=>void;
   'table:message': (message:TableMessage)=>void;
   'game:state': (view: GameView) => void;
   'session:ready': (info: SessionReady) => void;

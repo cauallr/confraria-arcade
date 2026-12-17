@@ -1,3 +1,4 @@
+import type {PoolAim} from '@confrade/shared';
 import { useCallback, useRef, useState } from 'react';
 import { BASIC_CONFIG,BASIC_DISCARD_CONFIG,DEFAULT_TABLE_SETTINGS,TABLE_21_DEFAULTS,tableMessageSchema,gameViewSchema, roomClosedSchema, roomErrorMessages, roomResponseSchema, roomSchema, sessionReadySchema } from '@confrade/shared';
 import type { GameView, Room, RoomInput, TableMessage, TableMessageInput } from '@confrade/shared';
@@ -18,6 +19,8 @@ export function useRooms() {
   const [room, setRoom] = useState<Room | null>(null);
   const [gameView, setGameView] = useState<GameView | null>(null);
   const [participantId, setParticipantId] = useState<string | null>(null);
+  const [poolAims,setPoolAims]=useState<PoolAim[]>([]);
+  const aimPool=useCallback((aim:PoolAim)=>{socketRef.current?.volatile.emit('pool:aim',aim);},[]);
   const [tableMessages,setTableMessages]=useState<TableMessage[]>([]);
   const [busy, setBusy] = useState(false);
   const [pendingBingoMarks, setPendingBingoMarks] = useState<ReadonlySet<string>>(() => new Set());
@@ -75,7 +78,15 @@ export function useRooms() {
         return parsed.data;
       });
     }
-    function tableMessage(payload:unknown){const parsed=tableMessageSchema.safeParse(payload);if(parsed.success)setTableMessages(before=>[...before.slice(-15),parsed.data]);}
+    function tableMessage(payload:unknown){const parsed=tableMessageSchema.safeParse(payload);if(parsed.success){
+      const event=parsed.data;
+      setTableMessages(before=>[...before.slice(-15),event]);
+      window.setTimeout(()=>setTableMessages(before=>before.filter(item=>item.id!==event.id)),3500);
+    }}
+    function receiveAim(aim:PoolAim){
+      setPoolAims(previous=>[aim,...previous.filter(p=>p.id!==aim.id).slice(0,2)]);
+    }
+    socket.on('pool:aim',receiveAim);
     socket.on('table:message',tableMessage);
     socket.on('session:ready', ready);
     socket.on('room:state', state);
@@ -88,6 +99,7 @@ export function useRooms() {
       socket.off('session:ready', ready); socket.off('room:state', state);
       socket.off('room:closed', closed);socket.off('room:removed',removed); socket.off('session:replaced', sessionReplaced);
       socket.off('disconnect', disconnected); socketRef.current = null;
+      socket.off('pool:aim',receiveAim);
       socket.off('game:state', gameState);socket.off('table:message',tableMessage);
     };
   }, [acceptRoom]);
@@ -109,7 +121,7 @@ export function useRooms() {
     const requestId = createRequestId();
     const stored=input.action==='create'?readRulePreferences():undefined;
     const preferences=input.action==='create'?{
-      settings:stored?.settings.manualTwentyOne!==undefined?stored.settings:{...(stored?.settings??{...BASIC_CONFIG,cardVisibility:'open' as const}),...TABLE_21_DEFAULTS,...(stored?.settings.turnSeconds?{turnSeconds:stored.settings.turnSeconds}:{})},
+      settings:stored?.settings.manualTwentyOne!==undefined?{...stored.settings,decisionSeconds:0}:{...(stored?.settings??{...BASIC_CONFIG,mode:'competitive' as const,cardVisibility:'open' as const}),...TABLE_21_DEFAULTS,...(stored?.settings.turnSeconds?{turnSeconds:stored.settings.turnSeconds}:{})},
       discardSettings:stored?.discardSettings??BASIC_DISCARD_CONFIG,maxPlayers:stored?.maxPlayers??10,
       tableSettings:stored?.tableSettings??DEFAULT_TABLE_SETTINGS,
       ...(stored?.pokerSettings?{pokerSettings:stored.pokerSettings}:{}),
@@ -165,5 +177,5 @@ export function useRooms() {
     : [];
   const administration=privateAuthorized&&room?.hostId===participantId?gameView?.administration:null;
   const intents=privateAuthorized?gameView?.intents:undefined;
-  return { partnerCards:room && gameView?.roomId===room.id && gameView.roomRevision===room.revision ? gameView.partnerCards : undefined, arenaCards:room && gameView?.roomId===room.id && gameView.roomRevision===room.revision ? gameView.arenaCards : undefined, room, tableMessages,sendTableMessage,intents,hand, controlledHands, discardHands, bingoTickets,pokerHands,pendingBingoMarks,administration,participantId, busy, error, notice, replaced, storageWarning, bindSocket, command };
+  return { partnerCards:room && gameView?.roomId===room.id && gameView.roomRevision===room.revision ? gameView.partnerCards : undefined, arenaCards:room && gameView?.roomId===room.id && gameView.roomRevision===room.revision ? gameView.arenaCards : undefined, room, poolAims,aimPool,tableMessages,sendTableMessage,intents,hand, controlledHands, discardHands, bingoTickets,pokerHands,pendingBingoMarks,administration,participantId, busy, error, notice, replaced, storageWarning, bindSocket, command };
 }

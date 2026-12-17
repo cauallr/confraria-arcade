@@ -14,7 +14,7 @@ type Entry={mode:'create';gameId:GameId}|{mode:'join';code:string};
 export function HomeEntry({rooms,connected,children}:{rooms:RoomsModel;connected:boolean;children?:ReactNode}) {
   const [entry,setEntry]=useState<Entry|null>(()=>{const code=new URLSearchParams(location.search).get('room');return code?{mode:'join',code:code.toUpperCase()}:null;});
   const disabled=!connected||rooms.busy||rooms.replaced||!rooms.participantId;
-  return <><div className="join-invite"><div><h2>Já tem uma sala?</h2><p>Entre pelo convite de um amigo ou informe o código.</p></div><button className="secondary" disabled={disabled} onClick={()=>setEntry({mode:'join',code:''})}>Entrar com código</button></div>{children}<Catalog onSelect={gameId=>setEntry({mode:'create',gameId})} disabled={disabled}/>
+  return <>{children}<div className="join-invite"><div><h2>Já tem uma sala?</h2><p>Entre pelo convite de um amigo ou informe o código.</p></div><button className="secondary" disabled={disabled} onClick={()=>setEntry({mode:'join',code:''})}>Entrar com código</button></div><Catalog onSelect={gameId=>setEntry({mode:'create',gameId})} disabled={disabled}/>
     {!entry&&rooms.error&&<p className="room-alert error" role="alert">{rooms.error}</p>}
     {entry&&rooms.participantId&&!rooms.replaced&&<EntryModal entry={entry} rooms={rooms} disabled={disabled} onClose={()=>setEntry(null)}/>}
   </>;

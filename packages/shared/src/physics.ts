@@ -17,7 +17,7 @@ export function simulate(before:Ball[],angle:number,power:number,record=false){
  let first=-1,rail=false,t=0;
  const sunk:number[]=[], frames:{balls:Ball[];hit:boolean}[]=[];
  let hit=false;
- for(;t<1800;t++){
+ for(;t<2200;t++){
   for(const b of balls){
    if(b.out)continue;
    b.x+=b.vx;b.y+=b.vy;
@@ -30,7 +30,7 @@ export function simulate(before:Ball[],angle:number,power:number,record=false){
     if(b.y<11||b.y>389){b.vy*=-.84;b.y=Math.max(11,Math.min(389,b.y));}
    }
    const speed=Math.hypot(b.vx,b.vy);
-   const drag=speed?Math.max(0,1-.004/speed):0;
+   const drag=speed?Math.max(0,1-(.002 + .002*Math.min(1,speed/.65))/speed):0;
    b.vx*=drag;b.vy*=drag;
   }
   for(let i=0;i<balls.length;i++){

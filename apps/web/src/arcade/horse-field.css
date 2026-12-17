@@ -87,3 +87,8 @@
 }
 
 .race-scene-lane .lane-place {margin-left:.4rem;padding:.08rem .24rem;color:#fff3cc;font:bold clamp(10px,1.35vw,18px) Georgia;text-shadow:0 1px 2px #000;background:#211925b8;border-radius:4px}
+
+.race-scene .race-lanes,.race-scene .race-start-gate,.race-scene .race-finish-post{display:none}
+.race-scene .race-scene-track{background:#314531;inset:0;height:100%}
+body .vip-drawer.vip-ticket{position:fixed;inset:50% auto auto 50%;transform:translate(-50%,-50%);width:min(92vw,580px);max-height:76dvh;overflow:auto;z-index:12}
+.vip-ticket .race-form fieldset{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}

@@ -16,7 +16,7 @@ export const matchConfigSchema = z.object({
   .refine((c) => c.ending !== 'target' || c.scoring === 'points', 'Meta de pontos requer o modo por pontos');
 export type MatchConfig = z.infer<typeof matchConfigSchema>;
 export const BASIC_CONFIG: MatchConfig = { mode:'bank', scoring:'free', victory:'closest',cardVisibility:'hidden',revealAtEnd:'never',dealer:'automatic', double:false, split:false, ending:'manual', rounds:5, targetPoints:20, lives:3, turnSeconds:0, stake:20, winPoints:2, blackjackPoints:3, tiePoints:1 };
-export const TABLE_21_DEFAULTS = {decisionSeconds:5, turnSeconds:12, manualTwentyOne:true, bustVisibility:'optional'} as const;
+export const TABLE_21_DEFAULTS = {decisionSeconds:0, turnSeconds:12, manualTwentyOne:true, bustVisibility:'optional'} as const;
 export const MATCH_PRESETS: Record<string, { title: string; config: MatchConfig }> = {
   free: { title:'Livre, sem apostas', config:BASIC_CONFIG },
   points: { title:'Por pontos, sem apostas', config:{ ...BASIC_CONFIG, scoring:'points', ending:'rounds' } },

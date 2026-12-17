@@ -1,0 +1,39 @@
+.rotate-game{display:none}
+@media (orientation:portrait) and (pointer:coarse){
+ body:has(.rotate-game){overflow:hidden}
+ .rotate-game{display:grid;position:fixed;inset:0;z-index:2147483647;place-content:center;text-align:center;padding:2rem;background:#151022;color:#f6dbff;font:600 1.5rem Georgia}
+ .rotate-game:before{content:"↻";font-size:4rem}
+}
+body .shell{background:linear-gradient(155deg,#140e24bc,#100b1de8),url('./assets/arm-tavern.webp') center/cover fixed}
+body .table-public-profile .table-reactions{display:grid;grid-template-columns:repeat(auto-fit,minmax(48px,1fr));gap:8px;grid-column:1/-1}
+body .table-public-profile .table-reactions button{min-height:44px}
+body .arena-hall{padding:6px 1vw;gap:5px}
+body .arena-actions input[type=range]{accent-color:#e8bd79;cursor:pointer;width:clamp(80px,15vw,230px)}
+body .arena-seats [data-active=true]{background:#573a16;outline:2px solid #ffce72}
+@media(max-height:520px) and (orientation:landscape){
+ body .arena-hall{gap:3px;padding:2px}
+ .arena-hall>header button,.arena-hall .arena-actions button{min-height:30px;padding:4px 8px;font-size:12px}
+ body .arena-seats>span{padding:3px 6px;font-size:11px}
+}
+
+.site-tools .badge[hidden]{display:none}
+.arena-seats>span>.table-identity{display:inline-grid;vertical-align:middle;width:30px;height:30px;margin-right:5px}
+.arena-seats>span>.table-identity span{border:0;padding:0;background:transparent}
+.arena-seats .arena-po{color:#ffdb88}
+.arm-tournament .arm-balance[data-leading="1"]{background:linear-gradient(90deg,#d83945 50%,#348dff 50%)}
+.arm-tournament .arm-balance[data-leading="-1"]{background:linear-gradient(90deg,#348dff 50%,#d83945 50%)}
+@media(prefers-reduced-motion:no-preference){
+ .poker-stage .poker-spotlight{animation:ambient-light 8s ease-in-out infinite alternate}
+ @keyframes ambient-light{to{filter:brightness(1.15);opacity:.82}}
+}
+@media(max-height:540px) and (orientation:landscape){
+ .tavern-game .rune-playfield .opponent-row .table-seat:only-child{left:16%;top:32%}
+ .tavern-game .rune-playfield .opponent-row .table-seat{scale:.82}
+ .tavern-game .rune-playfield .table-seat .opponent-backs{display:none}
+ .arena-seats>span>.table-identity{width:22px;height:22px}
+ .arena-hall .arena-seats .cards-left{display:none}
+}
+
+.arm-tournament .arm-balance[data-leading="0"]{background:#786e81}
+
+.brand .arcade-logo{display:block;width:clamp(32px,5vw,44px);height:auto;flex:none}

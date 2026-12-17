@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const tableGameSchema = z.enum(['twenty-one', 'discard', 'bingo', 'poker']);
+export const tableGameSchema = z.enum(['twenty-one', 'discard', 'bingo', 'poker','pool','truco','horse-racing','arm-wrestling']);
 export const tableBetSchema = z.object({ enabled: z.boolean(), amount: z.number().int().min(0).max(10_000) }).strict();
 export const tableSettingsSchema = z.object({
   order: z.enum(['shuffle', 'manual']),
@@ -10,7 +10,7 @@ export type TableSettings = z.infer<typeof tableSettingsSchema>;
 const free = { enabled: false, amount: 10 };
 export const DEFAULT_TABLE_SETTINGS: TableSettings = {
   order: 'shuffle',
-  bets: { 'twenty-one': {...free}, discard: {...free}, bingo: {...free}, poker: { enabled: true, amount: 0 } },
+  bets: { pool:{...free},truco:{...free},'horse-racing':{...free},'arm-wrestling':{...free},'twenty-one': {...free}, discard: {...free}, bingo: {...free}, poker: { enabled: true, amount: 0 } },
 };
 export const DEFAULT_TABLE_PO = 200;
 export const fullNameSchema = z.string().trim().min(1).max(70).refine(value => !/[\p{Cc}\p{Cf}]/u.test(value));

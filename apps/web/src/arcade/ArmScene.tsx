@@ -32,7 +32,7 @@ export function ArmScene({force,active,paused}:{force:number;active:boolean;paus
     c.save();if(dir===-1){c.translate(720,0);c.scale(-1,1);}
     const push=dir*angle,loss=Math.max(0,-push),lean=push*23;
     const skin=dir===1?'#cf8050':'#ad6043',shade=dir===1?'#84412c':'#652f27';
-    const cloth=dir===1?'#216963':'#983c3e',head=160+lean;
+    const cloth=dir===1?'#7642bd':'#e5b632',head=160+lean;
     const drop=loss*28+effort*50;
     line([91+lean,158,123+lean,109,177+lean,128],81,cloth);
     line([135+lean,118,head,75+drop],46,shade);

@@ -62,3 +62,5 @@
 .arena-seats .cards-left i {width:12px;height:18px;rotate:9deg;margin-left:-3px;border-radius:2px}
 @media(max-height:530px){.arena-hall .corner{font-size:9px}}
 @media(max-width:520px){.arena-seats span{font-size:13px;padding:5px}.arena-hall .felt{padding:9px 2px}.arena-hall .tricks {gap:4px}.arena-hall .tricks>div{font-size:12px}}
+
+.arena-controller{color:#91f0d7;font-size:.9rem;text-align:center}

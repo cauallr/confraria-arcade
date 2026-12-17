@@ -101,9 +101,9 @@ export function TableSocial({room,rooms,connected,children}:{room:Room|null;room
   const [draft,setDraft]=useState('');
   const [feedback,setFeedback]=useState('');
   const [selected,setSelected]=useState<{roomId:string;id:string}|null>(null);
-  const active=!!(room?.round||room?.poker||room?.bingo||room?.discard||room?.horseRace||room?.armDuel);
+  const active=!!(room?.poolCup||room?.arena||room?.round||room?.poker||room?.bingo||room?.discard||room?.horseRace||room?.armDuel);
   const arcade=room?.horseRace?.players??room?.armDuel?.roster;
-  const seats=arcade??room?.round?.players??room?.poker?.players??room?.bingo?.players??room?.discard?.round.players??[];
+  const seats=room?.poolCup?.teams.flatMap(t=>t.players)??room?.arena?.players??arcade??room?.round?.players??room?.poker?.players??room?.bingo?.players??room?.discard?.round.players??[];
   const player=selected?.roomId===room?.id?seats.find(seat=>seat.id===selected?.id):null;
   const member=room?.members.find(m=>m.id===player?.id);
   const ownProfile=player?.id===rooms.participantId;
@@ -119,7 +119,7 @@ export function TableSocial({room,rooms,connected,children}:{room:Room|null;room
     {children}
     {active&&<>
       {room&&<><TablePauseOverlay room={room} rooms={rooms} disabled={!connected||rooms.busy||rooms.replaced}/><SeatWaiting room={room} playerId={rooms.participantId}/></>}
-      {room?.tablePot&&<div className="table-po-status" aria-label="Pote em PO">{room.tablePot.settled?(room.tablePot.winners.length?'Pote pago':'PO devolvidos'):'Pote'} · {room.tablePot.amount} PO</div>}
+      {room?.tablePot&&!room.poolCup&&room.arena?.game!=='pool'&&room.arena?.game!=='truco'&&<div className="table-po-status" aria-label="Pote em PO">{room.tablePot.settled?(room.tablePot.winners.length?'Pote pago':'PO devolvidos'):'Pote'} · {room.tablePot.amount} PO</div>}
       {allowed&&<div className="table-chat" data-open={chat}>
         <button className="secondary table-chat-toggle" type="button" aria-expanded={chat} onClick={()=>setChat(value=>!value)}>{chat?'Fechar chat':'Chat e reações'}</button>
         {chat&&<form onSubmit={event=>{

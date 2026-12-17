@@ -33,15 +33,16 @@ test('camarote anima a corrida e mostra somente chegadas passadas no histórico'
     await expect(page.getByRole('complementary', { name: 'Histórico das corridas' })).toContainText('primeira corrida');
     await page.getByRole('button', { name: 'Fechar histórico' }).click();
     await page.getByRole('button', { name: 'Apostar', exact: true }).click();
-    await expect(page.getByRole('radio')).toHaveCount(5);
+    await expect(page.getByRole('radio')).toHaveCount(15);
     await expect(page.getByText(/% de chance|multiplicador/i)).toHaveCount(0);
-    await page.getByRole('radio', { name: 'Raio de Bronze' }).check();
-    await expect(page.getByText('Retorno se vencer',{exact:false})).toContainText('20 PO');
-    await page.getByRole('button', { name: '25', exact: true }).click();
+    await page.getByRole('radio', { name: 'Secretariat' }).check();
+    await expect(page.getByText('Retorno se vencer',{exact:false})).toContainText('140 PO');
+    await page.getByRole('button', { name: '+25', exact: true }).click();
     await page.getByRole('button', { name: 'Confirmar aposta' }).click();
-    await page.getByRole('button', { name: 'Seu bilhete' }).click();
-    await expect(page.getByText('175 PO', { exact: true })).toBeVisible();
-    await expect(page.getByText('Bilhete confirmado.')).toBeVisible();
+    await expect(page.locator('#vip-ticket')).toContainText('165 PO');
+    await page.getByRole('radio',{name:'Tokai Teio'}).check();
+    await page.getByRole('button',{name:'Confirmar aposta'}).click();
+    for(const client of [page,spectator])await expect(client.locator('.vip-seats')).toContainText('130 PO');
     await page.getByRole('button', { name: 'Fechar bilhete' }).click();
     await page.getByRole('button', { name: 'Dar largada' }).click();
 
@@ -70,14 +71,14 @@ test('camarote anima a corrida e mostra somente chegadas passadas no histórico'
     await expect(field.locator('[data-winner="true"]')).toHaveCount(1);
     await expect(field.locator('[data-winner="true"] .lane-place')).toHaveText('1º');
     await spectator.getByRole('button', { name: 'Histórico', exact: true }).click();
-    await expect(spectator.getByRole('list', { name: 'Chegada da corrida 1' }).getByRole('listitem')).toHaveCount(5);
+    await expect(spectator.getByRole('list', { name: 'Chegada da corrida 1' }).getByRole('listitem')).toHaveCount(15);
   } finally {
     await context.close();
   }
 });
 
 test('torcida vê os dois campos diferentes de um torneio com três jogadores', async ({ page, browser, baseURL }) => {
-  const context = await browser.newContext({ hasTouch: true, viewport: { width: 390, height: 844 } });
+  const context = await browser.newContext({ hasTouch: true, viewport: { width: 844, height: 390 } });
   try {
     const code = await createRoom(page, 'Queda de braço', 'Mestre');
     const guest = await context.newPage();
@@ -91,7 +92,7 @@ test('torcida vê os dois campos diferentes de um torneio com três jogadores', 
     await page.getByRole('button', { name: 'Iniciar partida' }).click();
     await expect(guest.getByRole('region', { name: 'Arena de queda de braço' })).toBeVisible();
     await expect(guest.locator('.arm-scene')).toBeVisible();
-    if(process.env.ARENA_CAPTURE)await guest.screenshot({path:'.cache/arm-portrait.png',fullPage:true});
+    if(process.env.ARENA_CAPTURE)await guest.screenshot({path:'.cache/arm-landscape.png',fullPage:true});
     await guest.getByRole('button', { name: 'Chave do torneio' }).click();
     await expect(guest.getByRole('dialog', { name: 'Chave do torneio' })).toContainText('Avanço direto');
     await guest.keyboard.press('Escape');
@@ -99,7 +100,7 @@ test('torcida vê os dois campos diferentes de um torneio com três jogadores', 
     expect(await guest.locator('.arm-challenge').first().getAttribute('data-kind')).not.toEqual(await guest.locator('.arm-challenge').last().getAttribute('data-kind'));
     const areas = await guest.locator('.arm-duelist').evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().x));
     expect(areas[0]).toBeLessThan(areas[1]!);
-    expect(await guest.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+    expect(await guest.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(844);
     await page.getByRole('button', { name: 'Detalhes', exact: true }).click();
     await page.getByRole('button', { name: 'Encerrar partida', exact: true }).click();
     await page.getByRole('button', { name: 'Confirmar encerramento da partida' }).click();

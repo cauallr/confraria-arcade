@@ -16,14 +16,24 @@ export const HORSE_BET_SECONDS = 25;
 export const HORSE_RACE_SECONDS = 8;
 export const HORSE_MIN_STAKE = 1;
 export const HORSE_MAX_STAKE = 10_000;
-export const horseNumberSchema = z.number().int().min(1).max(5);
+export const horseNumberSchema = z.number().int().min(1).max(15);
 export const horseStakeSchema = z.number().int().min(HORSE_MIN_STAKE).max(HORSE_MAX_STAKE);
 export const HORSE_FIELD = [
-  { number: 1, name: 'Raio de Bronze' },
-  { number: 2, name: 'Sombra da Serra' },
-  { number: 3, name: 'Vento Rubro' },
-  { number: 4, name: 'Lua Errante' },
-  { number: 5, name: 'Fogo Fátuo' },
+  { number: 1, name: 'Secretariat' },
+  { number: 2, name: 'Seabiscuit' },
+  { number: 3, name: 'Man o’ War' },
+  { number: 4, name: 'Citation' },
+  { number: 5, name: 'Affirmed' },
+  { number: 6, name: 'American Pharoah' },
+  { number: 7, name: 'Justify' },
+  { number: 8, name: 'Zenyatta' },
+  { number: 9, name: 'Winx' },
+  { number: 10, name: 'Frankel' },
+  { number: 11, name: 'Black Caviar' },
+  { number: 12, name: 'Deep Impact' },
+  { number: 13, name: 'Oguri Cap' },
+  { number: 14, name: 'Silence Suzuka' },
+  { number: 15, name: 'Tokai Teio' },
 ] as const;
 const horseResultSchema = z.object({
   number: z.number().int().positive(),
@@ -37,8 +47,8 @@ export const publicHorseRaceSchema = z.object({
   players: z.array(seatSchema).min(1).max(10),
   progress: z.array(z.number().int().min(0).max(100)).length(HORSE_FIELD.length),
   bets: z.array(z.object({
-    playerId: z.uuid(), horse: horseNumberSchema, amount: horseStakeSchema, returned: z.number().int().nonnegative().nullable(),
-  }).strict()).max(10),
+    playerId: z.uuid(), horse: horseNumberSchema, amount: z.number().int().positive(), returned: z.number().int().nonnegative().nullable(),
+  }).strict()).max(150),
   order: z.array(horseNumberSchema).max(HORSE_FIELD.length),
   history: z.array(horseResultSchema).max(12),
   cancelled: z.boolean(),
@@ -48,7 +58,7 @@ export type PublicHorseRace = z.infer<typeof publicHorseRaceSchema>;
 export const ARM_EVENTS = ['target', 'drag', 'sequence', 'timing', 'mash', 'hold', 'bar'] as const;
 export const ARM_BEATS = ARM_EVENTS.length;
 export const ARM_PIN = ARM_BEATS * 3;
-export const ARM_BEAT_MS = 3400;
+export const ARM_BEAT_MS = 4400;
 export const ARM_ZONE_MS = 125;
 export const ARM_MASH_GOAL = 16;
 export const ARM_SEQUENCE_LENGTH = 4;
@@ -104,7 +114,7 @@ export const publicArmDuelSchema = z.object({
   matchIndex: z.number().int().nonnegative(),
   championId: z.uuid().nullable(),
   botId: z.uuid().nullable(),
-  beat: z.number().int().min(0).max(ARM_BEATS + 2),
+  beat: z.number().int().min(0),
   challenges: z.tuple([armChallengeSchema, armChallengeSchema]).nullable(),
   attempts: z.tuple([armAttemptSchema, armAttemptSchema]),
   pressure: z.number().int().min(-ARM_PIN).max(ARM_PIN),
@@ -115,4 +125,4 @@ export const publicArmDuelSchema = z.object({
 export type PublicArmDuel = z.infer<typeof publicArmDuelSchema>;
 export type ArcadeSeat = z.infer<typeof seatSchema>;
 
-export function horsePayout(horse:number,amount:number){return amount*[2,4,6,8,12][horse-1]!;}
+export function horsePayout(horse:number,amount:number){return amount*(HORSE_FIELD[horse-1]?14:0);}

@@ -1,3 +1,4 @@
+import {DEFAULT_TABLE_PO} from '@confrade/shared';
 import { ResultBanner } from '../game/ResultBanner.js';
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
@@ -77,8 +78,8 @@ export function ArmWrestling({ duel, room, rooms, disabled, dialogOpen, sound }:
 
     <ArmScene active={active} paused={room.flow?.pausedAt!=null} force={winner&&finished?(winner.id===duel.players[0].id?1:-1):duel.pressure/ARM_PIN}/>
     <div className="arm-tournament-pressure">
-      <strong>{duel.pressure ? `Vantagem de ${leader.nickname}` : 'Forças equilibradas'}</strong>
-      <div className="arm-balance" role="meter" aria-label="Pressão do duelo" aria-valuemin={-ARM_PIN} aria-valuemax={ARM_PIN}
+      <strong>{duel.pressure ? `${leader.nickname} lidera por ${Math.abs(duel.pressure)}` : 'Forças equilibradas'}</strong>
+      <div className="arm-balance" data-leading={Math.sign(duel.pressure)} role="meter" aria-label="Pressão do duelo" aria-valuemin={-ARM_PIN} aria-valuemax={ARM_PIN}
         aria-valuenow={duel.pressure}><span style={{ '--pointer': `${50 + 46 * duel.pressure / ARM_PIN}%` } as CSSProperties}/></div>
     </div>
 
@@ -95,7 +96,7 @@ export function ArmWrestling({ duel, room, rooms, disabled, dialogOpen, sound }:
         const test = duel.challenges?.[index];
         return <article key={seat.id} className="arm-duelist" data-own={owns} aria-label={`Campo de ${seat.nickname}`}>
           <header><TableIdentity id={seat.id} nickname={seat.nickname} index={index} interactive={seat.id !== duel.botId}/><div>
-            <h3>{seat.nickname}</h3><small>{seat.withdrawn ? 'Desistiu' : owns ? 'Sob seu controle' : seat.id === duel.botId ? 'Ferreiro' : 'Duelista'}</small>
+            <h3>{seat.nickname}</h3>{seat.id!==duel.botId&&<small>{room.po?.[seat.id]??DEFAULT_TABLE_PO} PO · </small>}<small>{seat.withdrawn ? 'Desistiu' : owns ? 'Sob seu controle' : seat.id === duel.botId ? 'Ferreiro' : 'Duelista'}</small>
           </div></header>
           {test && !finished ? <ArmChallenge key={duel.beat} test={test} attempt={duel.attempts[index]!} elapsed={time}
             armed={active && !disabled && !dialogOpen && !bracket} observe={!owns} shortcuts={controllers.length === 1}

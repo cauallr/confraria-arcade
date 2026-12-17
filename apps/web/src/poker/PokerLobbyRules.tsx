@@ -42,6 +42,7 @@ export default function PokerLobbyRules({ room, rooms, host, disabled }: { room:
           ? 'A banca abre o flop. Para continuar, pague duas vezes a entrada. Cada jogador compara sua mão com a do crupiê.'
           : 'O blind pequeno e o grande são apostas obrigatórias de dois assentos antes das cartas comunitárias. O pequeno costuma ser metade do grande. Os dois passam de assento a cada mão.'}</p>
         <p className="settings-help">O limite conta quantas mãos formam uma partida. Ao atingi-lo, começa uma nova partida com os PO restantes. Use zero para manter a contagem de mãos aberta ou desligar o relógio de turno.</p>
+        {host&&changed&&<p className="settings-pending" role="status">Alterações ainda não aplicadas.</p>}
         {host && <button type="submit" disabled={!changed || !valid}>Aplicar regras do Poker</button>}
         {!valid && <p role="alert">Confira os valores, o tempo e a ordem dos blinds.</p>}
       </fieldset>

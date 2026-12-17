@@ -44,7 +44,7 @@ export function DiscardTable({room,rooms,connected,lanUrls,sound}:{room:Room;roo
   const current=round.players.find(p=>p.id===round.currentPlayerId);const showMasterHands=host&&room.npcs.length>0&&showHands;
   function selectHand(playerId:string){setWild(null);setSelection({roundId:round.id,turn:round.turn,playerId});}
   const ownSeatTurn=connected&&round.phase==='playing'&&round.currentPlayerId===perspectiveId;
-  const showPO=room.tableSettings?.bets.discard.enabled===true;
+  const showPO=true;
   const playerPO=(id:string)=>showPO?(room.po?.[id]??room.pokerFunds?.[id]??DEFAULT_TABLE_PO):undefined;
   const perspectiveNpc=room.npcs.some(p=>p.id===perspectiveId);
   const paused=room.flow?.pausedAt != null;

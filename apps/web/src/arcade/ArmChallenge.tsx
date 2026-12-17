@@ -5,11 +5,11 @@ import type { ArmAttempt, ArmChallenge as Challenge, ArmMove, ArmPoint } from '@
 import { ArmDragRoute } from './ArmDragRoute.js';
 
 const challengeTitles = {
-  timing: 'Acerte a barra', hold: 'Segure e solte', target: 'Toque no alvo',
+  timing: 'Acerte o setor', hold: 'Segure e solte', target: 'Toque no alvo',
   bar: 'Alinhe a barra', drag: 'Siga a trajetória', mash: 'Aperte sem parar', sequence: 'Toque na ordem',
 };
 const labels = {
-  timing: 'Aperte quando o marcador passar pela faixa luminosa.',
+  timing: 'Aperte quando o ponteiro passar pelo setor colorido.',
   hold: 'Segure o botão e solte quando o anel fechar.',
   target: 'Encontre e toque no botão assim que ele aparecer.',
   bar: 'Arraste a barra até a marca e solte.',
@@ -133,9 +133,8 @@ export function ArmChallenge({ test, attempt, elapsed, armed, observe, shortcuts
     </div>
     <div className="arm-challenge-field">
       {test.kind === 'timing' && <div className="arm-timing-game" data-hit-window={inside}>
-        <div className="arm-reaction-rail" aria-hidden="true">
-          <span className="arm-reaction-zone" style={{ left: (test.at - ARM_ZONE_MS) / ARM_BEAT_MS * 100+'%', width: ARM_ZONE_MS * 200 / ARM_BEAT_MS+'%' }}/>
-          <span className="arm-reaction-needle" style={{ left: Math.min(100, elapsed / ARM_BEAT_MS * 100)+'%' }}/>
+        <div className="arm-wheel" aria-hidden="true" style={{background:`conic-gradient(#191425 ${(test.at-ARM_ZONE_MS)*360/ARM_BEAT_MS}deg,var(--team) 0 ${(test.at+ARM_ZONE_MS)*360/ARM_BEAT_MS}deg,#191425 0)`}}>
+          <i style={{transform:'rotate('+Math.min(360,elapsed*360/ARM_BEAT_MS)+'deg)'}}/>
         </div>
         <button type="button" ref={action} disabled={!canPlay} onClick={tap}>Fazer força</button>
       </div>}

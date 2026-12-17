@@ -12,7 +12,7 @@ function saved() {
 const notes:Record<SoundCue,number[]>={deal:[380,460,540],draw:[450],play:[600],stand:[220,300],pass:[280],announce:[660,880,1320],reverse:[700,420,700],skip:[720,360],penalty:[220,180],withdraw:[330,165],win:[523,659,784,1047],loss:[392,330,262],finish:[440,660],cancel:[240,160],turn:[784,1047,1397],double:[480,720],split:[540,810],invalid:[160,125],shuffle:[300,360,280],color:[520,780,1040],gold:[1200,1600],reveal:[360,540],
   'bingo-match':[715,955,1200], 'bingo-roll':[138,162,125,207,171], 'bingo-ball':[184,588,930], 'bingo-mark':[280,760], 'bingo-erase':[410,245],
   'bingo-paper':[270,390], 'bingo-claim':[440,659,880], 'bingo-line':[392,523,659,784], 'bingo-win':[392,523,659,784,1047,1319],
-  'poker-deal':[225,320,418], 'poker-fold':[380,205], 'poker-check':[210,255], 'poker-call':[510,730,450], 'poker-bet':[295,590,890,1170], 'poker-win':[330,440,554,660,880,1108], 'poker-pot':[612,495,385],
+  'poker-deal':[225,320,418], 'poker-fold':[380,205], 'poker-check':[210,255], 'poker-call':[510,730,450], 'poker-bet':[1240,1790,1370,2160,1530], 'poker-win':[330,440,554,660,880,1108], 'poker-pot':[612,495,385],
   'arm-impact':[103,59],'pool-hit':[950,620],'pool-pocket':[350,135,88],crowd:[196,294,392],
   'horse-gate':[174,277,392,523], 'horse-hooves':[94,76,110],
 };
@@ -35,7 +35,7 @@ const bingoProfiles: Partial<Record<SoundCue, { wave: OscillatorType; step: numb
   'poker-fold': { wave: 'sine', step: .055, length: .09, gain: .22, noise: [.13, 1100] },
   'poker-check': { wave: 'triangle', step: .08, length: .046, gain: .22 },
   'poker-call': { wave: 'triangle', step: .029, length: .09, gain: .23, noise: [.14, 2730] },
-  'poker-bet': { wave: 'triangle', step: .043, length: .14, gain: .27, noise: [.28, 3110] },
+  'poker-bet': { wave: 'triangle', step: .031, length: .065, gain: .18, noise: [.45, 4250] },
   'poker-pot': { wave: 'triangle', step: .037, length: .085, gain: .16, noise: [.17, 2300] },
   'poker-win': { wave: 'sine', step: .088, length: .38, gain: .30 },
   'horse-gate': { wave: 'triangle', step: .064, length: .17, gain: .29, noise: [.18, 550] },

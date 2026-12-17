@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {createArena,handFor,partnerHand,moveArena,strength,tickArena} from '../../apps/server/src/rooms/arena.ts';
+import {envidoPoints,createArena,handFor,partnerHand,moveArena,strength,tickArena} from '../../apps/server/src/rooms/arena.ts';
 import {rack,simulate} from '@confrade/shared';
 const seats=['a','b','c','d'].map(id=>({id,nickname:id}));
 const pair=seats.slice(0,2);
@@ -84,4 +84,25 @@ it('limita cadência, ignora repetição e respeita empates',()=>{
  }
  tickArena(s,18600);
  expect(s.a.scores).toEqual([5,5]);expect(s.a.winners).toEqual([0,1]);
+});
+
+it('sinuca em duplas usa o grupo do parceiro e premia os dois',()=>{
+ const s=createArena('pool',seats,0);
+ s.a.group=0;s.a.turn=2;
+ for(const b of s.a.balls)b.out=b.n!==0&&b.n!==8;
+ Object.assign(s.a.balls[0]!,{x:400,y:180});
+ Object.assign(s.a.balls[8]!,{x:400,y:75});
+ expect(moveArena(s,'c',1,{type:'shoot',angle:-Math.PI/2,power:40,x:400,y:180},0)).toBe(true);
+ expect(s.a.winners).toEqual([0,2]);
+});
+it('manilhas fixas, envido e aceitação sem trocar de vez',()=>{
+ expect(strength(3,0,'mineiro')).toBeGreaterThan(strength(14,0,'mineiro'));
+ expect(strength(29,0,'gauderio')).toBeGreaterThan(strength(31,0,'gauderio'));
+ expect(envidoPoints([12,8,19])).toBe(33);
+ const s=createArena('truco',pair,0,'gauderio');
+ s.a.scores=[12,13];s.points=[31,30];s.a.envido='open';
+ expect(moveArena(s,'a',1,{type:'falta'},0)).toBe(true);
+ expect(partnerHand(s,'b')).toEqual([]);
+ expect(moveArena(s,'b',2,{type:'yes'},1)).toBe(true);
+ expect(s.a.scores).toEqual([23,13]);expect(s.a.turn).toBe(0);
 });

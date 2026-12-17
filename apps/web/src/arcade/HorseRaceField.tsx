@@ -17,21 +17,22 @@ const interpolate = (left: number, right: number, fraction: number) =>
 type RaceFieldProps = {
   race: PublicHorseRace;
   paused: boolean;
+  stakes:Record<number,number>;
   chosen: number | undefined;
   revealed: boolean;
   onCrossing: () => void;
   onLeadChange: (number: number) => void;
 };
 
-export function HorseRaceField({ race, paused, chosen, revealed, onCrossing, onLeadChange }: RaceFieldProps) {
+export function HorseRaceField({ race, paused, chosen, stakes, revealed, onCrossing, onLeadChange }: RaceFieldProps) {
   const track = useRef<HTMLCanvasElement>(null);
   const wake = useRef<() => void>(() => {});
-  const latest = useRef({ race, paused, onCrossing, onLeadChange });
+  const latest = useRef({ stakes, race, paused, onCrossing, onLeadChange });
 
   useEffect(() => {
-    latest.current = { race, paused, onCrossing, onLeadChange };
+    latest.current = { stakes, race, paused, onCrossing, onLeadChange };
     wake.current();
-  }, [race, paused, onCrossing, onLeadChange]);
+  }, [stakes,race, paused, onCrossing, onLeadChange]);
 
   useEffect(() => {
     const surface = track.current;
@@ -116,14 +117,25 @@ export function HorseRaceField({ race, paused, chosen, revealed, onCrossing, onL
       }
       ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
       ctx.clearRect(0, 0, width, height);
-      const laneHeight = height / HORSE_FIELD.length;
-      const scale = Math.max(.15, Math.min(width / 874, laneHeight / 99, .58));
+      const scale=Math.min(width/1300,height/620);
+      const rx=width*.39,ry=height*.37;
+      ctx.beginPath();ctx.ellipse(width/2,height/2,rx,ry,0,0,2*Math.PI);
+      ctx.strokeStyle='#936345';ctx.lineWidth=height*.24;ctx.stroke();
+      ctx.strokeStyle='#fff4cc';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(width/2,height*.74);ctx.lineTo(width/2,height);ctx.stroke();
       for (const [index, horse] of HORSE_FIELD.entries()) {
         const place = race.order.indexOf(horse.number);
         const ready = !hasResult || finishTime < firstCrossing + place * crossingGap + coastMs * .8;
         const progress = positions[index] ?? 0;
-        const nose = (progress <= 100 ? .151 + progress * .007 : .851 + (progress - 100) * .0065) * width;
-        drawRaceHorse(ctx, nose, laneHeight * (index + .5) + 5 * scale, scale, index, strideTime, gallop && ready);
+        const angle=progress*Math.PI/50;
+        const offset=height*.015*(index-7);
+        const x=width/2+(rx+offset)*Math.sin(angle),y=height/2+(ry+offset)*Math.cos(angle);
+        ctx.save();ctx.translate(x,y);if(Math.cos(angle)<0)ctx.scale(-1,1);
+        drawRaceHorse(ctx,45*scale,0,scale,index,strideTime,gallop&&ready);ctx.restore();
+        const amount=latest.current.stakes[horse.number];
+        if(amount){
+          ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.fillStyle='#251229';
+          ctx.fillRect(x-32,y-25,64,18);ctx.fillStyle='#ffdf79';ctx.fillText(horse.number+'·'+amount,x,y-11,62);
+        }
       }
 
       if (width && height && !paused && (gallop || idle)) frame = requestAnimationFrame(draw);
@@ -157,7 +169,7 @@ export function HorseRaceField({ race, paused, chosen, revealed, onCrossing, onL
     </div>
     <div className="race-scene-track" aria-hidden="true">
       <div className="race-lanes">
-        {HORSE_FIELD.map((horse, index) => <div key={horse.number} className="race-scene-lane" data-picked={horse.number === chosen}
+        {HORSE_FIELD.map((horse, index) => <div key={horse.number} className="race-scene-lane" data-picked={!!stakes[horse.number]||horse.number === chosen}
           data-winner={revealed && horse.number === race.order[0]} style={{ '--silk': raceSilks[index] } as CSSProperties}>
           <span>{horse.number}</span>
           {(revealed||race.phase==='racing')&&<b className="lane-place">{revealed?race.order.indexOf(horse.number)+1:1+race.progress.filter(v=>v>race.progress[index]!).length}º</b>}

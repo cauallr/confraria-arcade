@@ -1,3 +1,4 @@
+import {DEFAULT_TABLE_PO} from '@confrade/shared';
 import type { CSSProperties } from 'react';
 import type { PublicBingo, Room } from '@confrade/shared';
 import { PlayerAvatar } from '../profile/PlayerAvatar.js';
@@ -40,7 +41,7 @@ export function BingoAudience({ room, round, viewer, onInspect }: {
               <TableIdentity id={player.id} nickname={player.nickname} interactive={false} index={index} facing={place.x < 50 ? 'right' : 'left'} />
               {won || claiming ? <i className="bingo-seat-star" aria-label={claiming ? 'Pediu Bingo' : 'Tem prêmio'}>✦</i> : null}
             </span>
-            <span className="bingo-seat-tag"><strong>{player.nickname}</strong>{state && <small>{state}</small>}</span>
+            <span className="bingo-seat-tag"><strong>{player.nickname}</strong><small>{room.po?.[player.id]??DEFAULT_TABLE_PO} PO</small>{state && <small>{state}</small>}</span>
           </button>
         </li>;
       })}

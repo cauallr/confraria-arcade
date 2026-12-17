@@ -83,7 +83,7 @@ export function Ride({a,now,me,send,blocked,play}:BoardProps){
   }
   c.fillStyle='#78703a';c.fillRect(0,148,960,280);
   const earth=c.createLinearGradient(0,148,0,420);earth.addColorStop(0,'#d99b68');earth.addColorStop(1,'#89482c');c.fillStyle=earth;c.beginPath();c.moveTo(408,148);c.lineTo(552,148);c.lineTo(1150,420);c.lineTo(-190,420);c.fill();
-  a.scores.forEach((v,i)=>{progress.current[i]=(progress.current[i]??v)*.8+v*.2;});
+  a.scores.forEach((v,i)=>{progress.current[i]=v;});
   const distance=t/3500+progress.current[lane]!*.11;
   for(let i=0;i<12;i++){
    const p=((i+distance)%12/12)**2;
@@ -105,7 +105,7 @@ export function Ride({a,now,me,send,blocked,play}:BoardProps){
    const size=Math.max(.42,Math.min(2,1.25-diff*.055));
    const offset=(i-lane+a.players.length)%a.players.length;
    const x=480+(offset%2?1:-1)*(68+size*42+Math.floor((offset-1)/2)*73);
-   const y=Math.min(445,177+size*76+Math.max(0,-diff-7)*6);
+   const y=Math.min(468,Math.max(126,319-diff*12));
    drawRider(c,x,y,size,i,t,running);
    c.fillStyle='#18121c';c.font='bold 18px sans-serif';c.textAlign='center';
    c.lineWidth=4;c.strokeStyle='#ffebbf';c.strokeText(p.nickname,x,y-size*71,128);

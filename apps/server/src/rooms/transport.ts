@@ -1,6 +1,6 @@
 import {securityLimitsSchema,WindowLimiter} from '../security.ts';
 import type {SecurityLimits} from '../security.ts';
-import { roomCommandSchema, tableMessageInputSchema } from '@confrade/shared';
+import { poolAimSchema,roomCommandSchema, tableMessageInputSchema } from '@confrade/shared';
 import type { ClientToServerEvents, ServerToClientEvents } from '@confrade/shared';
 import type { Server } from 'socket.io';
 import { MemorySessionStore } from '../sessions/store.ts';
@@ -17,7 +17,8 @@ export function registerRooms(io: Server<ClientToServerEvents, ServerToClientEve
     if(!sourceRates.allow('connect:'+ip,limits.connectionsPerMinute,60_000)){next(new Error('RATE_LIMITED'));return;}
     next();
   });
-  const rooms = new RoomService(new MemoryRoomRepository(), sessions, {
+  const repository=new MemoryRoomRepository();
+  const rooms = new RoomService(repository, sessions, {
     ...options,maxRooms:limits.maxRooms,
     audit: (event) => { console.info('[room:audit]', JSON.stringify(event)); },
   });
@@ -100,6 +101,19 @@ export function registerRooms(io: Server<ClientToServerEvents, ServerToClientEve
         console.error('[room:error] Falha interna ao processar comando.');
         acknowledge({ ok: false, requestId: parsed.data.requestId, code: 'INTERNAL_ERROR' });
       }
+    });
+    // Aiming is transient. It never advances the turn or updates the simulation.
+    let lastAim=0;
+    socket.on('pool:aim',payload=>{
+      const code=session.roomCode,now=Date.now();
+      if(!code||session.socketId!==socket.id||now-lastAim<45)return;
+      lastAim=now;
+      const parsed=poolAimSchema.safeParse(payload);
+      if(!parsed.success)return;
+      const room=repository.get(code),a=room?.poolCup?.tables.find(t=>t.id===parsed.data.id)??room?.arena?.a;
+      if(!room||!a||a.game!=='pool'||a.finished||room.pausedAt!=null||a.players[a.turn]?.id!==rooms.arenaActor(room,session.id,a))return;
+      if(parsed.success&&a.id===parsed.data.id&&a.rev===parsed.data.rev)
+        socket.to(channel(code)).volatile.emit('pool:aim',parsed.data);
     });
     socket.on('table:message',(payload,ack)=>{
       if(typeof ack!=='function') return;

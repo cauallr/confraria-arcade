@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { armPathPoint, ARM_BEATS, ARM_BEAT_MS, ARM_DRAG_CHECKPOINTS, ARM_EVENTS, ARM_MASH_GOAL, ARM_PIN, ARM_SEQUENCE_LENGTH, roomSchema } from '@confrade/shared';
+import { DEFAULT_TABLE_SETTINGS,roomCommandSchema,armPathPoint, ARM_BEATS, ARM_BEAT_MS, ARM_DRAG_CHECKPOINTS, ARM_EVENTS, ARM_MASH_GOAL, ARM_PIN, ARM_SEQUENCE_LENGTH, roomSchema } from '@confrade/shared';
 import type { ArcadeSeat, RoomCommand } from '@confrade/shared';
 import { MemoryRoomRepository } from '../../apps/server/src/rooms/repository.js';
 import { advanceArmDuel, createArmDuel, withdrawArmDuel } from '../../apps/server/src/rooms/arm-wrestling.js';
@@ -9,7 +9,7 @@ import { MemorySessionStore } from '../../apps/server/src/sessions/store.js';
 
 type Command = RoomCommand extends infer T ? T extends RoomCommand ? Omit<T, 'requestId'> : never : never;
 
-function setup(gameId: 'horse-racing' | 'arm-wrestling') {
+function setup(gameId: 'horse-racing' | 'arm-wrestling' | 'pool') {
   let now = 0;
   const code = 'ABCDEFGH';
   const repository = new MemoryRoomRepository();
@@ -32,7 +32,7 @@ function setup(gameId: 'horse-racing' | 'arm-wrestling') {
 }
 
 describe('minijogos da confraria', () => {
-  it('bloqueia apostas repetidas e paga apenas uma vez após a chegada', () => {
+  it('soma apostas repetidas e paga apenas uma vez após a chegada', () => {
     const { act, snap, tick, host, guest, room, start } = setup('horse-racing');
     expect(start([host.id])).toMatchObject({ ok: true });
     const roundId = snap().horseRace!.id;
@@ -42,20 +42,21 @@ describe('minijogos da confraria', () => {
     const retryId = randomUUID();
     expect(act(bet, host, retryId)).toMatchObject({ ok: true });
     expect(act(bet, host, retryId)).toMatchObject({ ok: true });
-    expect(act(bet)).toMatchObject({ ok: false, code: 'WAGER_LOCKED' });
-    expect(snap().po?.[host.id]).toBe(175);
+    expect(act(bet).ok).toBe(true);
+    expect(act({...bet,horse:15}).ok).toBe(true);
+    expect(snap().po?.[host.id]).toBe(125);
     tick(); // Largada automática.
-    room.horseRace!.finishOrder = [2, 3, 5, 1, 4];
+    room.horseRace!.finishOrder = [2, 3, 5, 1, 4,6,7,8,9,10,11,12,13,14,15];
     expect(snap().horseRace).toMatchObject({ phase: 'racing', order: [] });
     expect(snap().horseRace).not.toHaveProperty('finishOrder');
     expect(act(bet)).toMatchObject({ ok: false, code: 'ROUND_NOT_PLAYING' });
     while (snap().horseRace?.phase === 'racing') tick();
-    expect(snap().horseRace?.order).toEqual([2, 3, 5, 1, 4]);
-    expect(snap().horseRace?.bets[0]?.returned).toBe(100);
-    expect(snap().po?.[host.id]).toBe(275);
+    expect(snap().horseRace?.order).toEqual([2, 3, 5, 1, 4,6,7,8,9,10,11,12,13,14,15]);
+    expect(snap().horseRace?.bets[0]?.returned).toBe(700);
+    expect(snap().po?.[host.id]).toBe(825);
     tick(); // A próxima corrida abre com o mesmo saldo.
-    expect(snap().horseRace).toMatchObject({ number: 2, phase: 'betting', bets: [], history: [{ number: 1, order: [2, 3, 5, 1, 4] }] });
-    expect(snap().po?.[host.id]).toBe(275);
+    expect(snap().horseRace).toMatchObject({ number: 2, phase: 'betting', bets: [], history: [{ number: 1, order: [2, 3, 5, 1, 4,6,7,8,9,10,11,12,13,14,15] }] });
+    expect(snap().po?.[host.id]).toBe(825);
   });
 
   it('pausa a corrida e devolve o valor ao trocar de jogo com um bilhete ativo', () => {
@@ -165,4 +166,73 @@ describe('minijogos da confraria', () => {
     expect(champions.has(duel.championId!)).toBe(true);
     expect(duel.deadline).toBeNull();
   });
+});
+
+it('mantém o mesmo desafio para os dois até desempatar',()=>{
+ const duel=createArmDuel(['Lia','Bia'].map(nickname=>({id:randomUUID(),nickname,kind:'human' as const,withdrawn:false})),1,0);
+ duel.phase='feedback';duel.beat=7;duel.pressure=0;
+ for(let i=0;i<4;i++){
+  advanceArmDuel(duel,duel.deadline!);
+  expect(duel.challenges?.[0]).toEqual(duel.challenges?.[1]);
+  duel.attempts[0].score=i===3?3:1;duel.attempts[1].score=1;
+  advanceArmDuel(duel,duel.deadline!);
+ }
+ advanceArmDuel(duel,duel.deadline!);
+ expect(duel.championId).toBe(duel.players[0].id);
+});
+
+describe('Torneio de Sinuca',()=>{
+ function cup(size:6|8|10|12){
+  const ctx=setup('pool');
+  const {act,host,snap}=ctx;
+  expect(act({action:'configure-pool',size}).ok).toBe(true);
+  const settings=structuredClone(DEFAULT_TABLE_SETTINGS);
+  settings.order='manual';settings.bets.pool={enabled:true,amount:10};
+  expect(act({action:'configure-shared-table',settings}).ok).toBe(true);
+  for(let i=1;i<size;i++)expect(act({action:'add-npc',nickname:'Jogador '+i}).ok).toBe(true);
+  const ids=[host.id,...snap().npcs.map(n=>n.id)];
+  const command={action:'start-round',playerIds:ids,expectedRoomRevision:snap().revision} as const;
+  roomCommandSchema.parse({...command,requestId:randomUUID()});
+  expect(act(command).ok).toBe(true);
+  return {...ctx,ids};
+ }
+ it('separa as três mesas e paga uma única entrada por participante',()=>{
+  const {act,room,snap,tick,guest,ids}=cup(12);
+  expect(snap().poolCup?.tables).toHaveLength(3);
+  expect(snap().tablePot?.amount).toBe(120);
+  const win=(index:number)=>{
+   const a=room.poolCup!.tables[index]!;
+   a.group=0;
+   for(const b of a.balls)b.out=b.n!==0&&b.n!==8;
+   Object.assign(a.balls[0]!,{x:400,y:180});
+   Object.assign(a.balls[8]!,{x:400,y:75});
+   const input={action:'arena',roundId:a.id,rev:a.rev,move:{type:'shoot',angle:-Math.PI/2,power:45,x:400,y:180}} as const;
+   expect(act(input,guest).ok).toBe(false);
+   expect(act(input).ok).toBe(true);
+   expect(act(input).ok).toBe(false);
+   expect(a.winners).toEqual([0,2]);
+  };
+  win(0);
+  expect(snap().poolCup?.tables[1]?.rev).toBe(1);
+  expect(snap().tablePot?.settled).toBe(false);
+  win(1);win(2);tick();
+  expect(snap().poolCup?.finalists).toEqual([0,2,4]);
+  for(let i=0;i<3;i++){
+   win(0);
+   if(i===2)room.poolCup!.teams[0]!.fouls=1;
+   tick();
+  }
+  const result=snap();
+  expect(result.poolCup?.stage).toBe('finished');
+  expect(result.tablePot?.winners).toEqual(ids.slice(4,6).concat(ids.slice(8,10)));
+  expect(ids.reduce((sum,id)=>sum+result.po![id]!,0)).toBe(2400);
+  expect(result.po![ids[4]!]).toBe(220);
+ });
+ it.each([6,8,10] as const)('reembolsa o torneio de %i ao encerrar',size=>{
+  const {act,snap,ids}=cup(size);
+  expect(snap().poolCup?.tables.length).toBe(size===6?1:2);
+  expect(act({action:'end-match'}).ok).toBe(true);
+  expect(snap().poolCup?.stage).toBe('cancelled');
+  expect(ids.every(id=>snap().po?.[id]===200)).toBe(true);
+ });
 });
