@@ -1,4 +1,4 @@
-import {poolSizeSchema,poolCupSchema,variants} from './arena.js';
+import {poolTableSetupSchema,poolSizeSchema,poolCupSchema,variants} from './arena.js';
 import { z } from 'zod';
 import { armMoveSchema, horseNumberSchema, horseStakeSchema, publicArmDuelSchema, publicHorseRaceSchema } from './arcade.js';
 import {avatarDataSchema,avatarIdSchema} from './avatar.js';
@@ -91,7 +91,7 @@ export const roomCommandSchema = z.discriminatedUnion('action', [
   z.object({ ...commandId, action:z.literal('skip-turn'), roundId:z.uuid(), expectedRevision:z.number().int().positive() }).strict(),
   z.object({ ...commandId, action:z.literal('dealer-action'), move:z.enum(['reveal','hit','stand']), roundId:z.uuid(), expectedRevision:z.number().int().positive() }).strict(),
   z.object({ ...commandId, action: z.literal('select-game'), gameId: gameIdSchema }).strict(),
-  z.object({ ...commandId, action: z.literal('start-round'), variant:variants.optional(), gallop:z.boolean().optional(), playerIds: z.array(z.uuid()).min(1).max(12).refine((ids) => new Set(ids).size === ids.length), expectedRoomRevision: z.number().int().positive() }).strict(),
+  z.object({ ...commandId, action: z.literal('start-round'), poolTables:poolTableSetupSchema.optional(), variant:variants.optional(), gallop:z.boolean().optional(), playerIds: z.array(z.uuid()).min(1).max(12).refine((ids) => new Set(ids).size === ids.length), expectedRoomRevision: z.number().int().positive() }).strict(),
   z.object({ ...commandId, action: z.literal('game-action'), move: z.enum(['hit', 'stand','double','split']), playerId:z.uuid().optional(), roundId: z.uuid(), expectedRevision: z.number().int().positive() }).strict(),
 ]);
 export const roomErrorSchema = z.enum(['SERVER_BUSY', 'ROOM_BLOCKED', 'INVALID_PAYLOAD', 'ROOM_NOT_FOUND', 'ROOM_FULL', 'ALREADY_IN_ROOM', 'NOT_IN_ROOM', 'FORBIDDEN', 'MEMBER_NOT_FOUND', 'REQUEST_NOT_PENDING', 'HOST_MUST_CLOSE', 'SESSION_REPLACED', 'RATE_LIMITED', 'COMMAND_CONFLICT', 'INTERNAL_ERROR', 'ROUND_IN_PROGRESS', 'GAME_NOT_AVAILABLE', 'INVALID_ROSTER', 'STALE_STATE', 'NOT_YOUR_TURN', 'NOT_A_PLAYER', 'ROUND_NOT_PLAYING','MATCH_IN_PROGRESS','MATCH_FINISHED','ILLEGAL_MOVE','INSUFFICIENT_GOLD','GOLD_REQUIRED', 'DUPLICATE_21_WAGER', 'BINGO_INCOMPLETE', 'BINGO_PAUSED', 'BINGO_NOT_DRAWN', 'BINGO_SUBMITTED', 'BINGO_NPC_AUTOMATIC', 'POKER_FUNDS', 'WAGER_FUNDS', 'WAGER_LOCKED', 'TABLE_PAUSED']);

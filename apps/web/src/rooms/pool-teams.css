@@ -1,0 +1,35 @@
+[data-pool-side=gold] { --pool-team:#f7c974; --pool-team-bg:#48351f; }
+[data-pool-side=blue] { --pool-team:#8bd5ff; --pool-team-bg:#193b56; }
+.pool-lineup {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:12px}
+.pool-lineup-table {padding:10px;border:1px solid #748ab166;border-radius:12px;background:#10192d}
+.pool-lineup-table h4,.pool-lineup-side h5 {margin:0 0 8px}
+.pool-lineup-sides {display:flex;gap:8px;flex-wrap:wrap}
+.pool-lineup-side {flex:1 1 112px;min-width:0;padding:8px;border:1px solid var(--pool-team);border-radius:8px;background:var(--pool-team-bg);color:var(--pool-team)}
+.pool-lineup-player {display:grid;gap:3px;padding:6px 0;overflow-wrap:anywhere}
+.pool-lineup-player[draggable=true] {cursor:grab}
+.pool-lineup-player select {width:100%;min-width:0;font-size:.82rem}
+.pool-empty-seat {margin:6px 0;color:#e8e4dc;font-size:.85rem}
+body .arena-hall[data-kind=pool] .arena-seats > [data-pool-side] {border-color:var(--pool-team);background:var(--pool-team-bg)}
+.arena-hall[data-kind=pool] .arena-seats > [data-pool-side] {
+  position:relative;margin-inline-start:1.6em;
+}
+.arena-seats .pool-turn-arrow {
+  position:absolute;right:calc(100% + 3px);top:50%;transform:translateY(-50%);
+  border:0;padding:0;background:none;color:#fff18a;
+  font:bold clamp(15px,2.6dvh,25px)/1 system-ui;
+  text-shadow:0 0 3px #ffce29,0 0 8px #ffb300;pointer-events:none;
+}
+.pool-side-label {display:inline-block;color:var(--pool-team);margin-inline-end:.4em}
+[data-pool-side=violet] { --pool-team:#d9b8ff; --pool-team-bg:#3c2759; }
+[data-pool-side=green] { --pool-team:#90efad; --pool-team-bg:#163d2b; }
+[data-pool-side=red] { --pool-team:#ff9d9d; --pool-team-bg:#552734; }
+[data-pool-side=white] { --pool-team:#fff; --pool-team-bg:#414b61; }
+.pool-lineup-panel {display:grid;gap:10px;margin:0 0 20px}
+.pool-lineup-panel :is(h3,p) {margin:0}
+.pool-lineup-panel > button {justify-self:start}
+.pool-lineup-side h5 {font-size:.98rem;color:var(--pool-team)}
+.pool-lineup-player {border-top:1px solid #ffffff40;color:#fff}
+.pool-lineup-reserve {display:flex;flex-wrap:wrap;gap:8px;padding:10px;background:#10192d;border:1px dashed #96aace;border-radius:8px}
+.pool-lineup-side .pool-lineup-player {width:100%;margin:4px 0;white-space:normal}
+.pool-lineup-player[aria-pressed=true] {outline:2px solid #fff}
+.pool-summary-team {margin-block:.65rem;padding:.65rem 1rem;border-inline-start:4px solid var(--pool-team);background:var(--pool-team-bg);border-radius:6px}.pool-summary-team :is(h3,p){margin:.25rem 0}

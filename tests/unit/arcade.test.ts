@@ -236,3 +236,22 @@ describe('Torneio de Sinuca',()=>{
   expect(ids.every(id=>snap().po?.[id]===200)).toBe(true);
  });
 });
+
+it('abre três duelos simultâneos com as cores definidas pelo anfitrião',()=>{
+ const {act,host,snap}=setup('pool');
+ expect(snap().poolSize).toBe(3);
+ for(let i=1;i<=5;i++)expect(act({action:'add-npc',nickname:'NPC '+i}).ok).toBe(true);
+ const ids=[host.id,...snap().npcs.map(npc=>npc.id)];
+ const poolTables=Array.from({length:3},(_,index)=>({
+  number:index+1,
+  teams:[
+   {ids:[ids[index*2]!],color:'violet'},
+   {ids:[ids[index*2+1]!],color:'green'},
+  ] as [{ids:string[];color:'violet'},{ids:string[];color:'green'}],
+ }));
+ expect(act({action:'start-round',playerIds:ids,poolTables,expectedRoomRevision:snap().revision}).ok).toBe(true);
+ const cup=snap().poolCup!;
+ expect(cup.tables.map(table=>table.players.length)).toEqual([2,2,2]);
+ expect(cup.tableNumbers).toEqual([1,2,3]);
+ expect(cup.teams[0]?.color).toBe('violet');
+});

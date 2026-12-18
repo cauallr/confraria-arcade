@@ -8,7 +8,7 @@ export interface CatalogGame {
 }
 export const GAME_CATALOG: readonly CatalogGame[] = [
   {id:'truco',title:'Truco',subtitle:'Paulista · Mineiro · Gaudério',description:'Duelos ou duplas. Blefe e aumente o valor da mão.',playerLabel:'2 ou 4 · torneio até 12',maxPlayers:4,available:true},
-  {id:'pool',title:'Sinuca',subtitle:'Bola 8',description:'Limpe seu grupo e encaçape a oito.',playerLabel:'2 ou 4 jogadores',maxPlayers:4,available:true},
+  {id:'pool',title:'Sinuca',subtitle:'Bola 8',description:'Limpe seu grupo e encaçape a oito.',playerLabel:'2 a 12 jogadores · até 3 mesas',maxPlayers:4,available:true},
   { id: 'twenty-one', title: '21', subtitle: 'Entre a sorte e a ousadia', description: 'Blackjack contra o dealer: peça cartas, pare na hora certa e tente chegar perto de 21.', playerLabel: '1 a 10 jogadores', maxPlayers: 10, delivery: 4, available: true },
   { id: 'discard', title: 'Última Runa', subtitle: 'Inspirado em UNO. Com alma de confraria.', description: 'Cores, números e reviravoltas em nosso jogo autoral de descarte inspirado em UNO.', playerLabel: '2 a 10 jogadores', maxPlayers: 10, delivery: 6, available: true },
   { id: 'bingo', title: 'Bingo', subtitle: 'A próxima bola pode ser a sua.', description: 'Marque sua cartela a cada sorteio. Complete uma linha, depois dispute a cartela cheia.', playerLabel: '1 a 10 jogadores', maxPlayers: 10, available: true },

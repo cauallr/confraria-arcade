@@ -4,7 +4,7 @@ import {pockets,safeSpot,simulate} from '@confrade/shared';
 import type {BoardProps} from './ArenaTable.js';
 
 const colors=['#fffaf0','#efba22','#1663b1','#c53230','#713986','#ec7528','#037755','#902433','#15161b'];
-export function Billiards({a,me,blocked,now,send,play,aim,publish}:BoardProps&{aim:PoolAim|undefined;publish:(value:PoolAim)=>void}){
+export function Billiards({a,me,blocked,now,send,play,aim,publish,cueColor}:BoardProps&{aim:PoolAim|undefined;cueColor:string;publish:(value:PoolAim)=>void}){
  const [power,setPower]=useState(75);
  const [angle,setAngle]=useState(0);
  const [place,setPlace]=useState<{rev:number;x:number;y:number}|null>(null);
@@ -79,7 +79,12 @@ export function Billiards({a,me,blocked,now,send,play,aim,publish}:BoardProps&{a
    }
    c.strokeStyle='#fff8';c.lineWidth=1.5;c.setLineDash([6,5]);c.beginPath();c.moveTo(13,0);c.lineTo(guide,0);if(active)c.stroke();
    c.setLineDash([]);c.translate(-14-(stroke?shot!.power*Math.min(1,-index/10):remote?.power??power)*.45,0);
-   c.fillStyle=active?'#ebbd78':'#fff2be';c.fillRect(-290,-3,290,6);c.fillStyle='#582520';c.fillRect(-290,-5,135,10);
+   const cueFinish=c.createLinearGradient(0,-5,0,5);
+   cueFinish.addColorStop(0,'#fff');
+   cueFinish.addColorStop(.35,cueColor);
+   cueFinish.addColorStop(1,cueColor);
+   c.strokeStyle='#181d28';c.lineWidth=2;c.strokeRect(-290,-3,290,6);c.strokeRect(-290,-5,135,10);
+   c.fillStyle=cueFinish;c.fillRect(-290,-3,290,6);c.fillRect(-290,-5,135,10);
    c.fillStyle='#e3faff';c.fillRect(-5,-3,5,6);c.restore();
   }
   for(const b of frame?.balls??a.balls){
@@ -87,8 +92,37 @@ export function Billiards({a,me,blocked,now,send,play,aim,publish}:BoardProps&{a
    const u=!b.n&&(active||remote)&&!frame?x:b.x,v=!b.n&&(active||remote)&&!frame?y:b.y;
    const color=colors[b.n>8?b.n-8:b.n]!;
    disk(u+1,v+3,11,'#00171188');disk(u,v,11,b.n>8?'#fff8e1':color);
-   if(b.n>8){c.save();c.clip();c.fillStyle=color;c.fillRect(u-11,v-6,22,12);c.restore();}
-   if(b.n){disk(u,v,6,'#fff9e9');c.fillStyle='#17171b';c.font='bold 9px sans-serif';c.textAlign='center';c.fillText(String(b.n),u,v+3);}
+   const [qx,qy,qz,qw]=b.spin??[0,0,0,1];
+   c.save();c.clip();c.translate(u,v);
+   if(b.n>8){
+    // Slice the visible hemisphere along the rotated stripe's polar axis.
+    const nx=2*(qx*qy-qw*qz),ny=1-2*(qx*qx+qz*qz),nz=2*(qy*qz+qw*qx);
+    const planar=Math.hypot(nx,ny);
+    c.save();c.rotate(Math.atan2(-nx,ny));c.fillStyle=color;
+    for(let y=-11;y<11;y+=.5){
+     const mid=y+.25,r=Math.sqrt(121-mid*mid);
+     if(Math.abs(nz)<.001){
+      if(Math.abs(planar*mid)<=5.5)c.fillRect(-r,y,2*r,.55);
+      continue;
+     }
+     const a=(-5.5-planar*mid)/nz,b=(5.5-planar*mid)/nz;
+     const lo=Math.max(0,Math.min(a,b)),hi=Math.min(r,Math.max(a,b));
+     if(lo>=hi)continue;
+     const outer=Math.sqrt(r*r-lo*lo),inner=Math.sqrt(Math.max(0,r*r-hi*hi));
+     c.fillRect(-outer,y,outer-inner,.55);c.fillRect(inner,y,outer-inner,.55);
+    }
+    c.restore();
+   }
+   // The number (or chalk mark) follows the surface. The overhead light stays fixed.
+   const mx=2*(qx*qz+qw*qy),my=2*(qy*qz-qw*qx),mz=1-2*(qx*qx+qy*qy);
+   const side=mz<0?-1:1;
+   c.translate(side*mx*9,side*my*9);c.rotate(Math.atan2(my,mx));
+   c.scale(Math.max(.015,Math.abs(mz)),1);c.rotate(-Math.atan2(my,mx));
+   if(b.n){
+    disk(0,0,5.7,'#fff9e9');c.rotate(Math.atan2(2*(qx*qy+qw*qz),1-2*(qy*qy+qz*qz)));
+    c.fillStyle='#17171b';c.font='bold 9px sans-serif';c.textAlign='center';c.fillText(String(b.n),0,3);
+   }else disk(0,0,2,'#a34343');
+   c.restore();
    const gloss=c.createRadialGradient(u-3,v-4,2,u,v,11);
    gloss.addColorStop(0,'#ffffff28');gloss.addColorStop(.55,'#00000000');gloss.addColorStop(1,'#12051488');
    c.fillStyle=gloss;c.beginPath();c.arc(u,v,11,0,Math.PI*2);c.fill();
@@ -102,7 +136,7 @@ export function Billiards({a,me,blocked,now,send,play,aim,publish}:BoardProps&{a
     if(pocket)disk(b.x+(pocket[0]-b.x)*drop,b.y+(pocket[1]-b.y)*drop,11*(1-drop),colors[b.n>8?b.n-8:b.n]!);
    }
   }
- },[remote,a.finished,a.ready,now,a.balls,active,angle,power,frame,x,y,path,shot,index,stroke]);
+ },[remote,a.finished,a.ready,now,a.balls,active,angle,power,frame,x,y,path,shot,index,stroke,cueColor]);
  const adjust=(step:number)=>setPower(v=>Math.max(1,Math.min(100,v+step)));
  return <div className="pool-stage">
  <canvas onWheel={e=>{if(active)adjust(-Math.sign(e.deltaY)*2);}} ref={table} width={1260} height={660} aria-label="Mesa de sinuca" onPointerMove={e=>{

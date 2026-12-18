@@ -56,6 +56,8 @@ describe('Sinuca',()=>{
   const before=rack(),r=simulate(before,0,90);
   expect(r.balls).toEqual(simulate(before,0,90,true).balls);
   expect(r.first).toBe(1);expect(before).toEqual(rack());
+  expect(r.balls[0]!.spin).not.toEqual([0,0,0,1]);
+  expect(Math.hypot(...r.balls[0]!.spin!)).toBeCloseTo(1,8);
  });
  it.each([true,false])('oito com grupo limpo %s',clean=>{
   const s=createArena('pool',pair,0);
@@ -65,6 +67,7 @@ describe('Sinuca',()=>{
   Object.assign(s.a.balls[8]!,{x:400,y:75});
   expect(moveArena(s,'a',1,shot,0)).toBe(true);
   expect(s.a.winners).toEqual([clean?0:1]);
+  expect(s.a.poolStats).toEqual([{shots:1,pocketed:[8]},{shots:0,pocketed:[]}]);
  });
  it('falta muda turno e impede reposição sobre outra bola',()=>{
   const s=createArena('pool',pair,0);

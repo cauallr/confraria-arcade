@@ -50,8 +50,8 @@ export function SharedTableSettings({capacity,gallop,room,rooms,host,disabled,pl
       <option value="shuffle">Sortear a cada partida</option><option value="manual">Montar a ordem à mão</option>
     </select></label></SettingHelp>
     </div>
-    {!!room.poolSize&&<p className="settings-help">{draft.order==='shuffle'?'As duplas serão sorteadas ao iniciar.':'A ordem forma as duplas de dois em dois. Use as setas para mudar os parceiros.'}</p>}
-    {draft.order==='manual'&&<ol className="lobby-seat-order">{order.map((id,index)=>{
+    {room.selectedGameId==='pool'&&<p className="settings-help">Organize as equipes e mesas na aba Jogadores.</p>}
+    {room.selectedGameId!=='pool'&&draft.order==='manual'&&<ol className="lobby-seat-order">{order.map((id,index)=>{
       const name=players.find(player=>player.id===id)?.nickname;
       return <li key={id}><strong>{room.poolSize?'Dupla '+(Math.floor(index/2)+1)+' · ':''}{name}</strong>
         {host&&<><button type="button" className="secondary" aria-label={'Subir '+name} disabled={locked||index===0} onClick={()=>move(index,-1)}>↑</button>

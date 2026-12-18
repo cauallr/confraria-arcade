@@ -9,7 +9,7 @@ export interface State {
 export function createArena(game:Arena['game'],players:Arena['players'],now:number,variant:Arena['variant']='paulista'):State{
  const zeros=()=>players.map(()=>0);
  const a:Arena={variant,envido:'closed',bonus:'',id:randomUUID(),game,players,rev:1,turn:0,scores:game==='gallop'?zeros():[0,0],winners:[],finished:false,
- note:game==='pool'?'Mesa aberta · escolha a direção da saída':'Prepare-se para a largada',deadline:game==='gallop'?now+18600:null,start:now+3000,ready:0,
+ note:game==='pool'?'Mesa aberta · escolha a direção da saída':'Prepare-se para a largada',deadline:game==='gallop'?now+18600:null,start:game==='pool'?now:now+3000,ready:0,
  cards:[],counts:[],vira:0,tricks:[],value:1,answer:0,ask:0,raiseSide:-1,handNo:0,balls:game==='pool'?rack():[],group:-1,free:false,shot:null};
  const s:State={a,points:[],hands:[],lead:0,responder:0,pending:0,seq:zeros(),last:players.map(()=>a.start),credit:players.map(()=>1)};
  if(game==='truco'){deal(s);a.note='Primeira mão';}
@@ -137,7 +137,11 @@ export function shoot(a:Arena,i:number,m:Extract<ArenaMove,{type:'shoot'}>,now:n
  const black=mine>=0&&!before.some(b=>!b.out&&group(b.n)===mine);
  const legal=black?r.first===8:r.first>0&&r.first!==8&&(mine<0||group(r.first)===mine);
  const foul=!legal||r.sunk.includes(0)||(!r.rail&&!r.sunk.length);
- a.shot={angle,power,before,at:now};a.ready=now+r.duration+350;a.balls=r.balls;
+ const stats=a.poolStats??=[{shots:0,pocketed:[]},{shots:0,pocketed:[]}];
+ const shootingTeam=stats[i%2]!;
+ shootingTeam.shots++;
+ shootingTeam.pocketed.push(...r.sunk.filter(n=>n!==0));
+ a.shot={angle,power,before,at:now,shooter:i};a.ready=now+r.duration+350;a.balls=r.balls;
  const first=r.sunk.find(n=>group(n)>=0);
  if(!foul&&first&&mine<0)a.group=group(first)^(i%2);
  if(a.group>=0)a.scores=[0,1].map(k=>a.balls.filter(b=>b.out&&group(b.n)===(a.group^k)).length);

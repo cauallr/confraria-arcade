@@ -15,6 +15,11 @@ for(const game of ['Truco','Gaudério','Sinuca','Aposta de cavalo']){
    await guest.getByRole('textbox',{name:'Seu apelido'}).fill('Bento');
    await guest.getByRole('button',{name:'Entrar na sala',exact:true}).click();
    await page.getByRole('button',{name:'Aprovar Bento',exact:true}).click();
+   if(game==='Sinuca'){
+    await expect(page.locator('.pool-lineup-table')).toHaveCount(3);
+    await page.getByRole('tab',{name:'Jogo e regras'}).click();
+    await page.getByLabel('Modalidade da Sinuca').selectOption('0');
+   }
    if(game==='Gaudério'){
     await page.getByRole('tab',{name:'Jogo e regras'}).click();
     await page.getByLabel('Variante de Truco').selectOption('gauderio');
