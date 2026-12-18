@@ -54,15 +54,48 @@ function Truco({a,me,blocked,send,cards}:BoardProps & {cards:number[]}){
  </>;
 }
 
+const ignorePreviewInput=()=>{};
+
+function PoolPreview({table,label,sample,pausedAt,aim}:{
+ table:Arena;label:string;sample:number;pausedAt:number|null;aim:Props['rooms']['poolAims'][number]|undefined;
+}){
+ const [clock,setClock]=useState(sample);
+ const shotAt=table.shot?.at;
+ useEffect(()=>{
+  if(pausedAt!==null||shotAt===undefined)return;
+  const received=performance.now();
+  let frame=0;
+  function update(){
+   const now=sample+performance.now()-received;
+   setClock(now);
+   if(now<table.ready)frame=requestAnimationFrame(update);
+  }
+  frame=requestAnimationFrame(update);
+  return ()=>cancelAnimationFrame(frame);
+ },[sample,pausedAt,table.ready,shotAt]);
+ return <section className="cup-preview" aria-label={label}>
+  <span><strong>{label}</strong> · {table.finished?'Concluída':table.players[table.turn]?.nickname}</span>
+  <Billiards a={table} me={-1} blocked now={pausedAt??Math.max(sample,clock)} aim={aim}
+    send={ignorePreviewInput} publish={ignorePreviewInput} play={ignorePreviewInput}/>
+ </section>;
+}
+
 type Props=RoomLobbyProps&{room:Room;sound:SoundModel};
 export default function ArenaTable(props:Props){
  const {room,rooms}=props;
  const cup=room.poolCup;
  const [selected,select]=useState('');
+ const [overview,setOverview]=useState(false);
  const [standings,show]=useState(false);
  if(!cup)return room.arena?<Board {...props} a={room.arena}/>:null;
  const own=cup.tables.find(t=>t.players.some(p=>p.id===rooms.participantId));
- const current=cup.tables.find(t=>t.id===selected)??own??cup.tables[0]!;
+ const focused=cup.tables.find(t=>t.id===selected)??own??cup.tables[0]!;
+ const showOverview=overview&&cup.tables.length===3;
+ const current=showOverview?(own??focused):focused;
+ const previews=showOverview?cup.tables.filter(t=>t.id!==current.id).map(table=>
+  <PoolPreview key={table.id} table={table} label={'Mesa '+(cup.tables.indexOf(table)+1)}
+    sample={room.flow?.serverTime??table.ready} pausedAt={room.flow?.pausedAt??null}
+    aim={rooms.poolAims.find(aim=>aim.id===table.id)}/>):undefined;
  const ended=cup.stage==='finished'||cup.stage==='cancelled';
  const team=(i:number)=>cup.teams[i]?.players.map(p=>p.nickname).join(' + ')??'Sem vencedor';
  const phase=cup.stage==='qualifying'?'Eliminatórias':cup.stage==='cancelled'?'Torneio cancelado':ended?'Resultado':cup.finalists.length===2?'Final':'Triangular · '+cup.round+'/3';
@@ -80,16 +113,20 @@ export default function ArenaTable(props:Props){
    {rooms.error&&<p role="alert">{rooms.error}</p>}
  </section></main>;
  return <>
-  <Board key={current.id} {...props} room={{...room,arena:current}} a={current} cupTools={<>
+  <Board key={current.id} {...props} room={{...room,arena:current}} a={current} previews={previews} cupTools={<>
    <button className="secondary cup-phase" onClick={()=>show(true)}>{phase}</button>
-   {cup.tables.length>1&&<select aria-label="Assistir mesa" value={current.id} onChange={e=>select(e.target.value)}>
+   {cup.tables.length===3&&<button type="button" className="secondary" aria-pressed={showOverview} onClick={()=>{
+    if(own)select(own.id);
+    setOverview(!showOverview);
+   }}>{showOverview?(own?'Só minha mesa':'Só uma mesa'):'Ver 3 mesas'}</button>}
+   {!showOverview&&cup.tables.length>1&&<select aria-label="Assistir mesa" value={current.id} onChange={e=>select(e.target.value)}>
     {cup.tables.map((t,i)=><option key={t.id} value={t.id}>Mesa {i+1}{t===own?' · Sua':''}{t.finished?' ✓':t.players[t.turn]?.id===rooms.participantId?' · Sua vez':room.npcs.some(n=>n.id===t.players[t.turn]?.id)&&room.hostId===rooms.participantId?' · NPC':''}</option>)}
    </select>}
   </>}/>
   {standings&&<Modal title="Classificação" onClose={()=>show(false)}>{ranking}</Modal>}
  </>;
 }
-function Board({room,a,rooms,connected,lanUrls,sound,cupTools}:Props&{a:Arena;cupTools?:ReactNode}){
+function Board({room,a,rooms,connected,lanUrls,sound,cupTools,previews}:Props&{a:Arena;cupTools?:ReactNode;previews?:ReactNode[]|undefined}){
  const [full,setFull]=useState(!!document.fullscreenElement);
  useEffect(()=>{
   const update=()=>setFull(!!document.fullscreenElement);
@@ -142,7 +179,7 @@ function Board({room,a,rooms,connected,lanUrls,sound,cupTools}:Props&{a:Arena;cu
  if(a.game==='pool')seats.sort((x,y)=>x.i%2-y.i%2);
  if(race)seats.sort((x,y)=>y.score-x.score);
 
- return <main className="arena-hall" data-kind={a.game} data-four={a.players.length===4} data-ended={ended} data-cup={!!room.poolCup}>
+ return <main className="arena-hall" data-kind={a.game} data-four={a.players.length===4} data-ended={ended} data-overview={!!previews} data-cup={!!room.poolCup}>
   <header><h1>{title}</h1>{cupTools}
    {room.tablePot&&!race&&<small className="arena-pot">{room.tablePot.settled?'Pago':'Pote'} · {room.tablePot.amount} PO</small>}
    <button className="secondary arena-fullscreen" aria-label={full?'Sair da tela cheia':'Tela cheia'} onClick={()=>void (document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.())?.catch(()=>{})}>{full?'↙':'⛶'}</button><SoundButton sound={sound}/>
@@ -163,7 +200,11 @@ function Board({room,a,rooms,connected,lanUrls,sound,cupTools}:Props&{a:Arena;cu
   <div className="arena-note" role="status">{!connected?'Reconectando…':room.flow?.pausedAt!=null?'Pausa':ended?(names.length?(race&&names.length>1?'Empate entre ':'Vitória de ')+names.join(' e '):a.note):moving?'Tacada em curso…':race?'Espaço ou toque · 15 segundos':(a.ask?(a.envido==='falta'||a.envido==='envido'?a.note+' · '+a.ask:a.ask===11?(a.variant==='mineiro'?'Mão de dez':'Mão de onze'):'Pedido de '+a.ask)+' · '+(me>=0&&me%2===a.answer%2?'Responda':'Aguardando '+a.players[active]?.nickname):a.note+(a.deadline?'':' · '+(me===active?'Sua vez':'Vez de '+a.players[active]?.nickname)))}</div>
   {npc&&!ended&&!moving&&!a.deadline&&<strong className="arena-controller" role="status">Controlando {npc.nickname} · NPC</strong>}
   {!!rooms.partnerCards?.length&&<p className="arena-partner">Cartas da dupla · {rooms.partnerCards.map(face).join(' · ')}</p>}
-  {race?<Ride {...props}/>:a.game==='pool'?<Billiards key={me} {...props} aim={rooms.poolAims.find(p=>p.id===a.id)} publish={rooms.aimPool}/>:<Truco key={a.handNo+':'+me} {...props} cards={rooms.arenaCards??[]}/>}
+  {race?<Ride {...props}/>:a.game==='pool'?<div className="cup-table-layout">
+   {previews?.[0]}
+   <Billiards key={me} {...props} aim={rooms.poolAims.find(p=>p.id===a.id)} publish={rooms.aimPool}/>
+   {previews?.[1]}
+  </div>:<Truco key={a.handNo+':'+me} {...props} cards={rooms.arenaCards??[]}/>}
   {ended&&room.poolCup&&<p className="cup-wait">{room.poolCup.advanceAt?'Próxima fase em instantes…':'Mesa concluída · acompanhe as outras mesas pelo seletor.'}</p>}
   {ended&&!room.poolCup&&<div className="arena-actions arena-replay">
    <ResultBanner names={names} tie={race&&names.length>1} label={title} summary={seats.map(p=>p.nickname+' '+p.score).join(' · ')}/>

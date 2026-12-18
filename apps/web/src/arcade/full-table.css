@@ -150,3 +150,22 @@ body .pool-stage .pool-power input[type=range] {
  .arena-hall[data-kind=truco] .arena-actions {padding-left:14vw;padding-right:4vw}
  .arena-hall[data-kind=truco] .arena-actions button:not(.deck-card) {font-size:11px;padding:4px 5px}
 }
+
+.cup-table-layout {display:flex;flex:1;flex-direction:column;min-height:0}
+.arena-hall[data-overview=true] .cup-table-layout {gap:4px}
+.arena-hall[data-overview=true] .cup-table-layout > .pool-stage {min-height:0}
+.cup-preview {
+  display:flex;align-items:center;justify-content:center;gap:12px;
+  flex:0 0 clamp(30px,14%,112px);min-height:0;
+  color:#d9e2f6;font-size:clamp(10px,1.7dvh,14px);
+}
+.cup-preview > span {width:clamp(82px,16vw,200px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cup-preview .pool-stage {flex:0 0 auto;height:100%;aspect-ratio:21/11;container-type:normal}
+body .arena-hall[data-kind=pool] .cup-preview canvas {
+  width:auto;height:100%;cursor:default;pointer-events:none;
+  box-shadow:0 0 0 1px #d9af77;
+}
+@media(max-height:430px) {
+  .arena-hall[data-overview=true] .pool-stage .pool-power {max-height:94%}
+  .arena-hall[data-overview=true] .pool-stage .pool-aim {top:42%}
+}
