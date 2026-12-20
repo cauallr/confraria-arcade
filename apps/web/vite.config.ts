@@ -11,7 +11,7 @@ export default defineConfig(({ mode }) => {
       host: process.env.HOST ?? env.HOST ?? '0.0.0.0',
       port: Number(process.env.WEB_PORT ?? env.WEB_PORT ?? 5173),
       strictPort: true,
-      proxy: { '/api': { target }, '/socket.io': { target, ws: true } },
+      ...(mode === 'vercel' ? {} : { proxy: { '/api': { target }, '/socket.io': { target, ws: true } } }),
     },
   };
 });
