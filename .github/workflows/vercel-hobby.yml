@@ -1,0 +1,62 @@
+name: Deploy Vercel Hobby
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vercel-hobby-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main' && vars.VERCEL_HOBBY_ORG_ID != '' && vars.VERCEL_HOBBY_PROJECT_ID != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Prepare the Hobby deployment
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/arcade-deploy"
+          git archive "$GITHUB_SHA" | tar -x -C "$RUNNER_TEMP/arcade-deploy"
+          cd "$RUNNER_TEMP/arcade-deploy"
+          node --input-type=module <<'NODE'
+          import {readFileSync, writeFileSync} from 'node:fs';
+
+          const config = JSON.parse(readFileSync('vercel.json', 'utf8'));
+          config.functions['api/arcade.mjs'].maxDuration = 300;
+          const tick = config.crons.find(job => job.path === '/api/arcade/tick');
+          if (!tick) throw new Error('O cron do Arcade não foi encontrado');
+          tick.schedule = '0 8 * * *';
+          writeFileSync('vercel.json', JSON.stringify(config, null, 2) + '\n');
+          NODE
+
+      - name: Install Vercel CLI
+        run: npm install --global vercel@66.0.0
+
+      - name: Deploy to Vercel
+        env:
+          VERCEL_ORG_ID: ${{ vars.VERCEL_HOBBY_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ vars.VERCEL_HOBBY_PROJECT_ID }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_HOBBY_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "$VERCEL_TOKEN" ]; then
+            echo "::error::Configure o secret VERCEL_HOBBY_TOKEN no GitHub Actions."
+            exit 1
+          fi
+          cd "$RUNNER_TEMP/arcade-deploy"
+          vercel deploy --prod --yes
