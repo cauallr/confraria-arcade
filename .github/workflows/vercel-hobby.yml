@@ -37,7 +37,8 @@ jobs:
           import {readFileSync, writeFileSync} from 'node:fs';
 
           const config = JSON.parse(readFileSync('vercel.json', 'utf8'));
-          config.functions['api/arcade.mjs'].maxDuration = 300;
+          const functions = config.services?.['arcade-api']?.functions ?? config.functions;
+          functions['api/arcade.mjs'].maxDuration = 300;
           const tick = config.crons.find(job => job.path === '/api/arcade/tick');
           if (!tick) throw new Error('O cron do Arcade não foi encontrado');
           tick.schedule = '0 8 * * *';
