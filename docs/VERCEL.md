@@ -1,17 +1,32 @@
-# Confraria Arcade no Vercel
+# Confraria Arcade no Vercel Hobby
 
-O Vercel entrega o site Vite, a API e o Socket.IO na mesma origem. Um banco Upstash Redis conectado pelo Marketplace mantém contas, sessões, salas e partidas em andamento. Redis também coordena as atualizações entre instâncias. O cron do projeto processa prazos pendentes quando ninguém está conectado.
+Esta branch publica o site, a API e o multiplayer no projeto pessoal do Ricardo, usando a CLI do Vercel e um banco Upstash Redis. O Redis guarda contas, salas e sessões para que o navegador possa reconectar quando a Function atingir o limite de cinco minutos.
 
 ## Primeiro deploy
 
-1. No time Pro do Ricardo, importe o repositório privado usando a conta GitHub dona do repositório. O dono precisa ter acesso ao time. Deixe a raiz na pasta principal do repositório, selecione a versão Node.js 24.x se o Vercel permitir a escolha pelo painel e mantenha o Fluid Compute habilitado. Os comandos de build, a Function e o cron estão no vercel.json.
-2. Conecte o Upstash Redis pelo Marketplace. No projeto, confirme a presença de UPSTASH_REDIS_REST_URL e UPSTASH_REDIS_REST_TOKEN. Configure ARCADE_REDIS_NAMESPACE com um nome exclusivo para o projeto, por exemplo confraria-arcade. A integração também pode fornecer as chaves com os nomes KV_REST_API_URL e KV_REST_API_TOKEN. Produção, desenvolvimento e cada branch de preview usam prefixos diferentes. Use banco separado para preview se o time de desenvolvimento não deve ter acesso ao Redis de produção.
-3. Cadastre CRON_SECRET no ambiente de produção com 32 ou mais caracteres aleatórios para autenticar o cron. Nos domínios personalizados, liste as origens HTTPS exatas em ARCADE_ORIGINS, separadas por vírgula. Por padrão, o app aceita o endereço de deploy e o alias de branch que o Vercel fornece, além da URL de produção nos deploys de produção. Habilite a exposição das variáveis de sistema do Vercel.
-4. No primeiro Preview, verifique GET /api/health, cadastro e login, criação da sala, entrada pelo convite, aprovação, partida e reconexão em dois navegadores. Confirme que o espectador não recebe cartas privadas. Em uma segunda janela, teste a reconexão após uma troca de deploy com o mesmo ambiente e prefixo. O cron roda em produção, portanto teste também uma transição com prazo depois de publicar.
-5. Depois da validação em produção, aponte o domínio público para o Vercel e retire o serviço do Render. O Blueprint do Render usava armazenamento em memória para cadastros e partidas. Redis inicia com dados novos.
+1. No GitHub, baixe o ZIP da branch vercel-hobby ou clone o código com o comando abaixo. No Vercel, faça login na conta do Ricardo e escolha o projeto no escopo pessoal ao rodar o comando de vínculo. O deploy pela CLI lê a pasta local.
 
-## Operação
+   ~~~sh
+   git clone --branch vercel-hobby https://github.com/cauallr/confraria-arcade.git
+   cd confraria-arcade
+   npx vercel login
+   npx vercel link
+   ~~~
 
-- WebSocket conecta diretamente pelo transporte websocket. A Function no Pro tem duração de até 800 segundos. Quando a conexão termina, o cliente reconecta e o servidor recupera a sessão pelo token. O servidor concede 30 segundos para retomar o assento após uma desconexão observada.
-- Partidas ativas usam Redis em uma região. Mantenha a Function e o banco próximos e use o endpoint primário do banco. A versão atual atende um grupo pequeno, com até 25 salas e 100 conexões simultâneas. Monitore latência e consumo do Redis antes de elevar esses limites. A sincronização consulta o banco enquanto há jogadores conectados.
-- O estado temporário expira após uma semana sem atualização. O cron limpa salas e sessões sem atividade conforme os prazos do jogo. As contas ficam no Redis até que sejam removidas pelo titular. Configure retenção e backups de acordo com o plano de armazenamento.
+2. No projeto do Vercel, conecte o Upstash Redis pelo Marketplace ao ambiente Production. A integração fornece UPSTASH_REDIS_REST_URL e UPSTASH_REDIS_REST_TOKEN ou os nomes equivalentes KV_REST_API_URL e KV_REST_API_TOKEN.
+3. Em Settings → Environment Variables, defina ARCADE_REDIS_NAMESPACE como confraria-arcade e cadastre CRON_SECRET como Secret com um valor aleatório de 32 ou mais caracteres. Habilite as variáveis de sistema do Vercel. Se houver domínio próprio, coloque a origem HTTPS exata em ARCADE_ORIGINS. Separe várias origens por vírgula.
+4. Abra a pasta do projeto e rode o comando de produção.
+
+   ~~~sh
+   npx vercel deploy --prod
+   ~~~
+
+5. Na URL do Vercel, teste /api/health, cadastro e login, convite para sala e uma partida com duas pessoas. Mantenha uma partida aberta por mais de cinco minutos para testar a reconexão após o limite da Function. Só encerre o serviço do Render depois de validar o novo endereço.
+
+## Atualizações
+
+O deploy pela CLI publica a versão da pasta local. A cada atualização, traga a versão da branch vercel-hobby e rode novamente o comando de produção.
+
+O cron legado é diário, na janela das 08h UTC. Com jogadores conectados, as instâncias processam os prazos em tempo real. Sem nenhum jogador conectado, prazos pendentes são processados no próximo acesso ao multiplayer ou na execução diária.
+
+Cadastros e partidas do serviço Render configurado com armazenamento em memória não são copiados para o Redis. O novo banco começa vazio.

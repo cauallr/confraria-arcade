@@ -7,7 +7,7 @@
   "fluid": true,
   "functions": {
     "api/arcade.mjs": {
-      "maxDuration": 800
+      "maxDuration": 300
     }
   },
   "rewrites": [
@@ -39,7 +39,7 @@
   "crons": [
     {
       "path": "/api/arcade/tick",
-      "schedule": "* * * * *"
+      "schedule": "0 8 * * *"
     }
   ],
   "headers": [
