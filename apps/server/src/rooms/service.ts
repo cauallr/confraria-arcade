@@ -33,7 +33,8 @@ const pausedActions = new Set<RoomCommand['action']>(['game-action', 'game-inten
 const resumeGames = new Set<GameId>(['bingo', 'poker', 'horse-racing', 'arm-wrestling','truco','pool']);
 
 export class RoomService {
-  private readonly avatars=new AvatarStore();
+  private readonly avatars:AvatarStore;
+  private readonly reconnectGrace:boolean;
   avatar(id:string){return this.avatars.get(id);}
   private readonly repository: RoomRepository;
   private readonly sessions: MemorySessionStore;
@@ -44,7 +45,9 @@ export class RoomService {
   private readonly maxRooms:number;
   private readonly discardModule=createDiscardModule(randomInt);
   private readonly discardDeckFactory:(players:number,settings:DiscardConfig)=>RuneCard[];
-  constructor(repository: RoomRepository, sessions: MemorySessionStore, options: { maxRooms?:number;codeGenerator?: () => string; audit?: (event: RoomAudit) => void; deckFactory?: () => Card[]; now?:()=>number;discardDeckFactory?:(players:number,settings:DiscardConfig)=>RuneCard[] } = {}) {
+  constructor(repository: RoomRepository, sessions: MemorySessionStore, options: { avatars?:AvatarStore;reconnectGrace?:boolean;maxRooms?:number;codeGenerator?: () => string; audit?: (event: RoomAudit) => void; deckFactory?: () => Card[]; now?:()=>number;discardDeckFactory?:(players:number,settings:DiscardConfig)=>RuneCard[] } = {}) {
+    this.avatars = options.avatars ?? new AvatarStore();
+    this.reconnectGrace = options.reconnectGrace ?? false;
     this.repository = repository; this.sessions = sessions;
     this.codeGenerator = options.codeGenerator ?? generateRoomCode;
     this.audit = options.audit ?? (() => {});
@@ -138,7 +141,7 @@ export class RoomService {
     const room = session.roomCode ? this.repository.get(session.roomCode) : undefined;
     const member = room?.members.get(session.id);
     if (!room || !member) { session.roomCode = null; return; }
-    if (!member.connected && member.id !== room.hostId && !(room.selectedGameId && resumeGames.has(room.selectedGameId))) {
+    if ((!this.reconnectGrace || member.absent) && !member.connected && member.id !== room.hostId && !(room.selectedGameId && resumeGames.has(room.selectedGameId))) {
       member.participation = 'spectator'; member.request = 'pending';
     }
     member.connected = true; member.disconnectedAt=null;member.absent=false;room.revision += 1;
@@ -150,7 +153,7 @@ export class RoomService {
     session.socketId = '';
     const room = session.roomCode ? this.repository.get(session.roomCode) : undefined;
     const member = room?.members.get(session.id);
-    if (member && room) { if (!(room.selectedGameId && resumeGames.has(room.selectedGameId)) && !room.seatQueue?.includes(session.id)) this.withdraw(room, session.id); member.connected = false;member.disconnectedAt=this.now();member.absent=false; room.revision += 1; this.refreshFlow(room); }
+    if (member && room) { if (!this.reconnectGrace && !(room.selectedGameId && resumeGames.has(room.selectedGameId)) && !room.seatQueue?.includes(session.id)) this.withdraw(room, session.id); member.connected = false;member.disconnectedAt=this.now();member.absent=false; room.revision += 1; this.refreshFlow(room); }
   }
 
   execute(session: Session, socketId: string, command: RoomCommand): RoomChange {
@@ -1247,7 +1250,7 @@ export class RoomService {
     if(!room) return false;let changed=false;
     for(const p of room.members.values()) if(!p.connected&&p.disconnectedAt!==null&&!p.absent&&this.now()>=p.disconnectedAt+30_000){p.absent=true;changed=true;
       if(room.poolCup)withdrawCup(room.poolCup,p.id,this.clockNow(room));
-      if(room.arena&&!room.arena.a.finished&&room.arena.a.game!=='gallop')this.withdraw(room,p.id);}
+      if((room.arena&&!room.arena.a.finished&&room.arena.a.game!=='gallop')||(this.reconnectGrace&&!(room.selectedGameId&&resumeGames.has(room.selectedGameId))&&!room.seatQueue?.includes(p.id)))this.withdraw(room,p.id);}
     const host=room.members.get(room.hostId);const candidate=this.candidate(room);
     if(host&&!host.connected&&host.disconnectedAt!==null&&this.now()>=host.disconnectedAt+60_000&&candidate){
       this.transferHost(room,candidate.id);changed=true;this.audit({action:'transfer-host',roomId:room.id,actorId:candidate.id,targetId:candidate.id});

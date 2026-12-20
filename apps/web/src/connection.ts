@@ -1,3 +1,4 @@
+/// <reference types="vite/client" />
 import { io } from 'socket.io-client';
 import type { Socket } from 'socket.io-client';
 import type { ClientToServerEvents, ServerToClientEvents } from '@confrade/shared';
@@ -5,7 +6,8 @@ import { readSessionToken } from './sessionStorage.js';
 
 export type ArcadeSocket = Socket<ServerToClientEvents, ClientToServerEvents>;
 export function createConnection(): ArcadeSocket {
-  return io({ autoConnect: false, auth: (callback) => { callback({ token: readSessionToken() }); } });
+  const vercel = import.meta.env.MODE === 'vercel';
+  return io({ autoConnect: false, ...(vercel ? {path: '/api/arcade/socket.io', transports: ['websocket']} : {}), auth: (callback) => { callback({ token: readSessionToken() }); } });
 }
 
 export function createRequestId(): string {

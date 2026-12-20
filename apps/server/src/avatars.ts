@@ -8,4 +8,5 @@ export class AvatarStore {
     if(!this.images.has(id)){if(this.images.size>=2048)return null;this.images.set(id,bytes);}return id;
   }
   get(id:string){return this.images.get(id);}
+  entries(){return this.images.entries();}
 }

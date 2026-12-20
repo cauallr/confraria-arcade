@@ -30,7 +30,8 @@
     "audit:runtime": "npm audit --omit=dev --audit-level=high",
     "smoke:production": "node scripts/smoke-production.mjs",
     "prepare:render": "node scripts/prepare-render.ts",
-    "smoke:render": "node scripts/smoke-render.mjs"
+    "smoke:render": "node scripts/smoke-render.mjs",
+    "build:vercel": "npm run build:games && npm run build -w @confrade/server && npm run build -w @confrade/web -- --mode vercel"
   },
   "overrides": {
     "ws": "$ws"

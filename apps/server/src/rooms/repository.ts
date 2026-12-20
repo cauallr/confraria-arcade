@@ -17,7 +17,8 @@ export interface RoomRepository {
   delete(code: string): void;
 }
 export class MemoryRoomRepository implements RoomRepository {
-  private readonly rooms = new Map<string, StoredRoom>();
+  private readonly rooms: Map<string, StoredRoom>;
+  constructor(rooms = new Map<string, StoredRoom>()) { this.rooms = rooms; }
   size(){return this.rooms.size;}
   get(code: string) { return this.rooms.get(code); }
   save(room: StoredRoom) { this.rooms.set(room.code, room); }

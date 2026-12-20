@@ -10,7 +10,11 @@ export interface Session {
 
 export class MemorySessionStore {
   private readonly byToken = new Map<string, Session>();
-  private readonly byId = new Map<string, Session>();
+  private readonly byId: Map<string, Session>;
+  constructor(byId = new Map<string, Session>()) {
+    this.byId = byId;
+    for (const session of byId.values()) this.byToken.set(session.token, session);
+  }
 
   activeSocket(token:unknown){const parsed=sessionTokenSchema.safeParse(token);return parsed.success?this.byToken.get(parsed.data)?.socketId??null:null;}
   canConnect(token:unknown,maximum:number){const parsed=sessionTokenSchema.safeParse(token);return this.byId.size<maximum||(parsed.success&&this.byToken.has(parsed.data));}
